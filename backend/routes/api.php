@@ -3,6 +3,332 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Authentication controllers.
+use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Auth\LoginController;
+use App\Http\Controllers\Api\Auth\LogoutController;
+use App\Http\Controllers\Api\Auth\EmailVerificationController;
+use App\Http\Controllers\Api\Auth\PasswordResetController;
+use App\Http\Controllers\Api\Auth\ProfileController;
+
+// Admin controllers.
+use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\Admin\InstructorController;
+use App\Http\Controllers\Api\Admin\CategoryController;
+use App\Http\Controllers\Api\Admin\SkillController;
+use App\Http\Controllers\Api\Admin\CareerPathController;
+use App\Http\Controllers\Api\Admin\TransactionController;
+use App\Http\Controllers\Api\Admin\ReviewController;
+use App\Http\Controllers\Api\Admin\CourseModerationController;
+use App\Http\Controllers\Api\Admin\AiInsightsController;
+
+// API resources.
+use App\Http\Resources\Auth\UserResource;
+
+
+// Public authentication routes.
+Route::prefix('auth')->group(function () {
+
+    Route::post('/register', [RegisterController::class, 'store'])
+        ->middleware('throttle:5,1,register');
+
+    Route::post('/login', [LoginController::class, 'store'])
+        ->middleware('throttle:5,1,login');
+
+    Route::post('/forgot-password', [PasswordResetController::class, 'forgot'])
+        ->middleware('throttle:5,1,forgot');
+
+    Route::post('/reset-password', [PasswordResetController::class, 'reset'])
+        ->middleware('throttle:5,1,reset');
+
+    Route::get('/email/verify/{id}/{hash}', [
+        EmailVerificationController::class,
+        'verify',
+    ])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+});
+
+
+// Authenticated routes.
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::post('/auth/logout', [
+        LogoutController::class,
+        'store',
+    ]);
+
+    Route::middleware('active')->group(function () {
+
+        Route::get('/user', function (Request $request) {
+            return new UserResource($request->user());
+        });
+
+        Route::post('/auth/email/resend', [
+            EmailVerificationController::class,
+            'resend',
+        ])->middleware('throttle:6,1');
+
+        Route::middleware('verified')->group(function () {
+
+            // Profile Management.
+            Route::prefix('profile')->group(function () {
+
+                Route::get('/', [
+                    ProfileController::class,
+                    'show',
+                ]);
+
+                Route::patch('/', [
+                    ProfileController::class,
+                    'update',
+                ]);
+
+                Route::put('/password', [
+                    ProfileController::class,
+                    'updatePassword',
+                ])->middleware('throttle:5,1,password-change');
+
+                Route::post('/avatar', [
+                    ProfileController::class,
+                    'uploadAvatar',
+                ])->middleware('throttle:10,1,avatar');
+
+                Route::delete('/avatar', [
+                    ProfileController::class,
+                    'deleteAvatar',
+                ]);
+
+                Route::post('/cv', [
+                    ProfileController::class,
+                    'uploadCv',
+                ])->middleware('throttle:10,1,cv');
+
+                Route::get('/cv', [
+                    ProfileController::class,
+                    'downloadCv',
+                ]);
+
+                Route::delete('/cv', [
+                    ProfileController::class,
+                    'deleteCv',
+                ]);
+            });
+
+
+            // Admin Routes.
+            Route::prefix('admin')
+                ->middleware('role:admin')
+                ->group(function () {
+
+                    Route::get('/access-check', function () {
+                        return response()->json([
+                            'message' => 'Admin access granted.',
+                        ]);
+                    });
+
+                    // Admin Dashboard.
+                    Route::get('/dashboard', [
+                        DashboardController::class,
+                        'index',
+                    ]);
+
+                    // User Management.
+                    Route::apiResource(
+                        'users',
+                        UserController::class
+                    );
+
+                    Route::patch('/users/{user}/block', [
+                        UserController::class,
+                        'block',
+                    ]);
+
+                    Route::patch('/users/{user}/unblock', [
+                        UserController::class,
+                        'unblock',
+                    ]);
+
+                    // Instructor Management.
+                    Route::prefix('instructors')->group(function () {
+
+                        Route::get('/', [
+                            InstructorController::class,
+                            'index',
+                        ]);
+
+                        Route::get('/{user}', [
+                            InstructorController::class,
+                            'show',
+                        ]);
+
+                        Route::patch('/{user}/approve', [
+                            InstructorController::class,
+                            'approve',
+                        ]);
+
+                        Route::patch('/{user}/reject', [
+                            InstructorController::class,
+                            'reject',
+                        ]);
+
+                        Route::patch('/{user}/suspend', [
+                            InstructorController::class,
+                            'suspend',
+                        ]);
+
+                        Route::patch('/{user}/reactivate', [
+                            InstructorController::class,
+                            'reactivate',
+                        ]);
+                    });
+
+                    // Category Management.
+                    Route::apiResource(
+                        'categories',
+                        CategoryController::class
+                    );
+
+                    // Skills Management.
+                    Route::apiResource(
+                        'skills',
+                        SkillController::class
+                    );
+
+                    // Career Path Management.
+                    Route::apiResource(
+                        'career-paths',
+                        CareerPathController::class
+                    )->parameters([
+                        'career-paths' => 'careerPath',
+                    ]);
+
+                    Route::post(
+                        '/career-paths/{careerPath}/skills',
+                        [
+                            CareerPathController::class,
+                            'assignSkill',
+                        ]
+                    );
+
+                    Route::delete(
+                        '/career-paths/{careerPath}/skills/{skill}',
+                        [
+                            CareerPathController::class,
+                            'removeSkill',
+                        ]
+                    );
+
+                    // Course Moderation.
+                    Route::prefix('courses')->group(function () {
+
+                        Route::get('/', [
+                            CourseModerationController::class,
+                            'index',
+                        ]);
+
+                        Route::get('/{course}', [
+                            CourseModerationController::class,
+                            'show',
+                        ]);
+
+                        Route::patch('/{course}/suspend', [
+                            CourseModerationController::class,
+                            'suspend',
+                        ]);
+
+                        Route::patch('/{course}/restore', [
+                            CourseModerationController::class,
+                            'restore',
+                        ]);
+                    });
+
+                    // Transaction Management.
+                    Route::get('/transactions', [
+                        TransactionController::class,
+                        'index',
+                    ]);
+
+                    Route::get('/transactions/{order}', [
+                        TransactionController::class,
+                        'show',
+                    ])->whereNumber('order');
+
+                    // Reviews Moderation.
+                    Route::get('/reviews', [
+                        ReviewController::class,
+                        'index',
+                    ]);
+
+                    Route::get('/reviews/{review}', [
+                        ReviewController::class,
+                        'show',
+                    ]);
+
+                    Route::patch('/reviews/{review}/hide', [
+                        ReviewController::class,
+                        'hide',
+                    ]);
+
+                    Route::patch('/reviews/{review}/restore', [
+                        ReviewController::class,
+                        'restore',
+                    ]);
+
+                    // AI Admin Insights.
+                    Route::prefix('ai-insights')->group(function () {
+
+                        Route::get('/metrics', [
+                            AiInsightsController::class,
+                            'metrics',
+                        ]);
+
+                        Route::post('/generate', [
+                            AiInsightsController::class,
+                            'generate',
+                        ])->middleware('throttle:3,1,admin-insights');
+
+                        Route::get('/reports', [
+                            AiInsightsController::class,
+                            'index',
+                        ]);
+
+                        Route::get('/reports/{report}', [
+                            AiInsightsController::class,
+                            'show',
+                        ])->whereNumber('report');
+                    });
+                });
+
+
+            // Student Routes.
+            Route::prefix('student')
+                ->middleware('role:student')
+                ->group(function () {
+
+                    Route::get('/access-check', function () {
+                        return response()->json([
+                            'message' => 'Student access granted.',
+                        ]);
+                    });
+                });
+
+
+            // Approved Instructor Routes.
+            Route::prefix('instructor')
+                ->middleware([
+                    'role:instructor',
+                    'instructor.approved',
+                ])
+                ->group(function () {
+
+                    Route::get('/access-check', function () {
+                        return response()->json([
+                            'message' => 'Instructor access granted.',
+                        ]);
+                    });
+                });
+        });
+    });
+});
