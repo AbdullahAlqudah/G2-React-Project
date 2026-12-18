@@ -1,0 +1,4 @@
+.enrollment-confirmed{display:flex;align-items:flex-start;gap:10px;background:#eaf7ef;color:#176b40;padding:14px;border-radius:12px;line-height:1.4;margin:10px 0}
+.enrollment-confirmed svg{flex-shrink:0}
+.enrollment-confirmed p{margin:5px 0 0;font-size:.88rem}
+.details-side-content .wishlist-sign-in{width:100%;max-width:100%;padding:12px;margin:10px 0;box-sizing:border-box}

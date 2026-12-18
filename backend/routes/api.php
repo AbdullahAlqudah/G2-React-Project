@@ -31,6 +31,7 @@ use App\Http\Controllers\Api\Marketplace\WishlistController;
 use App\Http\Controllers\Api\Marketplace\CartController;
 use App\Http\Controllers\Api\Marketplace\CheckoutController;
 use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
+use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -52,6 +53,12 @@ Route::get('/marketplace/instructors/{instructorId}', [InstructorProfileControll
     ->name('marketplace.instructors.show');
 
 // Private student marketplace routes.
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/courses/{courseId}/enrollment')->whereNumber('courseId')->name('marketplace.enrollment.')->group(function () {
+        Route::get('/', [FreeEnrollmentController::class, 'show'])->name('show');
+        Route::post('/', [FreeEnrollmentController::class, 'store'])->name('store');
+    });
+
 Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
     ->prefix('marketplace/wishlist')->name('marketplace.wishlist.')->group(function () {
         Route::get('/', [WishlistController::class, 'index'])->name('index');

@@ -5,7 +5,7 @@ import { ArrowLeft, BookOpen, ChevronDown, Clock, Layers, LockKeyhole, Star, Use
 import { CourseCover } from './FeaturedCourses'
 import { fetchCourseDetails } from './courseDetailsSlice'
 import { WishlistAction } from './Wishlist'
-import { CartAction } from '../cart/Cart'
+import EnrollmentAction from '../enrollment/EnrollmentAction'
 import './details.css'
 
 const duration = (seconds) => {
@@ -102,7 +102,7 @@ function CourseBody({ course }) {
           <CourseCover key={course.id} course={course} />
           <div className="details-side-content">
             <strong className="details-price">{isFree ? 'Free' : '$' + course.price}</strong>
-            {isFree ? <><button className="cp-button details-enroll" type="button" disabled>Enroll for free</button><p>Free Enrollment is not available yet.</p></> : <CartAction courseId={course.id} />}
+            <EnrollmentAction courseId={course.id} isFree={isFree} />
             <WishlistAction courseId={course.id} />
             <ul><li><Layers size={18} /> {course.sections_count} sections</li><li><BookOpen size={18} /> {course.lessons_count} lessons</li><li><Clock size={18} /> {duration(course.duration_seconds)} total duration</li></ul>
           </div>
