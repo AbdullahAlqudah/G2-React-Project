@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, Star, Users } from 'lucide-react'
 import { CourseCard } from './FeaturedCourses'
 import { fetchInstructorProfile } from './instructorProfileSlice'
+import StudentReview from '../reviews/StudentReview'
 import './instructorProfile.css'
 
 function ProfileAvatar({ profile }) {
@@ -49,6 +50,7 @@ function ProfileBody({ profile, setPage }) {
       </section>
       <section className="instructor-section" aria-labelledby="instructor-reviews-title">
         <h2 id="instructor-reviews-title">Instructor reviews</h2>
+        <StudentReview key={profile.id} type="instructor" id={profile.id} page={String(meta.current_page)} />
         {!profile.reviews.length && <p className="cp-notice">No instructor reviews yet.</p>}
         {profile.reviews_count > profile.reviews.length && <p>Showing the latest {profile.reviews.length} reviews.</p>}
         <div className="instructor-reviews">{profile.reviews.map(review => <article key={review.id}>

@@ -33,6 +33,7 @@ use App\Http\Controllers\Api\Marketplace\CheckoutController;
 use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
 use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
 use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
+use App\Http\Controllers\Api\Marketplace\StudentReviewController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -85,6 +86,15 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
     ->prefix('marketplace/orders')->name('marketplace.orders.')->group(function () {
         Route::get('/', [PurchaseHistoryController::class, 'index'])->name('index');
         Route::get('/{orderId}', [PurchaseHistoryController::class, 'show'])->whereNumber('orderId')->name('show');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/reviews/{type}/{targetId}')->where(['type' => 'course|instructor', 'targetId' => '[0-9]+'])
+    ->name('marketplace.reviews.')->group(function () {
+        Route::get('/', [StudentReviewController::class, 'show'])->name('show');
+        Route::post('/', [StudentReviewController::class, 'store'])->name('store');
+        Route::put('/', [StudentReviewController::class, 'update'])->name('update');
+        Route::delete('/', [StudentReviewController::class, 'destroy'])->name('destroy');
     });
 
 // Stripe authenticates this API endpoint with a verified signature, not user cookies.

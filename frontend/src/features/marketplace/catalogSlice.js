@@ -30,7 +30,7 @@ export const fetchCourses = createAsyncThunk(
 const catalogSlice = createSlice({
   name: 'catalog',
   initialState: { status: 'idle', data: null, query: {}, error: null },
-  reducers: {},
+  reducers: { invalidateCatalog: state => { state.status = 'idle'; state.data = null } },
   extraReducers: (builder) => {
     builder
       .addCase(fetchCourses.pending, (state, action) => {
@@ -49,4 +49,5 @@ const catalogSlice = createSlice({
   },
 })
 
+export const { invalidateCatalog } = catalogSlice.actions
 export default catalogSlice.reducer

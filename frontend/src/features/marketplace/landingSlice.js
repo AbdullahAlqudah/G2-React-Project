@@ -32,7 +32,7 @@ export const fetchLanding = createAsyncThunk(
 const landingSlice = createSlice({
   name: 'landing',
   initialState: { status: 'idle', data: null, categoryId: '', error: null },
-  reducers: {},
+  reducers: { invalidateLanding: state => { state.status = 'idle'; state.data = null } },
   extraReducers: (builder) => {
     builder
       .addCase(fetchLanding.pending, (state, action) => {
@@ -51,4 +51,5 @@ const landingSlice = createSlice({
   },
 })
 
+export const { invalidateLanding } = landingSlice.actions
 export default landingSlice.reducer
