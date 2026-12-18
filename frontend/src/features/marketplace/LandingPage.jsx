@@ -134,6 +134,7 @@ function LearningTools() {
     <section className="cp-section" id="tools">
       <h2>AI learning tools</h2>
       <div className="cp-grid">
+        <article><Sparkles /><h3><Link to="/recommendations">Course recommendations</Link></h3><p>Find free and paid courses that match your skills and career goal.</p><Link to="/recommendations">Get recommendations <ArrowRight size={16} /></Link></article>
         <article><Route /><h3>Personalized Roadmap</h3><p>See how the skills you need fit into a learning plan for your target role.</p></article>
         <article><BookOpen /><h3>AI Study Assistant</h3><p>Ask for examples and explanations while you work through a lesson.</p></article>
         <article><MessagesSquare /><h3>AI Mock Interview</h3><p>Practice answering job-specific questions and get feedback on your answers.</p></article>
