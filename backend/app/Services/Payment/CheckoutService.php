@@ -55,7 +55,7 @@ class CheckoutService
                 $frontend = rtrim(config('services.stripe.frontend_url'), '/');
                 $parameters = [
                     'mode' => 'payment',
-                    'payment_method_types' => ['card'],
+                    'allowed_payment_method_types' => ['card'],
                     'client_reference_id' => (string) $order->id,
                     'metadata' => ['integration' => 'careerpath', 'order_id' => (string) $order->id, 'user_id' => (string) $order->user_id, 'order_ref' => $this->reference($order)],
                     'success_url' => $frontend.'/checkout/success?order_id='.$order->id,
