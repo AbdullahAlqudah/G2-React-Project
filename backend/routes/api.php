@@ -34,6 +34,7 @@ use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
 use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
 use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
 use App\Http\Controllers\Api\Marketplace\StudentReviewController;
+use App\Http\Controllers\Api\Marketplace\CourseRecommendationController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -95,6 +96,13 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
         Route::post('/', [StudentReviewController::class, 'store'])->name('store');
         Route::put('/', [StudentReviewController::class, 'update'])->name('update');
         Route::delete('/', [StudentReviewController::class, 'destroy'])->name('destroy');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/recommendations')->name('marketplace.recommendations.')->group(function () {
+        Route::get('/', [CourseRecommendationController::class, 'show'])->name('show');
+        Route::put('/career-goal', [CourseRecommendationController::class, 'goal'])->name('goal');
+        Route::post('/', [CourseRecommendationController::class, 'generate'])->middleware('throttle:3,1,marketplace-recommendations')->name('generate');
     });
 
 // Stripe authenticates this API endpoint with a verified signature, not user cookies.
