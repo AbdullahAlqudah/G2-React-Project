@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, ChevronDown, Clock, Layers, LockKeyhole, Star, UserRound } from 'lucide-react'
 import { CourseCover } from './FeaturedCourses'
 import { fetchCourseDetails } from './courseDetailsSlice'
+import { WishlistAction } from './Wishlist'
 import './details.css'
 
 const duration = (seconds) => {
@@ -102,6 +103,7 @@ function CourseBody({ course }) {
             <strong className="details-price">{isFree ? 'Free' : '$' + course.price}</strong>
             <button className="cp-button details-enroll" type="button" disabled>{isFree ? 'Enroll for free' : 'Add to cart'}</button>
             <p>Enrollment and checkout are not available yet.</p>
+            <WishlistAction courseId={course.id} />
             <ul><li><Layers size={18} /> {course.sections_count} sections</li><li><BookOpen size={18} /> {course.lessons_count} lessons</li><li><Clock size={18} /> {duration(course.duration_seconds)} total duration</li></ul>
           </div>
         </aside>

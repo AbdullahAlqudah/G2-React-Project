@@ -36,3 +36,6 @@
   .catalog-grid { grid-template-columns: 1fr; }
   .catalog-pagination { gap: 8px; }
 }
+
+.catalog-header-links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; }
+@media(max-width:390px) { .catalog-page .cp-brand { font-size: 18px; } .catalog-header-links { gap: 8px; font-size: 13px; } }

@@ -3,7 +3,8 @@ import landing from '../features/marketplace/landingSlice'
 import catalog from '../features/marketplace/catalogSlice'
 import courseDetails from '../features/marketplace/courseDetailsSlice'
 import instructorProfile from '../features/marketplace/instructorProfileSlice'
+import wishlist from '../features/marketplace/wishlistSlice'
 
 export const store = configureStore({
-  reducer: { landing, catalog, courseDetails, instructorProfile },
+  reducer: { landing, catalog, courseDetails, instructorProfile, wishlist },
 })

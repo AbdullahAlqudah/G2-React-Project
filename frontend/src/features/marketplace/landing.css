@@ -137,6 +137,10 @@ div.cp-cover:after { right: 16%; bottom: 25%; transform: scale(.65); }
 
 @media (max-width: 940px) {
   .cp-grid,.cp-people { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+  .cp-hero { grid-template-columns: 1.2fr 1fr; padding: 36px 4%; }
+  .cp-actions { column-gap: 15px; }
+}
+@media (max-width: 1100px) {
   .cp-header nav { display: none; }
   .cp-header nav.is-open {
     display: grid; background: white; position: absolute; inset: 100% 0 auto; padding: 20px;
@@ -144,8 +148,6 @@ div.cp-cover:after { right: 16%; bottom: 25%; transform: scale(.65); }
   }
   .cp-header .cp-button { margin-left: auto; }
   .market-landing .cp-menu { display: inline-flex; padding: 8px; }
-  .cp-hero { grid-template-columns: 1.2fr 1fr; padding: 36px 4%; }
-  .cp-actions { column-gap: 15px; }
 }
 @media (max-width: 720px) {
   .cp-header { height: 70px; }
