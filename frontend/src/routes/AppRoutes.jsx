@@ -6,6 +6,7 @@ import InstructorProfile from '../features/marketplace/InstructorProfile'
 import Wishlist from '../features/marketplace/Wishlist'
 import Cart from '../features/cart/Cart'
 import CheckoutResult from '../features/payment/CheckoutResult'
+import PurchaseHistory from '../features/payment/PurchaseHistory'
 
 export default function AppRoutes() {
   return (
@@ -16,6 +17,7 @@ export default function AppRoutes() {
       <Route path="instructors/:instructorId" element={<InstructorProfile />} />
       <Route path="wishlist" element={<Wishlist />} />
       <Route path="cart" element={<Cart />} />
+      <Route path="purchase-history" element={<PurchaseHistory />} />
       <Route path="checkout/success" element={<CheckoutResult />} />
       <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
     </Routes>

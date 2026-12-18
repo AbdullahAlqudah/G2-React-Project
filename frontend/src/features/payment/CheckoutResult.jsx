@@ -34,7 +34,7 @@ export default function CheckoutResult({ cancelled = false }) {
             <p>Payment status: {current.status}. No new Enrollment is confirmed by this page.</p>}
         </div>}
       {valid && <button className="cp-button" disabled={orderStatus === 'loading'} onClick={() => dispatch(fetchOrder(orderId))}>Refresh payment status</button>}
-      <div className="checkout-links"><Link to="/cart">Back to cart</Link><Link to="/courses">Browse courses</Link></div>
+      <div className="checkout-links"><Link to="/purchase-history">Purchase history</Link><Link to="/cart">Back to cart</Link><Link to="/courses">Browse courses</Link></div>
     </main>
   </div>
 }

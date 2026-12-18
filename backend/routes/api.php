@@ -32,6 +32,7 @@ use App\Http\Controllers\Api\Marketplace\CartController;
 use App\Http\Controllers\Api\Marketplace\CheckoutController;
 use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
 use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
+use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -78,6 +79,12 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
     ->prefix('marketplace/checkout')->name('marketplace.checkout.')->group(function () {
         Route::post('/', [CheckoutController::class, 'store'])->name('store');
         Route::get('/orders/{orderId}', [CheckoutController::class, 'show'])->whereNumber('orderId')->name('show');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/orders')->name('marketplace.orders.')->group(function () {
+        Route::get('/', [PurchaseHistoryController::class, 'index'])->name('index');
+        Route::get('/{orderId}', [PurchaseHistoryController::class, 'show'])->whereNumber('orderId')->name('show');
     });
 
 // Stripe authenticates this API endpoint with a verified signature, not user cookies.
