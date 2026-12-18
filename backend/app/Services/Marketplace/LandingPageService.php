@@ -4,7 +4,6 @@ namespace App\Services\Marketplace;
 
 use App\Models\CareerPath;
 use App\Models\Category;
-use App\Models\Course;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +11,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class LandingPageService
 {
+    public function __construct(private CourseCatalogService $catalog) {}
+
     public function getLandingPage(?int $categoryId = null): array
     {
         return [
@@ -26,20 +27,9 @@ class LandingPageService
         ];
     }
 
-    private function publicCourses(Builder $courses): Builder
-    {
-        return $courses->published()->whereHas(
-            'instructor',
-            fn (Builder $users) => $users->active()->approvedInstructors()
-        );
-    }
-
     private function featuredCourses(?int $categoryId): Collection
     {
-        return $this->publicCourses(Course::query())
-            ->select(['id', 'title', 'description', 'level', 'price', 'thumbnail', 'category_id', 'instructor_id'])
-            ->with(['category:id,name', 'instructor:id,name'])
-            ->withAvg(['reviews as rating' => fn (Builder $reviews) => $reviews->visible()], 'rating')
+        return $this->catalog->cardQuery()
             ->when($categoryId !== null, fn (Builder $courses) => $courses->where('category_id', $categoryId))
             ->latest()->orderByDesc('id')
             ->limit(6)->get();
@@ -48,8 +38,8 @@ class LandingPageService
     private function popularCategories(): Collection
     {
         return Category::query()->select(['id', 'name'])
-            ->whereHas('courses', $this->publicCourses(...))
-            ->withCount(['courses' => $this->publicCourses(...)])
+            ->whereHas('courses', $this->catalog->publicCourses(...))
+            ->withCount(['courses' => $this->catalog->publicCourses(...)])
             ->orderByDesc('courses_count')->orderBy('name')
             ->limit(8)->get();
     }
@@ -71,7 +61,7 @@ class LandingPageService
         return Review::query()->visible()
             ->whereNull('instructor_id')
             ->whereRaw("TRIM(comment) <> ''")
-            ->whereHas('course', $this->publicCourses(...))
+            ->whereHas('course', $this->catalog->publicCourses(...))
             ->with('course:id,title')
             ->latest()->orderByDesc('id')
             ->limit(3)->get(['course_id', 'comment', 'rating']);

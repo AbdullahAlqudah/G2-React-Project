@@ -4,7 +4,6 @@ namespace App\Http\Resources\Marketplace;
 
 use App\Models\CareerPath;
 use App\Models\Category;
-use App\Models\Course;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -18,17 +17,7 @@ class LandingPageResource extends JsonResource
         $disk = Storage::disk('public');
 
         return [
-            'featured_courses' => $this['featured_courses']->map(fn (Course $course) => [
-                'id' => $course->id,
-                'title' => $course->title,
-                'description' => $course->description,
-                'level' => $course->level->value,
-                'price' => $course->price,
-                'rating' => $course->rating === null ? null : round((float) $course->rating, 1),
-                'thumbnail_url' => $course->thumbnail ? $disk->url($course->thumbnail) : null,
-                'category' => $course->category->only(['id', 'name']),
-                'instructor' => $course->instructor->only(['id', 'name']),
-            ]),
+            'featured_courses' => CourseCardResource::collection($this['featured_courses']),
             'categories' => $this['categories']->map(
                 fn (Category $category) => $category->only(['id', 'name', 'courses_count'])
             ),

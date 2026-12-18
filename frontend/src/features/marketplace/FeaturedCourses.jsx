@@ -30,7 +30,7 @@ function CourseCover({ course }) {
   )
 }
 
-function CourseCard({ course }) {
+export function CourseCard({ course }) {
   const dialog = useRef(null)
   const titleId = 'preview-' + course.id
   return (
