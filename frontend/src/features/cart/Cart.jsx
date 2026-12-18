@@ -5,6 +5,7 @@ import { ArrowLeft, ShoppingCart, Trash2 } from 'lucide-react'
 import { CourseCover } from '../marketplace/FeaturedCourses'
 import StudentSignIn from '../marketplace/StudentSignIn'
 import { changeCart, fetchCart } from './cartSlice'
+import { startCheckout } from '../payment/checkoutSlice'
 import './cart.css'
 
 function useCart() {
@@ -42,6 +43,13 @@ const statusLabel = { unavailable: 'Course unavailable', free: 'Now free — use
 
 export default function Cart() {
   const { data, status, error, changingId, dispatch } = useCart()
+  const { startStatus, startError } = useSelector(state => state.checkout)
+  const checkout = async () => {
+    try {
+      const result = await dispatch(startCheckout()).unwrap()
+      window.location.assign(result.checkout_url)
+    } catch { /* Redux provides the error state. */ }
+  }
   const [params] = useSearchParams()
   const courseId = params.get('course')
   const returnCourse = courseId && /^[1-9][0-9]{0,18}$/.test(courseId) ? courseId : null
@@ -84,8 +92,9 @@ export default function Cart() {
               <aside className="cart-summary"><h2>Order summary</h2>
                 <div className="cart-total"><span>Total ({data.currency})</span><strong>{'$' + data.total}</strong></div>
                 {!data.ready_for_checkout && data.items.length > 0 && <p role="status">Remove unavailable or already enrolled courses before checkout.</p>}
-                <button type="button" className="cp-button" disabled>Checkout</button>
-                <p>Stripe Checkout is not available yet.</p>
+                <button type="button" className="cp-button" disabled={!data.ready_for_checkout || changingId !== null || startStatus === 'loading'} onClick={checkout}>{startStatus === 'loading' ? 'Opening checkout…' : 'Checkout'}</button>
+                <p>Stripe Test Mode — no real charges.</p>
+                {startError && <p role="alert" className="cart-inline-error">{startError}</p>}
                 <Link to="/courses">Continue browsing</Link>
               </aside>
             </div>

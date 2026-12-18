@@ -29,6 +29,8 @@ use App\Http\Controllers\Api\Marketplace\LandingPageController;
 use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
 use App\Http\Controllers\Api\Marketplace\WishlistController;
 use App\Http\Controllers\Api\Marketplace\CartController;
+use App\Http\Controllers\Api\Marketplace\CheckoutController;
+use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -64,6 +66,16 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
         Route::post('/move-from-wishlist', [CartController::class, 'move'])->name('move');
         Route::delete('/{courseId}', [CartController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
     });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/checkout')->name('marketplace.checkout.')->group(function () {
+        Route::post('/', [CheckoutController::class, 'store'])->name('store');
+        Route::get('/orders/{orderId}', [CheckoutController::class, 'show'])->whereNumber('orderId')->name('show');
+    });
+
+// Stripe authenticates this API endpoint with a verified signature, not user cookies.
+Route::post('/marketplace/stripe/webhook', StripeWebhookController::class)
+    ->name('marketplace.stripe.webhook');
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {
