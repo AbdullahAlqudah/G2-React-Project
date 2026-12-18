@@ -70,7 +70,7 @@ function CourseBody({ course }) {
         <Link className="details-breadcrumb" to="/courses"><ArrowLeft size={16} /> All courses</Link>
         <p className="details-category">{course.category.name} · {course.level}</p>
         <h1>{course.title}</h1>
-        <p>By {course.instructor.name}</p>
+        <p>By <Link className="cp-instructor-link" to={'/instructors/' + course.instructor.id}>{course.instructor.name}</Link></p>
         <div className="details-meta">
           {course.rating !== null && <span><Star size={17} fill="currentColor" /> {course.rating} / 5 ({course.reviews_count})</span>}
           <span><Layers size={17} /> {course.sections_count} sections</span>
@@ -91,7 +91,7 @@ function CourseBody({ course }) {
             <h2>Your instructor</h2>
             <div className="details-person">
               {course.instructor.avatar_url ? <img src={course.instructor.avatar_url} alt="" /> : <span className="details-avatar"><UserRound size={30} /></span>}
-              <div><h3>{course.instructor.name}</h3>{course.instructor.bio && <p className="details-description">{course.instructor.bio}</p>}</div>
+              <div><h3><Link className="cp-instructor-link" to={'/instructors/' + course.instructor.id}>{course.instructor.name}</Link></h3>{course.instructor.bio && <p className="details-description">{course.instructor.bio}</p>}</div>
             </div>
           </section>
           <Reviews course={course} />

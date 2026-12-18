@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import LandingPage from '../features/marketplace/LandingPage'
 import CourseListing from '../features/marketplace/CourseListing'
 import CourseDetails from '../features/marketplace/CourseDetails'
+import InstructorProfile from '../features/marketplace/InstructorProfile'
 
 export default function AppRoutes() {
   return (
@@ -9,6 +10,7 @@ export default function AppRoutes() {
       <Route index element={<LandingPage />} />
       <Route path="courses" element={<CourseListing />} />
       <Route path="courses/:courseId" element={<CourseDetails />} />
+      <Route path="instructors/:instructorId" element={<InstructorProfile />} />
     </Routes>
   )
 }
