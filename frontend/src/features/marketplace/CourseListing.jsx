@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Search, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, ChevronLeft, ChevronRight, Heart, Search, ShoppingCart, SlidersHorizontal } from 'lucide-react'
 import { CourseCard } from './FeaturedCourses'
 import { fetchCourses } from './catalogSlice'
 import './catalog.css'
@@ -76,7 +76,7 @@ export default function CourseListing() {
       <title>Browse courses | CareerPath AI</title>
       <header className="cp-header">
         <Link className="cp-brand" to="/"><span>CareerPath <b>AI</b></span></Link>
-        <div className="catalog-header-links"><Link className="wishlist-nav" to="/wishlist"><Heart size={17} /> Wishlist</Link><Link className="catalog-home" to="/"><ArrowLeft size={18} /> Home</Link></div>
+        <div className="catalog-header-links"><Link className="wishlist-nav" to="/wishlist"><Heart size={17} /> Wishlist</Link><Link className="wishlist-nav" to="/cart"><ShoppingCart size={17} /> Cart</Link><Link className="catalog-home" to="/"><ArrowLeft size={18} /> Home</Link></div>
       </header>
       <main>
         <div className="catalog-intro">

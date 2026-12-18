@@ -4,19 +4,22 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, Heart, Trash2 } from 'lucide-react'
 import { CourseCard } from './FeaturedCourses'
 import { changeWishlist, fetchWishlist } from './wishlistSlice'
-import { signInForWishlist } from './wishlistSession'
+import StudentSignIn from './StudentSignIn'
+import { changeCart } from '../cart/cartSlice'
 import './wishlist.css'
 
 function useWishlist() {
   const dispatch = useDispatch()
+  const [mounted, setMounted] = useState(false)
   const state = useSelector(state => state.wishlist)
   useEffect(() => {
-    dispatch(fetchWishlist())
+    let active = true
+    dispatch(fetchWishlist()).finally(() => { if (active) setMounted(true) })
     const refresh = () => { if (document.visibilityState === 'visible') dispatch(fetchWishlist()) }
     document.addEventListener('visibilitychange', refresh)
-    return () => document.removeEventListener('visibilitychange', refresh)
+    return () => { active = false; document.removeEventListener('visibilitychange', refresh) }
   }, [dispatch])
-  return { ...state, dispatch }
+  return { ...state, status: mounted ? state.status : 'loading', dispatch }
 }
 
 export function WishlistAction({ courseId }) {
@@ -37,41 +40,23 @@ export function WishlistAction({ courseId }) {
   )
 }
 
-function StudentSignIn({ dispatch }) {
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
-  const submit = async event => {
-    event.preventDefault()
-    setLoading(true)
-    setError('')
-    try {
-      await signInForWishlist(email, password)
-      setPassword('')
-      dispatch(fetchWishlist())
-    } catch (error) {
-      setError(error.status === 422 ? 'Invalid credentials or unavailable account.' :
-        error.status === 429 ? 'Too many attempts. Try again later.' : 'Unable to sign in. Check your connection and try again.')
-    } finally {
-      setLoading(false)
-    }
-  }
-  return (
-    <form className="wishlist-sign-in" onSubmit={submit}>
-      <h2>Sign in</h2>
-      <p>Sign in with your student account to save and view courses.</p>
-      <label>Email<input type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
-      {error && <p role="alert" className="wishlist-error">{error}</p>}
-      <button className="cp-button" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
-    </form>
-  )
-}
-
 export default function Wishlist() {
   const { items, status, changingId, error, dispatch } = useWishlist()
   const [params] = useSearchParams()
+  const cart = useSelector(state => state.cart)
+  const [moveError, setMoveError] = useState('')
+  const [moveSuccess, setMoveSuccess] = useState(false)
+  const move = async courseId => {
+    setMoveError('')
+    setMoveSuccess(false)
+    try {
+      await dispatch(changeCart({ courseId, action: 'move' })).unwrap()
+      dispatch(fetchWishlist())
+      setMoveSuccess(true)
+    } catch (error) {
+      setMoveError(error?.message || 'Unable to move course.')
+    }
+  }
   const courseId = params.get('course')
   const returnCourse = courseId && /^[1-9][0-9]{0,18}$/.test(courseId) ? courseId : null
   return (
@@ -81,19 +66,24 @@ export default function Wishlist() {
         <Link to="/courses"><ArrowLeft size={17} /> Browse courses</Link></header>
       <main>
         <div className="wishlist-hero"><h1>Wishlist</h1><p>Keep track of courses you want to learn next.</p></div>
-        {status === 'guest' ? <StudentSignIn dispatch={dispatch} /> :
+        {status === 'guest' ? <StudentSignIn onSuccess={() => dispatch(fetchWishlist())} /> :
           status === 'idle' || status === 'loading' ? <p className="cp-notice" role="status">Loading wishlist…</p> :
           status === 'error' ? <div className="cp-notice" role="alert">{error?.message}
             <button onClick={() => dispatch(fetchWishlist())}>Try again</button></div> :
           <>
             {returnCourse && <Link className="wishlist-return" to={'/courses/' + returnCourse}>Return to course <ArrowLeft size={16} /></Link>}
+            {moveError && <p className="cp-notice" role="alert">{moveError}</p>}
+            {moveSuccess && <p className="cp-notice" role="status">Course moved to cart. <Link to="/cart">View cart</Link></p>}
             <h2 className="wishlist-count">{items.length} saved {items.length === 1 ? 'course' : 'courses'}</h2>
             {!items.length ? <div className="wishlist-empty"><Heart size={38} /><h2>Your wishlist is empty</h2>
               <Link className="cp-button" to="/courses">Browse courses</Link></div> :
               <div className="cp-grid wishlist-grid">{items.map(item => (
                 <div className="wishlist-item" key={item.course_id}>
                   {item.course ? <CourseCard course={item.course} /> : <div className="wishlist-unavailable"><h3>Course unavailable</h3><p>This saved course is no longer available.</p></div>}
-                  <button className="wishlist-remove" type="button" disabled={changingId !== null}
+                  {item.course && Number(item.course.price) > 0 && <button className="wishlist-move" type="button"
+                    disabled={changingId !== null || cart.changingId !== null || cart.status === 'loading'}
+                    onClick={() => move(item.course_id)}>{cart.changingId === item.course_id ? 'Moving…' : 'Move to cart'}</button>}
+                  <button className="wishlist-remove" type="button" disabled={changingId !== null || cart.changingId !== null}
                     aria-label={'Remove ' + (item.course?.title || 'unavailable course') + ' from wishlist'}
                     onClick={() => dispatch(changeWishlist({ courseId: item.course_id, remove: true }))}>
                     <Trash2 size={17} /> {changingId === item.course_id ? 'Removing…' : 'Remove'}

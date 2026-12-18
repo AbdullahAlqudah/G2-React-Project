@@ -140,7 +140,7 @@ div.cp-cover:after { right: 16%; bottom: 25%; transform: scale(.65); }
   .cp-hero { grid-template-columns: 1.2fr 1fr; padding: 36px 4%; }
   .cp-actions { column-gap: 15px; }
 }
-@media (max-width: 1100px) {
+@media (max-width: 1240px) {
   .cp-header nav { display: none; }
   .cp-header nav.is-open {
     display: grid; background: white; position: absolute; inset: 100% 0 auto; padding: 20px;

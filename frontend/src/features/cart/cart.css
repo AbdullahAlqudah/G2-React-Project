@@ -1,0 +1,31 @@
+.cart-page { min-height: 100vh; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 30px; margin: 26px 0 60px; align-items: start; }
+.market-landing .cart-layout h2 { font-size: 24px; margin: 0 0 18px; }
+.cart-items { display: grid; gap: 14px; }
+.cart-row { border: 1px solid var(--edge); border-radius: 15px; display: flex; align-items: center; gap: 18px; padding: 14px; }
+.cart-row .cp-cover { width: 132px; height: 90px; flex: 0 0 132px; border-radius: 10px; }
+.cart-row .cp-cover span { transform: scale(.58) rotate(var(--tilt)); }
+.cart-course { flex: 1; min-width: 0; }
+.market-landing .cart-course h3 { font-size: 18px; margin-bottom: 5px; }
+.cart-course p { font-size: 14px; }
+.market-landing .cart-remove { margin-top: 10px; font-size: 13px; color: #9c343c; }
+.cart-remove:disabled { opacity: .55; cursor: not-allowed; }
+.cart-price { font-size: 17px; white-space: nowrap; }
+.cart-summary { border: 1px solid var(--edge); border-radius: 16px; padding: 22px; }
+.cart-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--edge); padding: 20px 0; }
+.cart-total strong { font-size: 25px; }
+.cart-summary .cp-button { width: 100%; justify-content: center; opacity: .6; cursor: not-allowed; margin-top: 12px; }
+.cart-summary p { font-size: 13px; margin-top: 10px; }
+.market-landing .cart-summary a { color: var(--purple); font-size: 14px; margin-top: 16px; text-decoration: underline; }
+.market-landing .cart-inline-error { color: #9c343c; font-size: 13px; margin: 9px 0; }
+.cart-inline-error button { margin-left: 8px; text-decoration: underline; }
+.market-landing .wishlist-move { padding: 13px; border-top: 1px solid var(--edge); justify-content: center; color: var(--purple); font-weight: 600; font-size: 14px; }
+.wishlist-move:disabled { opacity: .55; cursor: not-allowed; }
+@media(max-width: 800px) { .cart-layout { grid-template-columns: 1fr; } }
+@media(max-width: 500px) {
+ .cart-row { gap: 12px; flex-wrap: wrap; }
+ .cart-row .cp-cover { width: 90px; flex-basis: 90px; height: 76px; }
+ .cart-price { margin-left: auto; }
+ .cart-page .cp-header .cp-brand { font-size: 18px; }
+ .cart-page .cp-header > a:last-child { font-size: 13px; }
+}
