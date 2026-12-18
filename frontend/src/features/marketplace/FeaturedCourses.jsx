@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   ArrowUpRight, ChartNoAxesCombined, ChevronDown, Cloud, CodeXml, LayoutGrid,
-  Fingerprint, ShieldCheck, Smartphone, Star, Terminal, X,
+  Fingerprint, ShieldCheck, Smartphone, Star, Terminal,
 } from 'lucide-react'
 import { fetchLanding } from './landingSlice'
 
@@ -17,7 +18,7 @@ const subjects = [
   [/backend|api/i, Terminal, 'grape'],
 ]
 
-function CourseCover({ course }) {
+export function CourseCover({ course }) {
   const [failed, setFailed] = useState(false)
   if (course.thumbnail_url && !failed) {
     return <img className="cp-cover" src={course.thumbnail_url} alt="" onError={() => setFailed(true)} />
@@ -31,8 +32,6 @@ function CourseCover({ course }) {
 }
 
 export function CourseCard({ course }) {
-  const dialog = useRef(null)
-  const titleId = 'preview-' + course.id
   return (
     <article className="cp-card">
       <CourseCover course={course} />
@@ -42,19 +41,12 @@ export function CourseCard({ course }) {
           {course.rating !== null && <span><Star size={14} fill="currentColor" /> {course.rating} / 5</span>}
         </div>
         <h3>
-          <button type="button" onClick={() => dialog.current.showModal()} aria-haspopup="dialog">
+          <Link to={'/courses/' + course.id}>
             {course.title}<ArrowUpRight size={20} />
-          </button>
+          </Link>
         </h3>
         <div className="cp-byline"><span>{course.instructor.name}</span><strong>{price(course.price)}</strong></div>
       </div>
-      <dialog className="cp-dialog" ref={dialog} aria-labelledby={titleId}>
-        <form method="dialog"><button aria-label="Close course preview"><X size={20} /></button></form>
-        <small>{course.category.name}</small>
-        <h2 id={titleId}>{course.title}</h2>
-        <p>{course.description}</p>
-        <div className="cp-byline"><span>{course.instructor.name}</span><strong>{price(course.price)}</strong></div>
-      </dialog>
     </article>
   )
 }

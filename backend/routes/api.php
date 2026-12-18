@@ -23,6 +23,7 @@ use App\Http\Controllers\Api\Admin\ReviewController;
 use App\Http\Controllers\Api\Admin\CourseModerationController;
 use App\Http\Controllers\Api\Admin\AiInsightsController;
 
+use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
 use App\Http\Controllers\Api\Marketplace\CourseListingController;
 use App\Http\Controllers\Api\Marketplace\LandingPageController;
 
@@ -36,6 +37,10 @@ Route::get('/marketplace/landing', [LandingPageController::class, 'index'])
 
 Route::get('/marketplace/courses', [CourseListingController::class, 'index'])
     ->name('marketplace.courses.index');
+
+Route::get('/marketplace/courses/{courseId}', [CourseDetailsController::class, 'show'])
+    ->whereNumber('courseId')
+    ->name('marketplace.courses.show');
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {
