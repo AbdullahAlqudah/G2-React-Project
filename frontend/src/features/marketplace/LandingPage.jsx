@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, ChevronDown,
-  Menu, MessagesSquare, Route, Sparkles, X,
+  Heart, Menu, MessagesSquare, Route, Sparkles, X,
 } from 'lucide-react'
 import { fetchLanding } from './landingSlice'
 import FeaturedCourses from './FeaturedCourses'
@@ -35,6 +35,7 @@ function Navbar() {
         {navigation.map(([id, label]) => (
           id === 'courses' ? <Link key={id} to="/courses" onClick={() => setOpen(false)}>{label}</Link> : <a key={id} href={'#' + id} onClick={() => setOpen(false)}>{label}</a>
         ))}
+        <Link to="/wishlist" onClick={() => setOpen(false)}><Heart size={17} /> Wishlist</Link>
       </nav>
       <Link className="cp-button cp-dark" to="/courses" onClick={() => setOpen(false)}>
         Browse courses <ArrowUpRight size={17} />

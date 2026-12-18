@@ -3,6 +3,7 @@ import LandingPage from '../features/marketplace/LandingPage'
 import CourseListing from '../features/marketplace/CourseListing'
 import CourseDetails from '../features/marketplace/CourseDetails'
 import InstructorProfile from '../features/marketplace/InstructorProfile'
+import Wishlist from '../features/marketplace/Wishlist'
 
 export default function AppRoutes() {
   return (
@@ -11,6 +12,7 @@ export default function AppRoutes() {
       <Route path="courses" element={<CourseListing />} />
       <Route path="courses/:courseId" element={<CourseDetails />} />
       <Route path="instructors/:instructorId" element={<InstructorProfile />} />
+      <Route path="wishlist" element={<Wishlist />} />
     </Routes>
   )
 }

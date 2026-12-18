@@ -27,6 +27,7 @@ use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
 use App\Http\Controllers\Api\Marketplace\CourseListingController;
 use App\Http\Controllers\Api\Marketplace\LandingPageController;
 use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
+use App\Http\Controllers\Api\Marketplace\WishlistController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -46,6 +47,14 @@ Route::get('/marketplace/courses/{courseId}', [CourseDetailsController::class, '
 Route::get('/marketplace/instructors/{instructorId}', [InstructorProfileController::class, 'show'])
     ->whereNumber('instructorId')
     ->name('marketplace.instructors.show');
+
+// Private student marketplace routes.
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/wishlist')->name('marketplace.wishlist.')->group(function () {
+        Route::get('/', [WishlistController::class, 'index'])->name('index');
+        Route::post('/', [WishlistController::class, 'store'])->name('store');
+        Route::delete('/{courseId}', [WishlistController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
+    });
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {
