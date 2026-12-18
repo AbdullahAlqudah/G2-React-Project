@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 380" fill="none">
+  <defs>
+    <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r=".8" fill="#372369" opacity=".38"/>
+    </pattern>
+    <path id="spark" d="M0-18Q1-2 15 0Q1 2 0 18Q-1 2-15 0Q-1-2 0-18Z"/>
+    <g id="tile" stroke-linejoin="round" stroke-width="2.3" stroke="#282043">
+      <path d="M0 0 72 37 144 0V23L72 60 0 23Z" fill="#9883fc"/>
+      <path d="M72 37 144 0V23L72 60Z" fill="#6144cd"/>
+      <path d="M0 0 72-37 144 0 72 37Z" fill="#c1b4ff"/>
+    </g>
+  </defs>
+  <g stroke="#282043" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M47 226C-4 145 120 86 244 82S526 134 472 194C423 247 284 314 99 283" stroke="#8476b8" stroke-dasharray="5 8" stroke-width="1.8"/>
+    <path d="m191 347 56 27 233-120-53-26Z" fill="#dcd4fa" stroke="none"/>
+    <!-- Three ascending blocks share one isometric projection. -->
+    <path d="m98 300 143-74 70 36-143 74Z" fill="#dcd4fa" stroke="none"/>
+    <path d="m294 125 72-37 72 37v119l-72 37-72-37Z" fill="#a08afe"/>
+    <path d="m366 161 72-36v119l-72 37Z" fill="#6844df"/>
+    <path d="m366 161 72-36v119l-72 37Z" fill="url(#dots)" stroke="none"/>
+    <use href="#tile" x="294" y="125"/>
+    <path d="m214 193 72-37 72 37v95l-72 37-72-37Z" fill="#b7a1ff"/>
+    <path d="m286 230 72-37v95l-72 37Z" fill="#7953ef"/>
+    <path d="m286 230 72-37v95l-72 37Z" fill="url(#dots)" stroke="none"/>
+    <use href="#tile" x="214" y="193"/>
+    <path d="m134 261 72-37 72 37v69l-72 37-72-37Z" fill="#c6b9ff"/>
+    <path d="m206 298 72-37v69l-72 37Z" fill="#8863ff"/>
+    <path d="m206 298 72-37v69l-72 37Z" fill="url(#dots)" stroke="none"/>
+    <use href="#tile" x="134" y="261"/>
+    <path d="m177 264 30-16 34 17m-34-17v17" stroke="#5133b0" stroke-width="3.2"/>
+    <path d="m265 196 23-12 20-11m-26 0 26 0-2 14" stroke="#5133b0" stroke-width="3.2"/>
+    <!-- Goal marker -->
+    <ellipse cx="365" cy="123" rx="15" ry="7" fill="#402696"/>
+    <path d="M365 122V21" stroke-width="4"/>
+    <path d="M367 26c32-16 51 15 87 0l-14 26 14 17c-39 15-52-16-87 0Z" fill="#ffb161"/>
+    <circle cx="365" cy="21" r="5" fill="#fff"/>
+    <path d="m393 46 7 8 14-16" stroke-width="4"/>
+    <!-- Code window -->
+    <g transform="matrix(1 .19 0 1 50 106)">
+      <rect x="-6" y="7" width="146" height="101" rx="12" fill="#372656"/>
+      <rect width="146" height="101" rx="12" fill="#fffefe"/>
+      <path d="M0 23h146" />
+      <circle cx="14" cy="12" r="3" stroke="none" fill="#ff9949"/>
+      <circle cx="25" cy="12" r="3" stroke="none" fill="#997fff"/>
+      <circle cx="36" cy="12" r="3" stroke="none" fill="#75ceb0"/>
+      <path d="m51 47-17 13 17 14m44-27 17 13-17 14m-16-36L65 82" stroke="#6442df" stroke-width="6"/>
+    </g>
+    <!-- Smaller decorative markers -->
+    <g transform="translate(240 70) rotate(-12)">
+      <rect x="-33" y="-21" width="69" height="57" rx="12" fill="#352450"/>
+      <rect x="-36" y="-27" width="69" height="57" rx="12" fill="#beefb6"/>
+      <path d="M-20 14V3m17 11v-29m17 29V-5" stroke-width="7"/>
+    </g>
+    <use href="#spark" x="105" y="65" fill="#ffb560"/>
+    <use href="#spark" x="467" y="118" fill="#fff"/>
+    <use href="#spark" x="83" y="306" fill="#beefb6"/>
+    <path d="m48 279-20 7m27 2-14 14m421-84 20-9m-20 21 17 2M337 40l-12-13m8 26-16-4" stroke-width="3"/>
+    <circle cx="286" cy="119" r="6" fill="#ffaf59"/>
+    <circle cx="447" cy="290" r="9" fill="#fff"/>
+    <circle cx="126" cy="33" r="3" fill="#302449"/>
+  </g>
+</svg>

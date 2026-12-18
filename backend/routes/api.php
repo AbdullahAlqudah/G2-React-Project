@@ -23,9 +23,15 @@ use App\Http\Controllers\Api\Admin\ReviewController;
 use App\Http\Controllers\Api\Admin\CourseModerationController;
 use App\Http\Controllers\Api\Admin\AiInsightsController;
 
+use App\Http\Controllers\Api\Marketplace\LandingPageController;
+
 // API resources.
 use App\Http\Resources\Auth\UserResource;
 
+
+// Public marketplace routes.
+Route::get('/marketplace/landing', [LandingPageController::class, 'index'])
+    ->name('marketplace.landing');
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {
