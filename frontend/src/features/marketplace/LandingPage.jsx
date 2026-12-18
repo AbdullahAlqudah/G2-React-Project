@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, ChevronDown,
@@ -32,12 +33,12 @@ function Navbar() {
       <Brand />
       <nav id="landing-menu" aria-label="Main navigation" className={open ? 'is-open' : ''}>
         {navigation.map(([id, label]) => (
-          <a key={id} href={'#' + id} onClick={() => setOpen(false)}>{label}</a>
+          id === 'courses' ? <Link key={id} to="/courses" onClick={() => setOpen(false)}>{label}</Link> : <a key={id} href={'#' + id} onClick={() => setOpen(false)}>{label}</a>
         ))}
       </nav>
-      <a className="cp-button cp-dark" href="#courses" onClick={() => setOpen(false)}>
+      <Link className="cp-button cp-dark" to="/courses" onClick={() => setOpen(false)}>
         Browse courses <ArrowUpRight size={17} />
-      </a>
+      </Link>
       <button className="cp-menu" aria-controls="landing-menu" aria-expanded={open}
         aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(!open)}>
         {open ? <X /> : <Menu />}
@@ -54,7 +55,7 @@ function Hero() {
         <h1>Build skills for<br />your <em>next role.</em></h1>
         <p>Explore courses, see which skills a role requires, and practice for your next interview.</p>
         <div className="cp-actions">
-          <a className="cp-button" href="#courses">Explore courses <ArrowDown size={17} /></a>
+          <Link className="cp-button" to="/courses">Explore courses <ArrowDown size={17} /></Link>
           <a href="#paths">View career paths <ArrowRight size={17} /></a>
         </div>
       </div>
@@ -168,7 +169,7 @@ export default function LandingPage() {
         <LearningTools />
         <div className="cp-cta">
           <h2>Find your next course</h2>
-          <a className="cp-button" href="#courses">Explore courses <ArrowUpRight size={18} /></a>
+          <Link className="cp-button" to="/courses">Explore courses <ArrowUpRight size={18} /></Link>
         </div>
       </main>
       <footer><Brand /><a href="#top">Back to top <ArrowUp size={16} /></a></footer>
