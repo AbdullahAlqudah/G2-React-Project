@@ -1,0 +1,13 @@
+.student-review-form{border:1px solid var(--edge);border-radius:14px;padding:20px;margin:20px 0;max-width:650px}
+.student-review-form h3{margin-bottom:12px}
+.student-review-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.student-review-form legend{font-size:14px;font-weight:600;margin:14px 0 7px}
+.review-stars{display:flex;gap:4px;margin-bottom:18px}
+.market-landing .review-stars button{color:#9a6a14;padding:5px;border-radius:7px}
+.student-review-form label{display:grid;gap:8px;font-size:14px;font-weight:600}
+.student-review-form textarea{width:100%;padding:10px;font:inherit;border:1px solid var(--edge);border-radius:9px;resize:vertical;background:#fff;color:var(--ink)}
+.review-count{font-size:12px;text-align:right;margin:6px 0 12px!important}
+.student-review-form button:disabled{opacity:.55;cursor:not-allowed}
+.market-landing .review-remove,.market-landing .review-delete button{color:#973a40;font-size:14px;text-decoration:underline;margin-top:12px}
+.review-delete{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media(max-width:400px){.student-review-form{padding:14px}.review-stars{gap:0}.market-landing .review-stars button{padding:3px}}

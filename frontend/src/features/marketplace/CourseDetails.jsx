@@ -6,6 +6,7 @@ import { CourseCover } from './FeaturedCourses'
 import { fetchCourseDetails } from './courseDetailsSlice'
 import { WishlistAction } from './Wishlist'
 import EnrollmentAction from '../enrollment/EnrollmentAction'
+import StudentReview from '../reviews/StudentReview'
 import './details.css'
 
 const duration = (seconds) => {
@@ -45,6 +46,7 @@ function Reviews({ course }) {
   return (
     <section className="details-section" aria-labelledby="reviews-heading">
       <h2 id="reviews-heading">Course reviews</h2>
+      <StudentReview type="course" id={course.id} />
       <div className="details-rating"><Star size={24} fill="currentColor" />
         <strong>{course.rating === null ? 'Not rated yet' : course.rating + ' / 5'}</strong>
         <span>({course.reviews_count} {course.reviews_count === 1 ? 'review' : 'reviews'})</span>
