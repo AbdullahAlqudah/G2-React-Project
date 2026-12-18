@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\Marketplace\CourseListingController;
 use App\Http\Controllers\Api\Marketplace\LandingPageController;
 use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
 use App\Http\Controllers\Api\Marketplace\WishlistController;
+use App\Http\Controllers\Api\Marketplace\CartController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -54,6 +55,14 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
         Route::get('/', [WishlistController::class, 'index'])->name('index');
         Route::post('/', [WishlistController::class, 'store'])->name('store');
         Route::delete('/{courseId}', [WishlistController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/cart')->name('marketplace.cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/', [CartController::class, 'store'])->name('store');
+        Route::post('/move-from-wishlist', [CartController::class, 'move'])->name('move');
+        Route::delete('/{courseId}', [CartController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
     });
 
 // Public authentication routes.
