@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\Admin\AiInsightsController;
 use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
 use App\Http\Controllers\Api\Marketplace\CourseListingController;
 use App\Http\Controllers\Api\Marketplace\LandingPageController;
+use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -41,6 +42,10 @@ Route::get('/marketplace/courses', [CourseListingController::class, 'index'])
 Route::get('/marketplace/courses/{courseId}', [CourseDetailsController::class, 'show'])
     ->whereNumber('courseId')
     ->name('marketplace.courses.show');
+
+Route::get('/marketplace/instructors/{instructorId}', [InstructorProfileController::class, 'show'])
+    ->whereNumber('instructorId')
+    ->name('marketplace.instructors.show');
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {

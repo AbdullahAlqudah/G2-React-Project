@@ -95,7 +95,7 @@ function Instructors({ people }) {
               {person.avatar_url && <img alt="" src={person.avatar_url} loading="lazy"
                 onError={(event) => { event.currentTarget.hidden = true }} />}
             </span>
-            <div><h3>{person.name}</h3>{person.courses_count} {person.courses_count === 1 ? 'course' : 'courses'}</div>
+            <div><h3><Link to={'/instructors/' + person.id}>{person.name}</Link></h3>{person.courses_count} {person.courses_count === 1 ? 'course' : 'courses'}</div>
           </div>
         ))}
       </div>

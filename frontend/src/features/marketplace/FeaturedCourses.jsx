@@ -31,7 +31,7 @@ export function CourseCover({ course }) {
   )
 }
 
-export function CourseCard({ course }) {
+export function CourseCard({ course, showInstructorLink = true }) {
   return (
     <article className="cp-card">
       <CourseCover course={course} />
@@ -45,7 +45,7 @@ export function CourseCard({ course }) {
             {course.title}<ArrowUpRight size={20} />
           </Link>
         </h3>
-        <div className="cp-byline"><span>{course.instructor.name}</span><strong>{price(course.price)}</strong></div>
+        <div className="cp-byline">{showInstructorLink ? <Link className="cp-instructor-link" to={'/instructors/' + course.instructor.id}>{course.instructor.name}</Link> : <span>{course.instructor.name}</span>}<strong>{price(course.price)}</strong></div>
       </div>
     </article>
   )
