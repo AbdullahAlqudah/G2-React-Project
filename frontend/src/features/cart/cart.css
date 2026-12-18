@@ -14,7 +14,8 @@
 .cart-summary { border: 1px solid var(--edge); border-radius: 16px; padding: 22px; }
 .cart-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; border-top: 1px solid var(--edge); padding: 20px 0; }
 .cart-total strong { font-size: 25px; }
-.cart-summary .cp-button { width: 100%; justify-content: center; opacity: .6; cursor: not-allowed; margin-top: 12px; }
+.cart-summary .cp-button { width: 100%; justify-content: center; margin-top: 12px; }
+.cart-summary .cp-button:disabled { opacity: .6; cursor: not-allowed; }
 .cart-summary p { font-size: 13px; margin-top: 10px; }
 .market-landing .cart-summary a { color: var(--purple); font-size: 14px; margin-top: 16px; text-decoration: underline; }
 .market-landing .cart-inline-error { color: #9c343c; font-size: 13px; margin: 9px 0; }

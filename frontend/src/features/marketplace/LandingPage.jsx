@@ -174,7 +174,7 @@ export default function LandingPage() {
           <Link className="cp-button" to="/courses">Explore courses <ArrowUpRight size={18} /></Link>
         </div>
       </main>
-      <footer><Brand /><a href="#top">Back to top <ArrowUp size={16} /></a></footer>
+      <footer><Brand /><Link to="/purchase-history">Purchase history</Link><a href="#top">Back to top <ArrowUp size={16} /></a></footer>
     </div>
   )
 }

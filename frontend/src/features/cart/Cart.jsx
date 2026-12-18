@@ -100,7 +100,7 @@ export default function Cart() {
             </div>
           </>}
       </main>
-      <footer><Link className="cp-brand" to="/">CareerPath <b>AI</b></Link></footer>
+      <footer><Link className="cp-brand" to="/">CareerPath <b>AI</b></Link><Link to="/purchase-history">Purchase history</Link></footer>
     </div>
   )
 }
