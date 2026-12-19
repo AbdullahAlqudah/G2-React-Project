@@ -71,7 +71,7 @@ class GeminiService
         if (!empty($schema)) {
             $payload['generationConfig']['responseSchema'] = $schema;
         }
-
+        $failureStatuses = [];
         foreach ($this->models as $model) {
 
             if (!preg_match('/^[a-zA-Z0-9._-]+$/', $model)) {
@@ -95,11 +95,12 @@ class GeminiService
                 Log::warning('Gemini connection failed.', [
                     'model' => $model,
                 ]);
-
+                $failureStatuses[] = 0;
                 continue;
             }
 
             if ($response->failed()) {
+                $failureStatuses[] = $response->status();
                 Log::warning('Gemini model failed.', [
                     'model' => $model,
                     'status' => $response->status(),
@@ -118,7 +119,7 @@ class GeminiService
 
                 continue;
             }
-
+            $failureStatuses[] = $response->status();
             $candidate = $response->json('candidates.0', []);
 
             $finishReason = $candidate['finishReason'] ?? null;
@@ -187,6 +188,15 @@ class GeminiService
 
             return $text;
         }
+        if (
+    !empty($failureStatuses)
+    && count(array_unique($failureStatuses)) === 1
+    && $failureStatuses[0] === 429
+) {
+    throw new RuntimeException(
+        'Gemini request failed with status 429'
+    );
+}
 
         throw new RuntimeException(
             'All Gemini models failed. AI service is unavailable.'
@@ -215,4 +225,22 @@ class GeminiService
     {
         return $this->usedModel;
     }
+
+public function generateStructuredJson(
+    string $prompt,
+    array $schema
+): array {
+    return $this->generateJson(
+        $prompt,
+        schema: $schema
+    );
+}
+
+public function supportsStructuredGeneration(): bool
+{
+    return !empty($this->apiKey)
+        && !empty($this->models);
+}
+
+
 }

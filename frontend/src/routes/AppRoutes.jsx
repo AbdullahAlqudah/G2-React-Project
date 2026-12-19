@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 import AppShell from '../layouts/AppShell'
@@ -17,6 +18,11 @@ import CheckoutResult from '../features/payment/CheckoutResult'
 import PurchaseHistory from '../features/payment/PurchaseHistory'
 import Recommendations from '../features/recommendations/Recommendations'
 import Roadmap from '../features/roadmap/Roadmap'
+
+// DEV3
+const InstructorWorkspace = lazy(() =>
+  import('../features/instructor/InstructorWorkspace')
+)
 
 export default function AppRoutes() {
   return (
@@ -82,6 +88,22 @@ export default function AppRoutes() {
         />
 
       </Route>
+
+      {/* DEV3 */}
+      <Route
+        path="/instructor/*"
+        element={
+          <Suspense
+            fallback={
+              <p role="status" lang="ar" dir="rtl">
+                جاري تحميل لوحة المدرّب...
+              </p>
+            }
+          >
+            <InstructorWorkspace />
+          </Suspense>
+        }
+      />
 
     </Routes>
   )

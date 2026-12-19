@@ -1,5 +1,7 @@
 import { configureStore } from '@reduxjs/toolkit'
 
+import { instructorApi } from '../features/instructor/instructorApi'
+
 import careerReducer from '../features/career/careerSlice'
 
 import landing from '../features/marketplace/landingSlice'
@@ -30,5 +32,10 @@ export const store = configureStore({
     studentReview,
     recommendations,
     roadmap,
+
+    [instructorApi.reducerPath]: instructorApi.reducer,
   },
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(instructorApi.middleware),
 })

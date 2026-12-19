@@ -24,7 +24,11 @@ class RoadmapTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.gemini.key' => 'fake-key', 'services.gemini.model' => 'fake-model']);
+        config([
+    'services.gemini.key' => 'fake-key',
+    'services.gemini.model' => 'fake-model',
+    'services.gemini.models' => ['fake-model'],
+]);
         Http::preventStrayRequests();
     }
 

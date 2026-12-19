@@ -426,3 +426,4 @@ Route::middleware('auth:sanctum')->group(function () {
 // DEV4 - Career Analysis and Mock Interview
 require __DIR__.'/career.php';
 require __DIR__.'/mock-interview.php';
+require __DIR__.'/instructor.php';

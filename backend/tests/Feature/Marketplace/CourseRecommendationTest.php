@@ -23,7 +23,11 @@ class CourseRecommendationTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['services.gemini.key' => 'fake-testing-key', 'services.gemini.model' => 'fake-test-model']);
+        config([
+    'services.gemini.key' => 'fake-testing-key',
+    'services.gemini.model' => 'fake-test-model',
+    'services.gemini.models' => ['fake-test-model'],
+]);
         Http::preventStrayRequests();
     }
 
