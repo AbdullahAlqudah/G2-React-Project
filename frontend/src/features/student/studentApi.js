@@ -15,7 +15,7 @@ export const studentApi = createApi({
   baseQuery,
   keepUnusedDataFor: 0,
   refetchOnMountOrArgChange: true,
-  tagTypes: ['StudentDashboard', 'StudentCourses'],
+  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory'],
   endpoints: (build) => ({
     studentAccount: build.query({ query: () => ({ url: '/user' }) }),
     studentDashboard: build.query({
@@ -43,12 +43,39 @@ export const studentApi = createApi({
       }),
       invalidatesTags: (_data, error) => error ? [] : ['StudentDashboard', 'StudentCourses'],
     }),
+    placementOverview: build.query({
+      query: ({ pathId }) => ({ url: '/student/placement', params: { career_path_id: pathId || undefined } }),
+    }),
+    placementHistory: build.query({
+      query: ({ page }) => ({ url: '/student/placement/attempts', params: { page } }),
+      providesTags: ['PlacementHistory'],
+    }),
+    placementAttempt: build.query({
+      query: ({ attemptId }) => ({ url: '/student/placement/attempts/' + attemptId }),
+    }),
+    startPlacement: build.mutation({
+      query: ({ quizId }) => ({ method: 'POST', url: '/student/placement/quizzes/' + quizId + '/start' }),
+      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard'],
+    }),
+    savePlacementAnswer: build.mutation({
+      query: ({ attemptId, questionId, answer }) => ({
+        method: 'PATCH', url: '/student/placement/attempts/' + attemptId + '/answer',
+        data: { question_id: questionId, answer },
+      }),
+      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['PlacementHistory', 'StudentDashboard'] : [],
+    }),
+    submitPlacement: build.mutation({
+      query: ({ attemptId }) => ({ method: 'POST', url: '/student/placement/attempts/' + attemptId + '/submit' }),
+      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard'],
+    }),
   }),
 })
 
 export const {
   useStudentAccountQuery, useStudentDashboardQuery, useStudentCoursesQuery,
   useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery, useSaveLessonProgressMutation,
+  usePlacementOverviewQuery, usePlacementHistoryQuery, usePlacementAttemptQuery,
+  useStartPlacementMutation, useSavePlacementAnswerMutation, useSubmitPlacementMutation,
 } = studentApi
 
 export async function loginStudent(fields) {
