@@ -117,8 +117,22 @@ export function CareerProgress({ user }) {
           <Meter value={data.coverage_percentage} label="تغطية المهارات المطلوبة" />
           <Meter value={data.assessment_score} label="متوسط المهارات المقاسة" />
           <Meter value={data.roadmap_progress} label="تقدّم المسار الحالي" />
+          <Meter
+  value={data.interview_score}
+  label="نتيجة المقابلة الذكية"
+/>
         </div>
-        <p className="sl-muted">تم تقييم {data.assessed_skills} من {data.required_skills} مهارات. لا تُحتسب المهارات غير المقاسة كصفر؛ نتائج المقابلات بانتظار الربط. التقدير ليس درجة توظيف معتمدة.</p>
+        <p className="sl-muted">
+  تم تقييم {data.assessed_skills} من {data.required_skills} مهارات.
+  يعتمد تقدير الجاهزية على نتائج اختبار المستوى
+  وتقدم الخطة التعليمية والمقابلة الذكية.
+  لا تُحتسب النتائج غير المتوفرة كصفر.
+  التقدير ليس ضماناً للتوظيف.
+</p>
+
+<Link to="/mock-interviews" className="sl-button">
+  المقابلات الذكية
+</Link>
         {data.skills.length > 0 && <ul className="sl-list">{data.skills.map((skill) => <li key={skill.skill_id}><div><strong dir="auto">{skill.name}</strong><small>{skill.evidence_status === 'assessed' ? date(skill.assessed_at) : 'غير مقاسة'}</small></div><strong dir="ltr">{skill.percentage === null ? '—' : skill.percentage + '%'}</strong></li>)}</ul>}
       </section>}
     <h2>مسارات التعلّم</h2>
