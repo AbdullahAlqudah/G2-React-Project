@@ -18,6 +18,7 @@ function OrderCard({ order }) {
     </div>
     <p className="history-source">{sources[order.source] || sources.unspecified}</p>
     {order.paid_at && <p className="history-date">Paid: {dateLabel(order.paid_at)}</p>}
+    {order.source === 'stripe_test' && ['failed', 'cancelled', 'pending', 'paid'].includes(order.status) && <Link className="history-payment-link" to={'/checkout/' + (order.status === 'failed' ? 'failed' : order.status === 'cancelled' ? 'cancel' : 'success') + '?order_id=' + order.id}>View payment status</Link>}
     <details className="history-details">
       <summary><span>{order.items.length} {order.items.length === 1 ? 'course' : 'courses'} · Order details</span><ChevronDown size={18} /></summary>
       {!order.items.length ? <p>No course items recorded.</p> : <ul>{order.items.map(item => <li key={item.id}>

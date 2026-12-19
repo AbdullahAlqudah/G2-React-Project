@@ -33,6 +33,14 @@ class CartController extends Controller
         return (new CartResource($cart->index($request->user())))->response()->setStatusCode($created ? 201 : 200);
     }
 
+    public function clear(Request $request, CartService $cart)
+    {
+        Gate::authorize('delete', SavedCourse::class);
+        $cart->clear($request->user());
+
+        return response()->noContent();
+    }
+
     public function destroy(Request $request, string $courseId, CartService $cart)
     {
         Gate::authorize('delete', SavedCourse::class);

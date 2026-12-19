@@ -96,4 +96,17 @@ class CourseDetailsTest extends TestCase
             ->assertJsonPath('data.lessons_count', 0)
             ->assertJsonPath('data.duration_seconds', 0);
     }
+
+    public function test_related_courses_are_bounded_public_same_category_and_exclude_current_course(): void
+    {
+        $course = Course::factory()->published()->create();
+        $related = Course::factory()->published()->count(4)->create(['category_id' => $course->category_id]);
+        $draft = Course::factory()->draft()->create(['category_id' => $course->category_id]);
+        $blocked = Course::factory()->published()->for(User::factory()->approvedInstructor()->state(['status' => 'blocked']), 'instructor')->create(['category_id' => $course->category_id]);
+        $other = Course::factory()->published()->create();
+        $ids = array_column($this->getJson(self::URL.$course->id)->assertOk()->assertJsonCount(3, 'data.related_courses')->json('data.related_courses'), 'id');
+        $this->assertSame($related->pluck('id')->sortDesc()->take(3)->values()->all(), $ids);
+        $this->assertEmpty(array_intersect($ids, [$course->id, $draft->id, $blocked->id, $other->id]));
+        $this->getJson(self::URL.$other->id)->assertOk()->assertJsonPath('data.related_courses', []);
+    }
 }

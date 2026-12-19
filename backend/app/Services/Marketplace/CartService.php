@@ -72,6 +72,12 @@ class CartService
         $user->savedCourses()->cart()->where('course_id', $courseId)->delete();
     }
 
+    public function clear(User $user): void
+    {
+        // Only saved cart rows, never orders, enrollments, or wishlist entries.
+        $user->savedCourses()->cart()->delete();
+    }
+
     private function ensureEligible(User $user, Course $course): void
     {
         abort_if($this->cents($course->price) <= 0, 409, 'Free courses use free enrollment, not the cart.');

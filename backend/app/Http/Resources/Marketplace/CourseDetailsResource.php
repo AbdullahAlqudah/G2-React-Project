@@ -5,6 +5,7 @@ namespace App\Http\Resources\Marketplace;
 use App\Models\Lesson;
 use App\Models\Review;
 use App\Models\Section;
+use App\Services\Marketplace\CourseDetailsService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;
@@ -33,6 +34,7 @@ class CourseDetailsResource extends JsonResource
                 'position' => $section->position,
                 'lessons' => $section->lessons->map(fn (Lesson $lesson) => $lesson->only(['id', 'title', 'position', 'duration_seconds', 'is_preview'])),
             ]),
+            'related_courses' => CourseCardResource::collection(app(CourseDetailsService::class)->related($this->resource)),
             'reviews_count' => $this->reviews_count,
             'reviews' => $this->reviews->map(fn (Review $review) => [
                 'id' => $review->id,

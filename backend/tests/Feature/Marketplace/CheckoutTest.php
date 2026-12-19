@@ -7,8 +7,8 @@ use App\Models\Enrollment;
 use App\Models\Order;
 use App\Models\SavedCourse;
 use App\Models\User;
-use App\Services\Payment\StripeGateway;
 use App\Services\Payment\CheckoutService;
+use App\Services\Payment\StripeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Mockery;
@@ -20,7 +20,9 @@ class CheckoutTest extends TestCase
     use RefreshDatabase;
 
     private const URL = '/api/marketplace/checkout';
+
     private const WEBHOOK = '/api/marketplace/stripe/webhook';
+
     private const SECRET = 'whsec_local_test_only';
 
     protected function setUp(): void
@@ -188,5 +190,18 @@ class CheckoutTest extends TestCase
             $this->signed($order, $override)->assertStatus(400);
         }
         $this->assertDatabaseCount('enrollments', 0);
+    }
+
+    public function test_signed_failed_payment_preserves_cart_and_never_unlocks_enrollment(): void
+    {
+        $user = $this->cartUser();
+        Sanctum::actingAs($user);
+        $this->mockCheckout();
+        $this->postJson(self::URL)->assertOk();
+        $order = $user->orders()->firstOrFail();
+        $this->signed($order, ['payment_status' => 'unpaid', 'payment_intent' => null], 'checkout.session.async_payment_failed')->assertOk();
+        $this->getJson(self::URL.'/orders/'.$order->id)->assertOk()->assertJsonPath('data.status', 'failed');
+        $this->assertDatabaseCount('enrollments', 0);
+        $this->assertDatabaseCount('saved_courses', 1);
     }
 }

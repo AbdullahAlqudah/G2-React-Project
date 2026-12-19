@@ -4,6 +4,7 @@ namespace Tests\Feature\Marketplace;
 
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Order;
 use App\Models\SavedCourse;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -23,6 +24,7 @@ class CartTest extends TestCase
         $this->postJson(self::URL, ['course_id' => $course->id])->assertUnauthorized();
         $this->postJson(self::URL.'/move-from-wishlist', ['course_id' => $course->id])->assertUnauthorized();
         $this->deleteJson(self::URL.'/'.$course->id)->assertUnauthorized();
+        $this->deleteJson(self::URL)->assertUnauthorized();
         foreach ([
             User::factory()->admin()->create(),
             User::factory()->approvedInstructor()->create(),
@@ -34,6 +36,7 @@ class CartTest extends TestCase
             $this->postJson(self::URL, ['course_id' => $course->id])->assertForbidden();
             $this->postJson(self::URL.'/move-from-wishlist', ['course_id' => $course->id])->assertForbidden();
             $this->deleteJson(self::URL.'/'.$course->id)->assertForbidden();
+            $this->deleteJson(self::URL)->assertForbidden();
         }
     }
 
@@ -134,5 +137,25 @@ class CartTest extends TestCase
         $this->assertNull($items[$a->id]['course']);
         $this->assertSame('free', $items[$b->id]['status']);
         $this->assertSame('enrolled', $items[$c->id]['status']);
+    }
+
+    public function test_clear_is_idempotent_and_leaves_other_users_wishlist_and_orders_untouched(): void
+    {
+        $student = User::factory()->student()->create();
+        $other = User::factory()->student()->create();
+        $course = Course::factory()->published()->create(['price' => 10]);
+        SavedCourse::factory()->for($student)->for($course)->create(['type' => 'cart']);
+        $wish = SavedCourse::factory()->for($student)->for($course)->create(['type' => 'wishlist']);
+        $otherCart = SavedCourse::factory()->for($other)->for($course)->create(['type' => 'cart']);
+        $order = Order::factory()->for($student)->create(['status' => 'pending']);
+        Sanctum::actingAs($student);
+        $this->deleteJson(self::URL)->assertNoContent();
+        $this->deleteJson(self::URL)->assertNoContent();
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('data.items', [])
+            ->assertJsonPath('data.total', '0.00')->assertJsonPath('data.ready_for_checkout', false);
+        $this->assertDatabaseHas('saved_courses', ['id' => $wish->id]);
+        $this->assertDatabaseHas('saved_courses', ['id' => $otherCart->id]);
+        $this->assertDatabaseCount('saved_courses', 2);
+        $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'pending']);
     }
 }

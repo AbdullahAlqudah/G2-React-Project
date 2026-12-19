@@ -27,3 +27,4 @@
 .history-pagination button:disabled{opacity:.5;cursor:not-allowed}
 .history-page footer{margin-top:40px}
 @media(max-width:450px){.history-order{padding:15px}.history-amount strong{font-size:16px}.history-order-head{gap:8px}.history-page .cp-header > a:last-child{font-size:13px}.history-details li{flex-wrap:wrap}.history-pagination{gap:8px}.history-controls select{max-width:190px}}
+.market-landing .history-payment-link{color:var(--purple);font-size:.9rem;margin:.6rem 0;text-decoration:underline}
