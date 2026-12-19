@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search, ClipboardList } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
 import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStudentDashboardQuery } from './studentApi'
 import CoursePlayer from './CoursePlayer'
+import { PlacementHome, PlacementAttempt } from './Placement'
 import './student.css'
 
 const statusLabels = { not_started: 'لم تبدأ', in_progress: 'قيد التعلّم', completed: 'مكتملة' }
@@ -160,6 +161,7 @@ export default function StudentWorkspace() {
         <nav aria-label="مساحة الطالب">
           <NavLink end to="/student"><LayoutDashboard size={19} />نظرة عامة</NavLink>
           <NavLink to="/student/courses"><BookOpen size={19} />دوراتي</NavLink>
+          <NavLink to="/student/placement"><ClipboardList size={19} />اختبار تحديد المستوى</NavLink>
         </nav>
         <Link className="sl-home" to="/">الصفحة الرئيسية</Link>
       </aside>
@@ -170,6 +172,8 @@ export default function StudentWorkspace() {
             <Route index element={<Dashboard user={user} />} />
             <Route path="courses" element={<MyCourses user={user} />} />
             <Route path="courses/:courseId" element={<CoursePlayer user={user} />} />
+            <Route path="placement" element={<PlacementHome user={user} />} />
+            <Route path="placement/attempts/:attemptId" element={<PlacementAttempt user={user} />} />
             <Route path="*" element={<Navigate to="/student" replace />} />
           </Routes>
         </main>
