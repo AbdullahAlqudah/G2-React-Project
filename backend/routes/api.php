@@ -334,3 +334,4 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 
 require __DIR__.'/instructor.php';
+require __DIR__.'/student.php';
