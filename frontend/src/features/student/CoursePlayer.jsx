@@ -212,7 +212,7 @@ function PlayerContent({ courseId, userId, curriculum, initialProgress }) {
   const currentIndex = lessons.findIndex((lesson) => lesson.id === selected)
   const lookup = new Map(summary.lessons.map((row) => [row.lesson_id, row]))
   return <>
-    <header className="sl-heading"><div><h1 dir="auto">{curriculum.data.title}</h1><p>مشغّل الدورة</p></div></header>
+    <header className="sl-heading"><div><h1 dir="auto">{curriculum.data.title}</h1><p>مشغّل الدورة</p></div><Link className="sl-button" to={'/student/quizzes?course_id=' + courseId}>اختبارات الدورة</Link></header>
     <PlayerProgress summary={summary} />
     <div className="sl-columns sl-player sl-player-full">
       <aside className="sl-panel sl-player-sidebar">

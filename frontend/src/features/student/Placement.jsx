@@ -136,7 +136,7 @@ function ConfirmSubmit({ onClose, onConfirm, unanswered }) {
   </dialog>
 }
 
-function AttemptSession({ initial }) {
+export function AttemptSession({ initial, saveAnswer, submitAnswer, ResultComponent, backTo, backLabel }) {
   const [attempt, setAttempt] = useState(initial)
   const firstMissing = initial.questions.findIndex((question) => savedAnswer(initial, question.id) === null)
   const [index, setIndex] = useState(firstMissing < 0 ? 0 : firstMissing)
@@ -147,8 +147,6 @@ function AttemptSession({ initial }) {
   const [clock, setClock] = useState(Date.now)
   const offset = useRef(serverOffset(initial.server_now))
   const autoSent = useRef(false)
-  const [saveAnswer] = useSavePlacementAnswerMutation()
-  const [submitAnswer] = useSubmitPlacementMutation()
 
   const apply = useCallback((data) => {
     offset.current = serverOffset(data.server_now)
@@ -178,11 +176,12 @@ function AttemptSession({ initial }) {
   useEffect(() => {
     if (attempt.status === 'started' && expired && !busy && !autoSent.current) {
       autoSent.current = true
+      setConfirm(false)
       void submitDirect()
     }
   }, [attempt.status, expired, busy, submitDirect])
 
-  if (attempt.status !== 'started' || !attempt.managed) return <AssessmentResult key={attempt.id} attempt={attempt} />
+  if (attempt.status !== 'started' || !attempt.managed) return <ResultComponent key={attempt.id} attempt={attempt} />
   if (!question) return <Problem error={{ message: 'لا توجد أسئلة متاحة لهذه المحاولة.' }} />
 
   async function persist() {
@@ -226,7 +225,7 @@ function AttemptSession({ initial }) {
   const types = { mcq: 'اختيار من متعدد', true_false: 'صح أو خطأ', written: 'إجابة كتابية' }
   const options = question.type === 'true_false' ? [true, false] : question.options || []
   return <div className="sl-stack">
-    <Link to="/student/placement">← العودة إلى اختبارات تحديد المستوى</Link>
+    <Link to={backTo}>← {backLabel}</Link>
     <header className="sl-heading"><div><h1 dir="auto">{attempt.title}</h1><p>السؤال {index + 1} من {attempt.questions.length}</p></div>
       {remaining !== null && <span className={'sl-assessment-clock' + (remaining <= 60 ? ' sl-clock-warning' : '')}><Clock size={20} /> <bdi>{formatRemaining(remaining)}</bdi></span>}
     </header>
@@ -268,6 +267,9 @@ export function PlacementAttempt({ user }) {
   const { attemptId } = useParams()
   const invalid = !/^\d+$/.test(attemptId || '')
   const query = usePlacementAttemptQuery({ userId: user.id, attemptId }, { skip: invalid })
+  const [saveAnswer] = useSavePlacementAnswerMutation()
+  const [submitAnswer] = useSubmitPlacementMutation()
   if (invalid) return <Problem error={{ message: 'معرّف المحاولة غير صالح.' }} />
-  return <Result query={query}>{({ data }) => <AttemptSession key={data.id} initial={data} />}</Result>
+  return <Result query={query}>{({ data }) => <AttemptSession key={data.id} initial={data} saveAnswer={saveAnswer} submitAnswer={submitAnswer}
+    ResultComponent={AssessmentResult} backTo="/student/placement" backLabel="العودة إلى اختبارات تحديد المستوى" />}</Result>
 }

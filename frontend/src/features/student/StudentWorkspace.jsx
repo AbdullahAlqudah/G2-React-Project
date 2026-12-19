@@ -7,6 +7,7 @@ import '@fontsource-variable/noto-kufi-arabic'
 import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStudentDashboardQuery } from './studentApi'
 import CoursePlayer from './CoursePlayer'
 import { PlacementHome, PlacementAttempt } from './Placement'
+import { CourseQuizzes, CourseQuizAttempt } from './CourseQuizzes'
 import './student.css'
 
 const statusLabels = { not_started: 'لم تبدأ', in_progress: 'قيد التعلّم', completed: 'مكتملة' }
@@ -162,6 +163,7 @@ export default function StudentWorkspace() {
           <NavLink end to="/student"><LayoutDashboard size={19} />نظرة عامة</NavLink>
           <NavLink to="/student/courses"><BookOpen size={19} />دوراتي</NavLink>
           <NavLink to="/student/placement"><ClipboardList size={19} />اختبار تحديد المستوى</NavLink>
+          <NavLink to="/student/quizzes"><ClipboardList size={19} />اختبارات الدورات</NavLink>
         </nav>
         <Link className="sl-home" to="/">الصفحة الرئيسية</Link>
       </aside>
@@ -174,6 +176,8 @@ export default function StudentWorkspace() {
             <Route path="courses/:courseId" element={<CoursePlayer user={user} />} />
             <Route path="placement" element={<PlacementHome user={user} />} />
             <Route path="placement/attempts/:attemptId" element={<PlacementAttempt user={user} />} />
+            <Route path="quizzes" element={<CourseQuizzes user={user} />} />
+            <Route path="quizzes/attempts/:attemptId" element={<CourseQuizAttempt user={user} />} />
             <Route path="*" element={<Navigate to="/student" replace />} />
           </Routes>
         </main>
