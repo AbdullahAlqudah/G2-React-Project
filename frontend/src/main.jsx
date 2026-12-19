@@ -12,6 +12,7 @@ import "./components/common/site.css";
 import "./theme/tokens.css";
 import "./theme/dark.css";
 import "./theme/responsive.css";
+import ToastViewport from "./components/notifications/ToastViewport";
 import ThemeProvider from "./theme/ThemeProvider";
 
 createRoot(document.getElementById("root")).render(
@@ -22,6 +23,7 @@ createRoot(document.getElementById("root")).render(
           <MarketplaceLanguageProvider>
             <ThemeProvider>
               <SiteShell><AppRoutes /></SiteShell>
+              <ToastViewport />
             </ThemeProvider>
           </MarketplaceLanguageProvider>
         </AuthInitializer>

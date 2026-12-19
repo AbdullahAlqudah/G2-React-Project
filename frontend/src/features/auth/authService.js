@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { notifyRequest } from '../../components/notifications/notifyRequest'
 import { api } from '../../services/api'
 
 const csrf = axios.create({
@@ -30,11 +31,13 @@ export const authService = {
   },
 
   async register(data) {
-    await this.initializeCsrf()
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
 
-    const response = await api.post('/auth/register', data)
+      const response = await api.post('/auth/register', data)
 
-    return response.data
+      return response.data
+    }, 'register')
   },
 
   async login(credentials) {
@@ -57,39 +60,49 @@ export const authService = {
   },
 
   async forgotPassword(email) {
-    await this.initializeCsrf()
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
 
-    const response = await api.post('/auth/forgot-password', {
-      email,
-    })
+      const response = await api.post('/auth/forgot-password', {
+        email,
+      })
 
-    return response.data
+      return response.data
+    }, 'passwordLink')
   },
 
   async resetPassword(data) {
-    await this.initializeCsrf()
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
 
-    const response = await api.post('/auth/reset-password', data)
+      const response = await api.post('/auth/reset-password', data)
 
-    return response.data
+      return response.data
+    }, 'passwordReset')
   },
 
   async verifyEmailOtp(data) {
-    await this.initializeCsrf()
-    const response = await api.post('/auth/email/otp/verify', data)
-    return response.data
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
+      const response = await api.post('/auth/email/otp/verify', data)
+      return response.data
+    }, 'verified')
   },
 
   async resendEmailOtp(email) {
-    await this.initializeCsrf()
-    const response = await api.post('/auth/email/otp/resend', { email })
-    return response.data
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
+      const response = await api.post('/auth/email/otp/resend', { email })
+      return response.data
+    }, 'verificationSent')
   },
 
   async resendVerification() {
-    await this.initializeCsrf()
-    const response = await api.post('/auth/email/resend')
+    return notifyRequest(async () => {
+      await this.initializeCsrf()
+      const response = await api.post('/auth/email/resend')
 
-    return response.data
+      return response.data
+    }, 'verificationSent')
   },
 }

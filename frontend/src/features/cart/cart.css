@@ -37,5 +37,3 @@
 .cart-dialog h2{font-size:24px;margin:0 0 12px}
 .cart-dialog p{margin:0 0 20px}
 .cart-dialog>div{display:flex;justify-content:flex-end;align-items:center;gap:14px;flex-wrap:wrap}
-.cart-toast{position:fixed;bottom:24px;inset-inline-end:24px;background:light-dark(#e5f4eb, var(--theme-success-bg));color:light-dark(#176442, var(--theme-success-text));border:1px solid light-dark(#c8e6d5, #287459);padding:14px 18px;border-radius:12px;display:flex;align-items:center;gap:16px;z-index:20;max-width:calc(100% - 48px)}
-.cart-toast button{font-size:22px;line-height:1;color:inherit}

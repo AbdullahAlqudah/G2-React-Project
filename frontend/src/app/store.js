@@ -39,6 +39,7 @@ import purchaseHistory from '../features/payment/purchaseHistorySlice'
 import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations, { saveCareerGoal as saveRecommendationGoal } from '../features/recommendations/recommendationsSlice'
 import roadmap from '../features/roadmap/roadmapSlice'
+import { createToastMiddleware } from '../components/notifications/toastPolicy'
 import { configureSessionTracking, sessionEpoch } from '../services/api'
 
 // Authentication events
@@ -138,7 +139,7 @@ export const store = configureStore({
 
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
-      .prepend(createSessionGuard(), sessionListener.middleware)
+      .prepend(createSessionGuard(), sessionListener.middleware, createToastMiddleware())
       .concat(
         dev1Api.middleware,
         instructorApi.middleware,

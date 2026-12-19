@@ -1,3 +1,4 @@
+import { notifyRequest } from '../../components/notifications/notifyRequest'
 import { api } from '../../services/api'
 
 // Get all career paths
@@ -29,16 +30,18 @@ export async function updateCareerGoal(careerPathId) {
 
 // Upload CV
 export async function uploadCv(file) {
-  const formData = new FormData()
+  return notifyRequest(async () => {
+    const formData = new FormData()
 
-  formData.append('cv', file)
+    formData.append('cv', file)
 
-  const response = await api.post(
-    '/profile/cv',
-    formData
-  )
+    const response = await api.post(
+      '/profile/cv',
+      formData
+    )
 
-  return response.data
+    return response.data
+  }, 'cv')
 }
 
 // Analyze CV against a career path
