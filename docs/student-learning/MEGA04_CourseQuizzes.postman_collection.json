@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "CareerPath AI DEV 5 MEGA04 Course Quizzes",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "quiz_id",
+      "value": ""
+    },
+    {
+      "key": "attempt_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Available quizzes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes?page=1",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer."
+      }
+    },
+    {
+      "name": "Start or resume",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes/{{quiz_id}}/start",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer."
+      }
+    },
+    {
+      "name": "Read own attempt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes/attempts/{{attempt_id}}",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer."
+      }
+    },
+    {
+      "name": "Save answer",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes/attempts/{{attempt_id}}/answer",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question_id\": 123, \"answer\": false}"
+        }
+      }
+    },
+    {
+      "name": "Submit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes/attempts/{{attempt_id}}/submit",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer."
+      }
+    },
+    {
+      "name": "History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/quizzes/attempts?page=1",
+        "description": "Use locally verified student with valid enrollment and a disposable course quiz. Replace sample question ID and answer."
+      }
+    }
+  ]
+}

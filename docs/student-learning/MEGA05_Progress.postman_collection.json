@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "CareerPath DEV 5 - Progress and Certificates",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use the team's approved Sanctum authentication and real owned IDs. Empty token is intentional. Read step_key and expected_status from GET roadmaps."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "course_id",
+      "value": ""
+    },
+    {
+      "key": "certificate_code",
+      "value": ""
+    },
+    {
+      "key": "roadmap_id",
+      "value": ""
+    },
+    {
+      "key": "step_index",
+      "value": "0"
+    },
+    {
+      "key": "step_key",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Course completion eligibility",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/completion"
+      }
+    },
+    {
+      "name": "Finalize course",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/complete"
+      }
+    },
+    {
+      "name": "Issue certificate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/certificate"
+      }
+    },
+    {
+      "name": "My certificates",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/certificates?page=1"
+      }
+    },
+    {
+      "name": "View own certificate",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/certificates/{{certificate_code}}"
+      }
+    },
+    {
+      "name": "Career readiness",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/progress"
+      }
+    },
+    {
+      "name": "Roadmaps",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/roadmaps?page=1"
+      }
+    },
+    {
+      "name": "Update manual step",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/roadmaps/{{roadmap_id}}/steps/{{step_index}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step_key\": \"{{step_key}}\",\n  \"expected_status\": \"pending\",\n  \"status\": \"completed\"\n}"
+        }
+      }
+    }
+  ]
+}
