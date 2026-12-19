@@ -4,12 +4,21 @@ import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, 
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
-import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStudentDashboardQuery } from './studentApi'
+import {
+  useStudentCoursesQuery,
+  useStudentDashboardQuery,
+} from './studentApi'
 import CoursePlayer from './CoursePlayer'
 import { PlacementHome, PlacementAttempt } from './Placement'
 import { CourseQuizzes, CourseQuizAttempt } from './CourseQuizzes'
 import { CareerProgress, Certificates, CertificateView } from './StudentProgress'
 import './student.css'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  logout,
+  selectCurrentUser,
+  selectAuthLoading,
+} from '../auth/authSlice'
 
 const statusLabels = { not_started: 'لم تبدأ', in_progress: 'قيد التعلّم', completed: 'مكتملة' }
 const levelLabels = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدم' }
@@ -125,37 +134,23 @@ function MyCourses({ user }) {
   </>
 }
 
-function Login({ onLogin }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(null)
-  async function submit(event) {
-    event.preventDefault()
-    const fields = Object.fromEntries(new FormData(event.currentTarget))
-    setBusy(true)
-    setError(null)
-    try {
-      await loginStudent(fields)
-      await onLogin()
-    } catch (failure) { setError(failure) }
-    finally { setBusy(false) }
-  }
-  return <main className="sl-panel sl-login"><h1>تسجيل دخول الطالب</h1><p>CareerPath AI</p><form onSubmit={submit}>
-    <label>البريد الإلكتروني<input dir="ltr" name="email" type="email" autoComplete="username" required /></label>
-    <label>كلمة المرور<input dir="ltr" name="password" type="password" autoComplete="current-password" required /></label>
-    {error && <Problem error={error} />}
-    <button className="sl-primary" disabled={busy}>{busy ? 'جارٍ تسجيل الدخول…' : 'تسجيل الدخول'}</button>
-  </form><Link to="/">الرئيسية</Link></main>
-}
-
 export default function StudentWorkspace() {
-  const account = useStudentAccountQuery()
-  if (account.isLoading || account.isFetching) return <div className="sl-root sl-center" dir="rtl" lang="ar"><p role="status">جارٍ التحقق من الحساب…</p></div>
-  if (account.error?.status === 401) return <div className="sl-root sl-center" dir="rtl" lang="ar"><Login onLogin={account.refetch} /></div>
-  if (account.isError) return <div className="sl-root sl-center" dir="rtl" lang="ar"><Problem error={account.error} retry={account.refetch} /><Link to="/">الرئيسية</Link></div>
-  const user = account.currentData?.data
-  if (!user || user.role !== 'student' || user.status !== 'active' || !user.email_verified) {
-    return <div className="sl-root sl-center" dir="rtl" lang="ar"><div className="sl-panel"><h1>الدخول غير متاح</h1><p>يلزم حساب طالب نشط وبريد إلكتروني مؤكّد.</p><Link to="/">الرئيسية</Link></div></div>
+  const user = useSelector(selectCurrentUser)
+  const loading = useSelector(selectAuthLoading)
+  const dispatch = useDispatch()
+  const [logoutError, setLogoutError] = useState(null)
+
+  async function signOut() {
+    setLogoutError(null)
+    try {
+      await dispatch(logout()).unwrap()
+    } catch (error) {
+      setLogoutError(error)
+    }
   }
+
+  if (!user) return <Navigate to="/login/student" replace />
+
   return <div className="sl-root" dir="rtl" lang="ar" key={user.id}>
     <div className="sl-layout">
       <aside className="sl-sidebar">
@@ -169,6 +164,19 @@ export default function StudentWorkspace() {
           <NavLink to="/student/certificates"><GraduationCap size={19} />شهاداتي</NavLink>
         </nav>
         <Link className="sl-home" to="/">الصفحة الرئيسية</Link>
+        <Link className="sl-home" to="/profile">
+  الملف الشخصي
+</Link>
+
+<button
+  className="sl-button"
+  onClick={signOut}
+  disabled={loading}
+>
+  تسجيل الخروج
+</button>
+
+{logoutError && <Problem error={logoutError} />}
       </aside>
       <div className="sl-stage">
         <header className="sl-top"><span>مساحة الطالب</span><div className="sl-user"><bdi>{user.name}</bdi><span>{Array.from(user.name || 'S')[0]}</span></div></header>

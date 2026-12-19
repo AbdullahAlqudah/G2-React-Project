@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+
+import {
+  logout,
+  selectCurrentUser,
+  selectAuthLoading,
+} from '../auth/authSlice'
+
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BookOpen, ClipboardList, Files, LayoutDashboard, ListVideo, LogOut, SquarePen, Star, UserRound, Users, Wallet } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
-import { beginSession, instructorApi, useAccountQuery, useActionMutation } from './instructorApi'
-import { Field, Heading, LoadingButton, Problem, Result } from './ui'
+import { LoadingButton, Problem } from './ui'
 import { CourseContentIndex, CourseEditor, CourseList } from './Courses'
 import { QuestionBank, QuizEditor, QuizList } from './Quizzes'
 import { QuizGenerator } from './QuizGenerator'
 import { Dashboard, Earnings, Reviews, StudentDetail, Students } from './Reports'
 import { InstructorProfile } from './InstructorProfile'
 import './instructor.css'
+
 
 const navigation = [
   ['', 'نظرة عامة', LayoutDashboard], ['courses', 'إدارة الدورات', BookOpen],
@@ -27,38 +34,11 @@ function Brand() {
   </Link>
 }
 
-function Login({ onLogin }) {
-  const [action, { isLoading }] = useActionMutation()
-  const [error, setError] = useState(null)
 
-  async function submit(event) {
-    event.preventDefault()
-    const fields = Object.fromEntries(new FormData(event.currentTarget))
-    setError(null)
-    try {
-      await beginSession()
-      await action({ method: 'POST', url: '/auth/login', data: fields }).unwrap()
-      await onLogin()
-    } catch (failure) {
-      setError(failure)
-    }
-  }
-
-  return <div className="iw-login">
-    <Brand />
-    <Heading title="تسجيل دخول المدرّب" />
-    <form className="iw-stack" onSubmit={submit}>
-      <Field label="البريد الإلكتروني"><input dir="ltr" type="email" name="email" autoComplete="username" required /></Field>
-      <Field label="كلمة المرور"><input dir="ltr" type="password" name="password" autoComplete="current-password" required /></Field>
-      <Problem error={error} />
-      <LoadingButton pending={isLoading} className="iw-primary" type="submit">تسجيل الدخول</LoadingButton>
-    </form>
-  </div>
-}
 
 export default function InstructorWorkspace() {
-  const account = useAccountQuery()
-  const [action, logout] = useActionMutation()
+  const user = useSelector(selectCurrentUser)
+  const loading = useSelector(selectAuthLoading)
   const [error, setError] = useState(null)
   const dispatch = useDispatch()
   const location = useLocation()
@@ -75,28 +55,20 @@ export default function InstructorWorkspace() {
   }, [])
 
   async function signOut() {
-    try {
-      await action({ method: 'POST', url: '/auth/logout' }).unwrap()
-      dispatch(instructorApi.util.resetApiState())
-    } catch (failure) {
-      setError(failure)
-    }
-  }
+  setError(null)
 
-  if (account.error?.status === 401 || account.error?.status === 403) {
-    return <div className="iw-root iw-centered" dir="rtl" lang="ar"><Login onLogin={account.refetch} /></div>
+  try {
+    await dispatch(logout()).unwrap()
+  } catch (failure) {
+    setError(failure)
   }
+}
 
-  return <div className="iw-root" dir="rtl" lang="ar"><Result query={account}>{(response) => {
-    const user = response.data ?? response
-    if (user.role !== 'instructor' || user.instructor_status !== 'approved' || !user.email_verified) {
-      return <main className="iw-centered iw-stack">
-        <Heading title="الدخول لمساحة المدرّب غير متاح" description="تأكد من تفعيل حسابك وتأكيد بريدك وموافقة الإدارة." />
-        <LoadingButton onClick={signOut} pending={logout.isLoading}>تسجيل الخروج</LoadingButton>
-        <Problem error={error} />
-      </main>
-    }
-    return <div className="iw-workspace">
+
+    if (!user) return <Navigate to="/login/instructor" replace />
+
+return <div className="iw-root" dir="rtl" lang="ar" key={user.id}>
+  <div className="iw-workspace">
       <div className="iw-layout">
         <aside className="iw-sidebar">
           <Brand />
@@ -109,7 +81,7 @@ export default function InstructorWorkspace() {
             </NavLink>)}
           </nav>
           <div className="iw-signout">
-            <LoadingButton onClick={signOut} pending={logout.isLoading}><LogOut size={17} />تسجيل الخروج</LoadingButton>
+            <LoadingButton onClick={signOut} pending={loading}><LogOut size={17} />تسجيل الخروج</LoadingButton>
           </div>
         </aside>
         <div className="iw-stage">
@@ -148,5 +120,6 @@ export default function InstructorWorkspace() {
         <nav aria-label="روابط الصفحة"><Link to="/instructor">المدرّب</Link><Link to="/">الرئيسية</Link></nav>
       </footer>
     </div>
-  }}</Result></div>
+
+  </div>
 }

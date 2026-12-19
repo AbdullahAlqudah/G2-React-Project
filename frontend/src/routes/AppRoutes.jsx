@@ -236,22 +236,29 @@ export default function AppRoutes() {
 
         {/* DEV3 - Instructor */}
 
-        <Route
-          path="/instructor/*"
-          element={<InstructorWorkspace />}
-        />
+<Route
+  element={
+    <ProtectedRoute
+      roles={['instructor']}
+      approved
+    />
+  }
+>
+  <Route
+    path="/instructor/*"
+    element={<InstructorWorkspace />}
+  />
+</Route>
 
-        {/* DEV5 - Student */}
+{/* DEV5 - Student */}
 
-        <Route
-          path="/student/*"
-          element={<StudentWorkspace />}
-        />
-
-        {/* 404 */}
-
-        <Route path="*" element={<NotFoundPage />} />
-
+<Route element={<ProtectedRoute roles={['student']} />}>
+  <Route
+    path="/student/*"
+    element={<StudentWorkspace />}
+  />
+</Route>
+<Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   )
