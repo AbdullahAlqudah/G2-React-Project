@@ -127,7 +127,7 @@
 .iw-paging { display: flex; align-items: center; justify-content: end; gap: 8px; margin-top: 9px; }
 .iw-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 82px; border-radius: 999px; padding: 3px 12px; background: light-dark(#edf2fa, var(--theme-soft)); color: var(--iw-muted); white-space: nowrap; font-size: 13px; font-weight: 700; }
 .iw-published, .iw-completed, .iw-graded { background: light-dark(#dff5ec, var(--theme-success-bg)); color: light-dark(#087956, var(--theme-success-text)); }
-.iw-draft, .iw-active, .iw-started { background: light-dark(#fff1da, var(--theme-warning-bg)); color: light-dark(#9b4c00, var(--theme-warning-text)); }
+.iw-draft, .iw-pending_approval, .iw-active, .iw-started { background: light-dark(#fff1da, var(--theme-warning-bg)); color: light-dark(#9b4c00, var(--theme-warning-text)); }
 .iw-suspended, .iw-revoked { background: light-dark(#fce9ec, var(--theme-danger-bg)); color: light-dark(#952537, var(--theme-danger-text)); }
 .iw-back { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; }
 .iw-back svg { transform: scaleX(-1); }

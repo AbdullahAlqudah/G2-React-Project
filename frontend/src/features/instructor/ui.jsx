@@ -31,8 +31,8 @@ export function Problem({ error }) {
   const messages = Object.values(error.errors ?? {}).flat()
   return <div className="iw-problem" role="alert">
     <AlertCircle size={18} />
-    <div>{errorLabels[error.message] ? trUi(errorLabels[error.message]) : error.message ?? trUi("تعذّر تنفيذ الطلب.")}
-      {messages.length > 0 && <ul>{messages.map((message, index) => <li key={index} dir="auto">{errorLabels[message] ? trUi(errorLabels[message]) : message}</li>)}</ul>}
+    <div>{errorLabels[error.message] ? trUi(errorLabels[error.message]) : trUi(error.message ?? "تعذّر تنفيذ الطلب.")}
+      {messages.length > 0 && <ul>{messages.map((message, index) => <li key={index} dir="auto">{errorLabels[message] ? trUi(errorLabels[message]) : trUi(message)}</li>)}</ul>}
     </div>
   </div>
 }

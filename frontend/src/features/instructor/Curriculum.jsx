@@ -1,5 +1,6 @@
 import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useState } from 'react'
+import { canEditCourse } from '../../components/common/courseModeration.js'
 import { ArrowDown, ArrowUp, Eye, FileText, Plus, Trash2, Upload } from 'lucide-react'
 import { useActionMutation, useCurriculumQuery } from './instructorApi'
 import { Confirm, Dialog, Empty, Field, LoadingButton, Problem, Result } from './ui'
@@ -119,7 +120,7 @@ export function Curriculum({ course, preview }) {
   const [confirm, setConfirm] = useState(null)
   const [error, setError] = useState(null)
   const base = '/instructor/courses/' + course.id + '/sections'
-  const canEdit = !preview && course.status !== 'suspended'
+  const canEdit = !preview && canEditCourse(course.status)
 
   async function reorder(url, items, index, delta) {
     const ids = items.map(({ id }) => id)
@@ -169,14 +170,14 @@ export function Curriculum({ course, preview }) {
         </article>
       })}
     </div>
-    {editor && <EditContent mode={editor} sections={sections} base={base} onClose={() => setEditor(null)} />}
+    {canEdit && editor && <EditContent mode={editor} sections={sections} base={base} onClose={() => setEditor(null)} />}
     {read && <Dialog title={read.title} onClose={() => setRead(null)}>
       <div className="iw-stack"><p className="iw-preline">{read.content || trUi("لا يوجد نص لهذا الدرس.")}</p>
         {read.video_url && <video controls preload="metadata" src={read.video_url} />}
         {read.materials.filter((item) => item.url).map((item) => <a key={item.id} href={item.url} target="_blank" rel="noreferrer">{item.name}</a>)}
       </div>
     </Dialog>}
-    {confirm && <Confirm title={trUi("حذف ") + confirm.title + trUi("؟")} detail="سيُزال هذا العنصر من محتوى الدورة." danger
+    {canEdit && confirm && <Confirm title={trUi("حذف ") + confirm.title + trUi("؟")} detail="سيُزال هذا العنصر من محتوى الدورة." danger
       onClose={() => setConfirm(null)} onConfirm={() => action({ url: confirm.url, method: 'DELETE', tags }).unwrap()} />}
   </>}</Result>
 }
