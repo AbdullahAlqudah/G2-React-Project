@@ -1,3 +1,5 @@
+import { uiLocale } from '../../components/common/displayFormats.js'
+
 export function errorMessage(error) {
   const message = error?.message || (typeof error === 'string' ? error : '')
   if (error?.status === 401) return 'سجّل دخولك بحساب طالب أولاً.'
@@ -20,10 +22,10 @@ export const statusNames = {
 export const levelNames = { junior: 'Junior', mid: 'Mid-level', senior: 'Senior' }
 export const interviewTypeNames = { technical: 'Technical', hr: 'HR', mixed: 'Mixed' }
 
-export function dateLabel(value) {
+export function dateLabel(value, language = 'ar') {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ar-JO')
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(uiLocale(language))
 }
 
 export function percentage(value) {

@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Check, Files, Plus, RotateCw, Sparkles, Trash2 } from 'lucide-react'
@@ -8,6 +9,8 @@ import { Confirm, Dialog, Empty, Field, Heading, LoadingButton, Notice, Problem 
 import { levelLabels, questionTypes } from './presentation'
 
 export function QuizGenerator() {
+  const { t: trUi } = useUiLocale()
+
   const courses = useOptionsQuery('courses')
   const [action, state] = useActionMutation()
   const [courseId, setCourse] = useState('')
@@ -78,69 +81,68 @@ export function QuizGenerator() {
 
   return <>
     {draft ? <>
-      <Heading title="مراجعة الأسئلة المولّدة" description="راجع الصياغة والإجابة الصحيحة لكل سؤال قبل الاعتماد.">
+      <Heading title={trUi("مراجعة الأسئلة المولّدة")} description={trUi("راجع الصياغة والإجابة الصحيحة لكل سؤال قبل الاعتماد.")}>
         <LoadingButton className="iw-primary" pending={state.isLoading} disabled={!title.trim() || !draft.questions.length}
-          onClick={() => setConfirm('publish')}><Check size={17} /> اعتماد ونشر</LoadingButton>
+          onClick={() => setConfirm('publish')}><Check size={17} />{trUi(" اعتماد ونشر")}</LoadingButton>
       </Heading>
       <Problem error={error} />
       <section className="iw-grid-card">
-        <div className="iw-filters"><Field label="عنوان الاختبار"><input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={255} /></Field></div>
-        {!draft.questions.length ? <Empty>لم تبقَ أسئلة في المسودة.</Empty> : <div className="iw-table-wrap"><table>
-          <thead><tr><th>السؤال</th><th>النوع</th><th>الدرجة</th><th>الإجراء</th></tr></thead>
+        <div className="iw-filters"><Field label={trUi("عنوان الاختبار")}><input dir="auto" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={255} /></Field></div>
+        {!draft.questions.length ? <Empty>{trUi("لم تبقَ أسئلة في المسودة.")}</Empty> : <div className="iw-table-wrap"><table>
+          <thead><tr><th>{trUi("السؤال")}</th><th>{trUi("النوع")}</th><th>{trUi("الدرجة")}</th><th>{trUi("الإجراء")}</th></tr></thead>
           <tbody>{draft.questions.map((item) => <tr key={item.key}>
-            <td><strong dir="auto">{item.question}</strong></td><td>{questionTypes[item.type]}</td><td>{item.marks}</td>
+            <td><strong dir="auto">{item.question}</strong></td><td>{trUi(questionTypes[item.type])}</td><td>{item.marks}</td>
             <td><div className="iw-actions">
               <button type="button" className="iw-text-button" disabled={state.isLoading} onClick={() => setEdit(item)}>
-                {item.type === 'written' ? 'راجع المعايير' : 'راجع الإجابة'}
+                {item.type === 'written' ? trUi("راجع المعايير") : trUi("راجع الإجابة")}
               </button>
-              <button type="button" className="iw-text-button" disabled={state.isLoading} aria-label="إعادة توليد السؤال"
+              <button type="button" className="iw-text-button" disabled={state.isLoading} aria-label={trUi("إعادة توليد السؤال")}
                 onClick={() => generate({ single: item })}><RotateCw size={16} /></button>
-              <button type="button" className="iw-text-button" disabled={state.isLoading} aria-label="حذف السؤال"
+              <button type="button" className="iw-text-button" disabled={state.isLoading} aria-label={trUi("حذف السؤال")}
                 onClick={() => setDraft({ ...draft, questions: draft.questions.filter((value) => value.key !== item.key) })}><Trash2 size={16} /></button>
             </div></td>
           </tr>)}</tbody>
         </table></div>}
       </section>
-      <Notice icon={Sparkles} title="مسودة غير منشورة">يصبح الاختبار متاحًا للطلاب بعد اعتماده ونشره.</Notice>
+      <Notice icon={Sparkles} title={trUi("مسودة غير منشورة")}>{trUi("يصبح الاختبار متاحًا للطلاب بعد اعتماده ونشره.")}</Notice>
       <div className="iw-actions">
-        <button type="button" onClick={() => setEdit({})} disabled={state.isLoading || draft.questions.length >= 20}><Plus size={17} /> سؤال جديد</button>
-        <LoadingButton pending={state.isLoading} onClick={() => setConfirm('regenerate')}><RotateCw size={17} /> إعادة التوليد</LoadingButton>
-        <LoadingButton pending={state.isLoading} disabled={!title.trim() || !draft.questions.length} onClick={() => save()}>حفظ مسودة</LoadingButton>
+        <button type="button" onClick={() => setEdit({})} disabled={state.isLoading || draft.questions.length >= 20}><Plus size={17} />{trUi(" سؤال جديد")}</button>
+        <LoadingButton pending={state.isLoading} onClick={() => setConfirm('regenerate')}><RotateCw size={17} />{trUi(" إعادة التوليد")}</LoadingButton>
+        <LoadingButton pending={state.isLoading} disabled={!title.trim() || !draft.questions.length} onClick={() => save()}>{trUi("حفظ مسودة")}</LoadingButton>
       </div>
     </> : <>
-      <Heading title="توليد اختبار بالذكاء الاصطناعي" description="يبني المساعد مسودة من محتوى الدورة أو الدرس المحدّد." />
+      <Heading title={trUi("توليد اختبار بالذكاء الاصطناعي")} description={trUi("يبني المساعد مسودة من محتوى الدورة أو الدرس المحدّد.")} />
       <div className="iw-split">
         <form className="iw-panel iw-stack iw-editor-panel" onSubmit={(event) => { event.preventDefault(); generate() }}>
           <CourseLessonFields {...{ courses, courseId, setCourse, lessonId, setLesson }} />
-          <Field label="المستوى"><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
-            {Object.entries(levelLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          <Field label={trUi("المستوى")}><select value={difficulty} onChange={(event) => setDifficulty(event.target.value)}>
+            {Object.entries(levelLabels).map(([value, label]) => <option key={value} value={value}>{trUi(label)}</option>)}
           </select></Field>
-          <fieldset className="iw-checks"><legend>أنواع الأسئلة</legend>
+          <fieldset className="iw-checks"><legend>{trUi("أنواع الأسئلة")}</legend>
             {Object.entries(questionTypes).map(([value, label]) => <label key={value}>
               <input type="checkbox" checked={types.includes(value)} onChange={(event) => setTypes(event.target.checked
-                ? [...types, value] : types.filter((type) => type !== value))} />{label}
+                ? [...types, value] : types.filter((type) => type !== value))} />{trUi(label)}
             </label>)}
           </fieldset>
-          <Field label="عدد الأسئلة"><input type="number" min={1} max={10} value={count} onChange={(event) => setCount(Number(event.target.value))} required /></Field>
+          <Field label={trUi("عدد الأسئلة")}><input type="number" min={1} max={10} value={count} onChange={(event) => setCount(Number(event.target.value))} required /></Field>
           <Problem error={error} />
           <div className="iw-form-actions">
             <LoadingButton className="iw-primary" pending={state.isLoading} disabled={!courseId || !types.length} type="submit">
-              <Sparkles size={17} /> توليد مسودة
-            </LoadingButton>
-            <Link className="iw-btn" to="/instructor/quizzes">إلغاء</Link>
+              <Sparkles size={17} />{trUi(" توليد مسودة")}</LoadingButton>
+            <Link className="iw-btn" to="/instructor/quizzes">{trUi("إلغاء")}</Link>
           </div>
         </form>
-        <aside className="iw-options"><h2>خيارات إضافية</h2>
-          <Link className="iw-btn" to="/instructor/quizzes/new"><Plus size={17} /> إنشاء اختبار يدويًا</Link>
-          <Link className="iw-btn" to="/instructor/question-bank"><Files size={17} /> بنك الأسئلة</Link>
-          <Notice icon={Sparkles} title="قبل النشر">راجع الأسئلة ومفاتيح الإجابة.</Notice>
+        <aside className="iw-options"><h2>{trUi("خيارات إضافية")}</h2>
+          <Link className="iw-btn" to="/instructor/quizzes/new"><Plus size={17} />{trUi(" إنشاء اختبار يدويًا")}</Link>
+          <Link className="iw-btn" to="/instructor/question-bank"><Files size={17} />{trUi(" بنك الأسئلة")}</Link>
+          <Notice icon={Sparkles} title={trUi("قبل النشر")}>{trUi("راجع الأسئلة ومفاتيح الإجابة.")}</Notice>
         </aside>
       </div>
     </>}
-    {confirm && <Confirm title={confirm === 'publish' ? 'اعتماد الاختبار ونشره؟' : 'إعادة توليد الأسئلة؟'}
+    {confirm && <Confirm title={confirm === 'publish' ? trUi("اعتماد الاختبار ونشره؟") : trUi("إعادة توليد الأسئلة؟")}
       detail={confirm === 'publish' ? 'سيتم حفظ الاختبار وإتاحته للطلاب المؤهّلين.' : 'يستبدل التوليد الناجح قائمة الأسئلة الحالية.'}
       onClose={() => setConfirm(null)} onConfirm={() => confirm === 'publish' ? save(true) : generate()} />}
-    {edit && <Dialog title={edit.key ? 'مراجعة السؤال' : 'إضافة سؤال'} onClose={() => setEdit(null)}>
+    {edit && <Dialog title={edit.key ? trUi("مراجعة السؤال") : trUi("إضافة سؤال")} onClose={() => setEdit(null)}>
       {edit.key && <div className="iw-notice"><QuestionPreview question={edit} /></div>}
       <QuestionForm question={edit} onCancel={() => setEdit(null)} onSave={saveQuestion} />
     </Dialog>}

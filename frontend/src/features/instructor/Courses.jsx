@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BookOpen, Eye, FileText, Image, Info, ListVideo, Plus, Search, Send, Trash2 } from 'lucide-react'
@@ -9,6 +10,8 @@ import { Curriculum } from './Curriculum'
 const coursesUrl = '/instructor/courses'
 
 export function CourseList() {
+  const { language, t: trUi } = useUiLocale()
+
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState({ search: '', category: '', status: '', level: '' })
   const categories = useOptionsQuery('categories')
@@ -20,42 +23,44 @@ export function CourseList() {
   }
 
   return <>
-    <Heading title="إدارة الدورات" description="حرّر بيانات الدورة أو انتقل إلى محتواها.">
-      <Link className="iw-btn iw-primary" to={coursesUrl + '/new'}><Plus size={17} /> دورة جديدة</Link>
+    <Heading title={trUi("إدارة الدورات")} description={trUi("حرّر بيانات الدورة أو انتقل إلى محتواها.")}>
+      <Link className="iw-btn iw-primary" to={coursesUrl + '/new'}><Plus size={17} />{trUi(" دورة جديدة")}</Link>
     </Heading>
     <div className="iw-grid-card">
       <div className="iw-filters">
-        <label className="iw-search"><Search size={17} /><input aria-label="البحث عن دورة" name="search" placeholder="ابحث عن دورة" value={filters.search} onChange={filter} /></label>
-        <select aria-label="التصنيف" name="category" value={filters.category} onChange={filter}>
-          <option value="">كل التصنيفات</option>
+        <label className="iw-search"><Search size={17} /><input aria-label={trUi("البحث عن دورة")} name="search" placeholder={trUi("ابحث عن دورة")} value={filters.search} onChange={filter} /></label>
+        <select aria-label={trUi("التصنيف")} name="category" value={filters.category} onChange={filter}>
+          <option value="">{trUi("كل التصنيفات")}</option>
           {categories.data?.data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <select aria-label="المستوى" name="level" value={filters.level} onChange={filter}>
-          <option value="">كل المستويات</option>{Object.entries(levelLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        <select aria-label={trUi("المستوى")} name="level" value={filters.level} onChange={filter}>
+          <option value="">{trUi("كل المستويات")}</option>{Object.entries(levelLabels).map(([id, label]) => <option key={id} value={id}>{trUi(label)}</option>)}
         </select>
-        <select aria-label="الحالة" name="status" value={filters.status} onChange={filter}>
-          <option value="">كل الحالات</option><option value="draft">مسودة</option><option value="published">منشورة</option><option value="suspended">موقوفة</option>
+        <select aria-label={trUi("الحالة")} name="status" value={filters.status} onChange={filter}>
+          <option value="">{trUi("كل الحالات")}</option><option value="draft">{trUi("مسودة")}</option><option value="published">{trUi("منشورة")}</option><option value="suspended">{trUi("موقوفة")}</option>
         </select>
       </div>
       <Result query={courses}>{(payload) => <>
-        {payload.data.length === 0 ? <Empty>لا توجد دورات مطابقة.</Empty> : <div className="iw-table-wrap"><table>
-          <thead><tr><th>الدورة</th><th>السعر</th><th>الطلاب</th><th>الحالة</th><th>الإجراء</th></tr></thead>
+        {payload.data.length === 0 ? <Empty>{trUi("لا توجد دورات مطابقة.")}</Empty> : <div className="iw-table-wrap"><table>
+          <thead><tr><th>{trUi("الدورة")}</th><th>{trUi("السعر")}</th><th>{trUi("الطلاب")}</th><th>{trUi("الحالة")}</th><th>{trUi("الإجراء")}</th></tr></thead>
           <tbody>{payload.data.map((item) => <tr key={item.id}>
             <td><strong dir="auto">{item.title}</strong></td>
-            <td>{item.is_free ? 'مجانية' : money(item.price)}</td>
+            <td>{item.is_free ? trUi("مجانية") : money(item.price, undefined, language)}</td>
             <td>{item.enrollments_count}</td>
             <td><Status value={item.status} /></td>
-            <td><Link to={coursesUrl + '/' + item.id}>{item.status === 'draft' ? 'إكمال' : 'إدارة'}</Link></td>
+            <td><Link to={coursesUrl + '/' + item.id}>{item.status === 'draft' ? trUi("إكمال") : trUi("إدارة")}</Link></td>
           </tr>)}</tbody>
         </table></div>}
         <Pager payload={payload} page={page} setPage={setPage} />
       </>}</Result>
     </div>
-    <Notice icon={Info} title="بعد التعديل">تظلّ المسودة خاصة بك إلى أن تنشرها.</Notice>
+    <Notice icon={Info} title={trUi("بعد التعديل")}>{trUi("تظلّ المسودة خاصة بك إلى أن تنشرها.")}</Notice>
   </>
 }
 
 function CourseForm({ course, descriptionOpen, setDescriptionOpen }) {
+  const { t: trUi } = useUiLocale()
+
   const categories = useOptionsQuery('categories')
   const skills = useOptionsQuery('skills')
   const [action, state] = useActionMutation()
@@ -96,29 +101,29 @@ function CourseForm({ course, descriptionOpen, setDescriptionOpen }) {
 
   return <form className="iw-panel iw-stack iw-editor-panel" onSubmit={submit}>
     <Problem error={categories.error ?? skills.error ?? error} />
-    {(categories.isError || skills.isError) && <button type="button" onClick={() => { categories.refetch(); skills.refetch() }}>إعادة تحميل الخيارات</button>}
-    <Field label="اسم الدورة"><input name="title" dir="auto" defaultValue={course?.title} maxLength={255} required /></Field>
+    {(categories.isError || skills.isError) && <button type="button" onClick={() => { categories.refetch(); skills.refetch() }}>{trUi("إعادة تحميل الخيارات")}</button>}
+    <Field label={trUi("اسم الدورة")}><input name="title" dir="auto" defaultValue={course?.title} maxLength={255} required /></Field>
     <div className="iw-form-grid">
-      <Field label="التصنيف"><select name="category_id" defaultValue={course?.category_id ?? ''} key={categories.data ? 'ready' : 'loading'} required>
-        <option value="">اختر التصنيف</option>{categories.data?.data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+      <Field label={trUi("التصنيف")}><select name="category_id" defaultValue={course?.category_id ?? ''} key={categories.data ? 'ready' : 'loading'} required>
+        <option value="">{trUi("اختر التصنيف")}</option>{categories.data?.data.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
       </select></Field>
-      <Field label="المستوى"><select name="level" defaultValue={course?.level ?? 'beginner'}>
-        {Object.entries(levelLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+      <Field label={trUi("المستوى")}><select name="level" defaultValue={course?.level ?? 'beginner'}>
+        {Object.entries(levelLabels).map(([id, label]) => <option key={id} value={id}>{trUi(label)}</option>)}
       </select></Field>
-      <Field label="سعر الدورة" wide={isFree}><select value={isFree ? 'free' : 'paid'} onChange={(event) => setIsFree(event.target.value === 'free')}>
-        <option value="free">مجانية</option><option value="paid">مدفوعة</option>
+      <Field label={trUi("سعر الدورة")} wide={isFree}><select value={isFree ? 'free' : 'paid'} onChange={(event) => setIsFree(event.target.value === 'free')}>
+        <option value="free">{trUi("مجانية")}</option><option value="paid">{trUi("مدفوعة")}</option>
       </select></Field>
-      {!isFree && <Field label="السعر بالدولار"><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={Number(course?.price) || ''} required /></Field>}
+      {!isFree && <Field label={trUi("السعر بالدولار")}><input name="price" type="number" min="0.01" max="99999999.99" step="0.01" defaultValue={Number(course?.price) || ''} required /></Field>}
     </div>
     {course ? <Thumbnail course={course} /> :
-      <label className="iw-field"><span>صورة الغلاف</span>
-        <span className="iw-form-file"><bdi>{cover?.name ?? 'اختر صورة الغلاف'}</bdi><Image size={18} />
+      <label className="iw-field"><span>{trUi("صورة الغلاف")}</span>
+        <span className="iw-form-file"><bdi>{cover?.name ?? trUi("اختر صورة الغلاف")}</bdi><Image size={18} />
           <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setCover(event.target.files[0] ?? null)} />
         </span>
       </label>}
-    <details className="iw-details" open={selected.length > 0 || undefined}><summary>مهارات الدورة {selected.length > 0 && '(' + selected.length + ')'}</summary>
-      <div className="iw-checks" role="group" aria-label="مهارات الدورة">
-        {skills.data?.data.length === 0 && <p>لا توجد مهارات متاحة.</p>}
+    <details className="iw-details" open={selected.length > 0 || undefined}><summary>{trUi("مهارات الدورة ")}{selected.length > 0 && '(' + selected.length + ')'}</summary>
+      <div className="iw-checks" role="group" aria-label={trUi("مهارات الدورة")}>
+        {skills.data?.data.length === 0 && <p>{trUi("لا توجد مهارات متاحة.")}</p>}
         {skills.data?.data.map((item) => <label key={item.id}>
           <input type="checkbox" checked={selected.includes(item.id)} onChange={(event) =>
             setSelected(event.target.checked ? [...selected, item.id] : selected.filter((id) => id !== item.id))
@@ -128,20 +133,22 @@ function CourseForm({ course, descriptionOpen, setDescriptionOpen }) {
     </details>
     <div className="iw-form-actions">
       <LoadingButton pending={state.isLoading} disabled={!categories.data || !skills.data} className="iw-primary" type="submit">
-        {course ? 'حفظ التعديلات' : 'حفظ ومتابعة'}
+        {course ? trUi("حفظ التعديلات") : trUi("حفظ ومتابعة")}
       </LoadingButton>
-      <Link className="iw-btn" to={coursesUrl}>إلغاء</Link>
+      <Link className="iw-btn" to={coursesUrl}>{trUi("إلغاء")}</Link>
     </div>
-    {saved && <span role="status" className="iw-success">تم حفظ التعديلات.</span>}
-    {descriptionOpen && <Dialog title="وصف الدورة" onClose={() => setDescriptionOpen(false)}>
-      <Field label="وصف الدورة"><textarea dir="auto" value={description} onChange={(event) => setDescription(event.target.value)} rows={5} maxLength={20000} /></Field>
-      <div className="iw-form-actions"><button type="button" className="iw-primary" onClick={() => setDescriptionOpen(false)} disabled={!description.trim()}>متابعة</button>
-        <button type="button" onClick={() => setDescriptionOpen(false)}>إغلاق</button></div>
+    {saved && <span role="status" className="iw-success">{trUi("تم حفظ التعديلات.")}</span>}
+    {descriptionOpen && <Dialog title={trUi("وصف الدورة")} onClose={() => setDescriptionOpen(false)}>
+      <Field label={trUi("وصف الدورة")}><textarea dir="auto" value={description} onChange={(event) => setDescription(event.target.value)} rows={5} maxLength={20000} /></Field>
+      <div className="iw-form-actions"><button type="button" className="iw-primary" onClick={() => setDescriptionOpen(false)} disabled={!description.trim()}>{trUi("متابعة")}</button>
+        <button type="button" onClick={() => setDescriptionOpen(false)}>{trUi("إغلاق")}</button></div>
     </Dialog>}
   </form>
 }
 
 function Thumbnail({ course }) {
+  const { t: trUi } = useUiLocale()
+
   const [action, state] = useActionMutation()
   const [error, setError] = useState(null)
 
@@ -161,9 +168,9 @@ function Thumbnail({ course }) {
     <label className="iw-field" onDragOver={(event) => event.preventDefault()} onDrop={(event) => {
       event.preventDefault()
       upload(event.dataTransfer.files[0])
-    }}><span>صورة الغلاف</span>
+    }}><span>{trUi("صورة الغلاف")}</span>
       <span className="iw-form-file">
-        {state.isLoading ? 'جارٍ رفع الصورة…' : course.thumbnail_url ? 'استبدال صورة الغلاف' : 'رفع صورة الغلاف'}
+        {state.isLoading ? trUi("جارٍ رفع الصورة…") : course.thumbnail_url ? trUi("استبدال صورة الغلاف") : trUi("رفع صورة الغلاف")}
         <Image size={18} /><input type="file" accept="image/jpeg,image/png,image/webp" disabled={state.isLoading}
           onChange={(event) => { upload(event.target.files[0]); event.target.value = '' }} />
       </span>
@@ -173,19 +180,23 @@ function Thumbnail({ course }) {
 }
 
 export function CourseContentIndex() {
+  const { t: trUi } = useUiLocale()
+
   const courses = useOptionsQuery('courses')
   return <>
-    <Heading title="محتوى الدورة" description="اختر دورة لإدارة الأقسام والدروس والملفات." />
+    <Heading title={trUi("محتوى الدورة")} description={trUi("اختر دورة لإدارة الأقسام والدروس والملفات.")} />
     <section className="iw-grid-card"><Result query={courses}>{({ data }) => data.length === 0
-      ? <Empty>ما في دورات. <Link to={coursesUrl + '/new'}>أنشئ دورة</Link></Empty>
-      : <div className="iw-table-wrap"><table><thead><tr><th>الدورة</th><th>الإجراء</th></tr></thead>
+      ? <Empty>{trUi("ما في دورات. ")}<Link to={coursesUrl + '/new'}>{trUi("أنشئ دورة")}</Link></Empty>
+      : <div className="iw-table-wrap"><table><thead><tr><th>{trUi("الدورة")}</th><th>{trUi("الإجراء")}</th></tr></thead>
         <tbody>{data.map((item) => <tr key={item.id}><td dir="auto">{item.title}</td>
-          <td><Link to={coursesUrl + '/' + item.id + '?view=curriculum'}>إدارة المحتوى</Link></td></tr>)}</tbody></table></div>}
+          <td><Link to={coursesUrl + '/' + item.id + '?view=curriculum'}>{trUi("إدارة المحتوى")}</Link></td></tr>)}</tbody></table></div>}
     </Result></section>
   </>
 }
 
 function CourseWorkspace({ course }) {
+  const { language, t: trUi } = useUiLocale()
+
   const [params, setParams] = useSearchParams()
   const [confirm, setConfirm] = useState(null)
   const [descriptionOpen, setDescriptionOpen] = useState(false)
@@ -204,34 +215,34 @@ function CourseWorkspace({ course }) {
   }
 
   return <>
-    <Heading title={preview ? 'معاينة الدورة' : curriculum ? 'محتوى الدورة' : 'تعديل الدورة'}
-      description={preview || curriculum ? course.title : 'راجع بيانات الدورة قبل الحفظ.'}>
+    <Heading title={preview ? trUi("معاينة الدورة") : curriculum ? trUi("محتوى الدورة") : trUi("تعديل الدورة")}
+      description={preview || curriculum ? course.title : trUi("راجع بيانات الدورة قبل الحفظ.")}>
       <Status value={course.status} />
     </Heading>
     {curriculum ? <>
       <Curriculum course={course} />
-      <div className="iw-actions"><Link className="iw-btn" to={url}>بيانات الدورة</Link>
-        <Link className="iw-btn" to="/instructor/quizzes">اختبارات الدورة</Link></div>
+      <div className="iw-actions"><Link className="iw-btn" to={url}>{trUi("بيانات الدورة")}</Link>
+        <Link className="iw-btn" to="/instructor/quizzes">{trUi("اختبارات الدورة")}</Link></div>
     </> : <div className="iw-split">
       {preview ? <section className="iw-panel iw-editor-panel iw-stack">
-        <Field label="العنوان"><div className="iw-readonly" dir="auto">{course.title}</div></Field>
-        <Field label="المستوى"><div className="iw-readonly">{levelLabels[course.level]}</div></Field>
-        <Field label="الوصف"><div className="iw-readonly iw-preline" dir="auto">{course.description}</div></Field>
-        <Field label="السعر"><div className="iw-readonly">{course.is_free ? 'مجانية' : money(course.price)}</div></Field>
-        <div className="iw-form-actions"><button className="iw-primary" onClick={() => setParams({})}>العودة إلى التحرير</button></div>
+        <Field label={trUi("العنوان")}><div className="iw-readonly" dir="auto">{course.title}</div></Field>
+        <Field label={trUi("المستوى")}><div className="iw-readonly">{trUi(levelLabels[course.level])}</div></Field>
+        <Field label={trUi("الوصف")}><div className="iw-readonly iw-preline" dir="auto">{course.description}</div></Field>
+        <Field label={trUi("السعر")}><div className="iw-readonly">{course.is_free ? trUi("مجانية") : money(course.price, undefined, language)}</div></Field>
+        <div className="iw-form-actions"><button className="iw-primary" onClick={() => setParams({})}>{trUi("العودة إلى التحرير")}</button></div>
       </section> : <CourseForm course={course} {...{ descriptionOpen, setDescriptionOpen }} />}
       <aside className="iw-options">
-        <h2>خيارات إضافية</h2>
-        {!preview && <button onClick={() => setParams({ view: 'preview' })}><Eye size={17} />معاينة الدورة</button>}
-        {!preview && <button onClick={() => setDescriptionOpen(true)}><FileText size={17} />وصف الدورة</button>}
-        <button onClick={() => setParams({ view: 'curriculum' })}><ListVideo size={17} />محتوى الدورة</button>
-        {statusAction && <button onClick={() => setConfirm(statusAction)}><Send size={17} />{statusAction === 'publish' ? 'نشر الدورة' : 'إلغاء النشر'}</button>}
-        {course.status === 'draft' && <button className="iw-danger" onClick={() => setConfirm('delete')}><Trash2 size={17} />حذف الدورة</button>}
-        <Notice icon={BookOpen} title="النشر">تظهر الدورات المنشورة في المتجر.</Notice>
+        <h2>{trUi("خيارات إضافية")}</h2>
+        {!preview && <button onClick={() => setParams({ view: 'preview' })}><Eye size={17} />{trUi("معاينة الدورة")}</button>}
+        {!preview && <button onClick={() => setDescriptionOpen(true)}><FileText size={17} />{trUi("وصف الدورة")}</button>}
+        <button onClick={() => setParams({ view: 'curriculum' })}><ListVideo size={17} />{trUi("محتوى الدورة")}</button>
+        {statusAction && <button onClick={() => setConfirm(statusAction)}><Send size={17} />{statusAction === 'publish' ? trUi("نشر الدورة") : trUi("إلغاء النشر")}</button>}
+        {course.status === 'draft' && <button className="iw-danger" onClick={() => setConfirm('delete')}><Trash2 size={17} />{trUi("حذف الدورة")}</button>}
+        <Notice icon={BookOpen} title={trUi("النشر")}>{trUi("تظهر الدورات المنشورة في المتجر.")}</Notice>
       </aside>
     </div>}
     {preview && <Curriculum course={course} preview />}
-    {confirm && <Confirm title={confirm === 'publish' ? 'نشر الدورة؟' : confirm === 'unpublish' ? 'إلغاء نشر الدورة؟' : 'حذف مسودة الدورة؟'}
+    {confirm && <Confirm title={confirm === 'publish' ? trUi("نشر الدورة؟") : confirm === 'unpublish' ? trUi("إلغاء نشر الدورة؟") : trUi("حذف مسودة الدورة؟")}
       detail={confirm === 'publish' ? 'ستظهر الدورة في المتجر.'
         : confirm === 'unpublish' ? 'تعود الدورة إلى المسودة، ويظل الطلاب المسجّلون قادرين على الوصول إليها.'
           : 'ستُزال الدورة من قائمة دوراتك.'}
@@ -240,17 +251,19 @@ function CourseWorkspace({ course }) {
 }
 
 export function CourseEditor() {
+  const { t: trUi } = useUiLocale()
+
   const { id } = useParams()
   const [descriptionOpen, setDescriptionOpen] = useState(false)
   const query = useCourseQuery(id, { skip: !id })
   if (!id) return <>
-    <Heading title="إنشاء دورة" description="راجع البيانات قبل الحفظ. يمكنك الرجوع دون تسجيل أي تعديل." />
+    <Heading title={trUi("إنشاء دورة")} description={trUi("راجع البيانات قبل الحفظ. يمكنك الرجوع دون تسجيل أي تعديل.")} />
     <div className="iw-split">
       <CourseForm key="new" {...{ descriptionOpen, setDescriptionOpen }} />
-      <aside className="iw-options"><h2>خيارات إضافية</h2>
-        <button onClick={() => setDescriptionOpen(true)}><FileText size={17} />وصف الدورة</button>
-        <Link className="iw-btn" to={coursesUrl}><BookOpen size={17} />إدارة الدورات</Link>
-        <Notice icon={BookOpen} title="النشر">بعد حفظ المسودة، يمكنك إضافة المحتوى ومعاينة الدورة.</Notice>
+      <aside className="iw-options"><h2>{trUi("خيارات إضافية")}</h2>
+        <button onClick={() => setDescriptionOpen(true)}><FileText size={17} />{trUi("وصف الدورة")}</button>
+        <Link className="iw-btn" to={coursesUrl}><BookOpen size={17} />{trUi("إدارة الدورات")}</Link>
+        <Notice icon={BookOpen} title={trUi("النشر")}>{trUi("بعد حفظ المسودة، يمكنك إضافة المحتوى ومعاينة الدورة.")}</Notice>
       </aside>
     </div>
   </>

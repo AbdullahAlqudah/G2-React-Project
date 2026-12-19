@@ -158,4 +158,3 @@ export const {
   useStudentCertificatesQuery, useStudentCertificateQuery, useCareerProgressQuery, useStudentRoadmapsQuery, useUpdateRoadmapStepMutation,
   useStudyHistoryQuery, useSendStudyMessageMutation, useClearStudyHistoryMutation, useGradeCourseAttemptMutation, useGradePlacementAttemptMutation,
 } = studentApi
-

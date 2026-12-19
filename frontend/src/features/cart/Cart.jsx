@@ -1,4 +1,3 @@
-import MarketplaceHeader from '../marketplace/theme/MarketplaceHeader'
 import { useMarketplaceLocale } from '../marketplace/theme/languageContext'
 import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -71,12 +70,11 @@ export default function Cart() {
   }
   const [params] = useSearchParams()
   const courseId = params.get('course')
-  
+
   const returnCourse = courseId && /^[1-9][0-9]{0,18}$/.test(courseId) ? courseId : null
   return (
     <div className="market-landing cart-page">
       <title>{t("Cart | CareerPath AI")}</title>
-      <MarketplaceHeader />
       <main>
         <div className="wishlist-hero"><h1>{t("Shopping cart")}</h1><p>{t("Review the courses you want to purchase.")}</p></div>
         {status === 'guest' ? <StudentSignIn onSuccess={() => dispatch(fetchCart())} /> :
@@ -127,7 +125,6 @@ export default function Cart() {
         <div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{t("Keep items")}</button><button type="button" className="cp-button" onClick={clear}>{t("Clear cart")}</button></div>
       </dialog>
       {notice && status === 'success' && <div className="cart-toast" role="status">{t(notice)}<button type="button" aria-label={t("Dismiss notification")} onClick={() => setNotice('')}>×</button></div>}
-      <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link><Link to="/purchase-history">{t("Purchase history")}</Link></footer>
     </div>
   )
 }

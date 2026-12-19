@@ -1,4 +1,3 @@
-import MarketplaceHeader from '../marketplace/theme/MarketplaceHeader'
 import { useMarketplaceLocale } from '../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -66,7 +65,6 @@ export default function Recommendations() {
   const busy = status === 'saving' || status === 'generating'
   return <div className="market-landing rec-page">
     <title>{t("AI Course Recommendations | CareerPath AI")}</title>
-    <MarketplaceHeader />
     <main>
       <div className="wishlist-hero rec-hero"><h1>{t("Course recommendations")}</h1><p>{t("Find courses that match your skills and career goal.")}</p></div>
       {!ready || status === 'idle' || status === 'loading' ? <p className="cp-notice" role="status">{t("Loading your learning context\u2026")}</p> :
@@ -88,6 +86,5 @@ export default function Recommendations() {
               </>}
             </>}
     </main>
-    <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link></footer>
   </div>
 }

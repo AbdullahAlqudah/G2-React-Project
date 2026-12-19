@@ -1,5 +1,4 @@
 import { CheckCircle2, Clock, XCircle } from 'lucide-react'
-import MarketplaceHeader from '../marketplace/theme/MarketplaceHeader'
 import { useMarketplaceLocale } from '../marketplace/theme/languageContext'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -26,7 +25,6 @@ export default function CheckoutResult({ cancelled = false }) {
 
   return <div className="market-landing checkout-page">
     <title>{t("Payment status | CareerPath AI")}</title>
-    <MarketplaceHeader />
     <main className="checkout-result">
       <div className={'cp-payment-icon ' + (current?.status === 'paid' ? 'is-paid' : current?.status === 'failed' || current?.status === 'cancelled' ? 'is-failed' : '')}>{current?.status === 'paid' ? <CheckCircle2 size={36} /> : current?.status === 'failed' || current?.status === 'cancelled' ? <XCircle size={36} /> : <Clock size={36} />}</div>
       <p className="checkout-test">{t("Stripe Test Mode")}</p>

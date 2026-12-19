@@ -1,8 +1,7 @@
-import MarketplaceHeader from './theme/MarketplaceHeader'
 import { useMarketplaceLocale } from './theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { BookOpen, ChevronLeft, ChevronRight, Star, Users } from 'lucide-react'
 import { CourseCard } from './FeaturedCourses'
 import { fetchInstructorProfile } from './instructorProfileSlice'
@@ -83,7 +82,6 @@ export default function InstructorProfile() {
 
   return (
     <div className="market-landing instructor-page">
-      <MarketplaceHeader />
       <main>
         {state.id !== instructorId || state.page !== page || state.status === 'idle' || state.status === 'loading'
           ? <p className="cp-notice" role="status">{t("Loading instructor profile\u2026")}</p>
@@ -95,7 +93,6 @@ export default function InstructorProfile() {
             </div>
             : <ProfileBody profile={state.data} setPage={setPage} />}
       </main>
-      <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link></footer>
     </div>
   )
 }

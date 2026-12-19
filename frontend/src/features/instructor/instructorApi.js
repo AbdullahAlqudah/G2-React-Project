@@ -40,4 +40,3 @@ export const {
   useOptionsQuery, useCoursesQuery, useCourseQuery, useCurriculumQuery,
   useQuizzesQuery, useQuizQuery, useBankQuery, useReportsQuery, useActionMutation,
 } = instructorApi
-

@@ -1,4 +1,3 @@
-import MarketplaceHeader from '../marketplace/theme/MarketplaceHeader'
 import { useMarketplaceLocale } from '../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
@@ -49,7 +48,6 @@ export default function Roadmap() {
   const outstanding = data?.context.skills.filter(skill => skill.status !== 'met').length || 0
   return <div className="market-landing rm-page">
     <title>{t("Personalized Roadmap | CareerPath AI")}</title>
-    <MarketplaceHeader />
     <main>
       <div className="wishlist-hero"><h1>{t("Learning roadmap")}</h1><p>{t("Build a step-by-step plan for your career goal.")}</p></div>
       {!ready || status === 'loading' || status === 'idle' ? <p className="cp-notice" role="status">{t("Loading your roadmap\u2026")}</p>
@@ -75,6 +73,5 @@ export default function Roadmap() {
           </>}
         </>}
     </main>
-    <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link><Link to="/courses">{t("Browse courses")}</Link></footer>
   </div>
 }

@@ -1,6 +1,7 @@
+import { useMarketplaceLocale as useUiLocale } from '../features/marketplace/theme/languageContext'
 
 import { lazy, Suspense } from 'react'
-import { Outlet, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { selectAuthInitialized, selectCurrentUser } from '../features/auth/authSlice'
 
@@ -56,7 +57,6 @@ import {
 import { LinkButton, Loading } from '../features/dev1/ui'
 
 // DEV2 - Marketplace
-import { MarketplaceLanguageProvider } from '../features/marketplace/theme/locale'
 import '../features/marketplace/theme/theme.css'
 
 import LandingPage from '../features/marketplace/LandingPage'
@@ -102,11 +102,13 @@ const StudentWorkspace = lazy(() =>
 )
 
 function NotFoundPage() {
+  const { t: trUi } = useUiLocale()
+
   return (
-    <div className="cp-center-card" dir="rtl" lang="ar">
-      <h1>الصفحة غير موجودة</h1>
-      <p>تحقق من عنوان الصفحة وحاول مرة أخرى.</p>
-      <LinkButton to="/">العودة إلى الرئيسية</LinkButton>
+    <div className="cp-center-card">
+      <h1>{trUi("الصفحة غير موجودة")}</h1>
+      <p>{trUi("تحقق من عنوان الصفحة وحاول مرة أخرى.")}</p>
+      <LinkButton to="/">{trUi("العودة إلى الرئيسية")}</LinkButton>
     </div>
   )
 }
@@ -121,13 +123,6 @@ export default function AppRoutes() {
 
         {/* DEV2 - Marketplace */}
 
-        <Route
-          element={
-            <MarketplaceLanguageProvider>
-              <Outlet />
-            </MarketplaceLanguageProvider>
-          }
-        >
           <Route index element={<LandingPage />} />
 
           <Route path="courses" element={<CourseListing />} />
@@ -147,7 +142,6 @@ export default function AppRoutes() {
             <Route path="checkout/failed" element={<CheckoutResult />} />
             <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
           </Route>
-        </Route>
 
         {/* DEV1 - Authentication & Profile */}
 

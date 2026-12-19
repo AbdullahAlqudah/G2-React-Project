@@ -11,6 +11,11 @@ const csrf = axios.create({
 })
 
 export const authService = {
+  continueWithGoogle() {
+  const backendUrl = api.defaults.baseURL.replace(/\/api\/?$/, '')
+
+  window.location.assign(`${backendUrl}/auth/google/redirect`)
+},
   async initializeCsrf() {
     try {
       await csrf.get('/sanctum/csrf-cookie')

@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
@@ -26,9 +27,11 @@ function DetailsContent({ id }) {
 }
 
 export default function AnalysisDetailsPage() {
+  const { t: trUi } = useUiLocale()
+
   const { id } = useParams()
   return (
-    <AiPage title="نتيجة تحليل المهارات" action={<Link to="/career-analysis/history" className="cpai-button cpai-secondary">سجل التحليلات</Link>}>
+    <AiPage title={trUi("نتيجة تحليل المهارات")} action={<Link to="/career-analysis/history" className="cpai-button cpai-secondary">{trUi("سجل التحليلات")}</Link>}>
       <StudentGate>{(profile) => <DetailsContent key={profile.id + ':' + id} id={id} />}</StudentGate>
     </AiPage>
   )

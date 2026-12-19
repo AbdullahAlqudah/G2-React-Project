@@ -20,7 +20,11 @@ class User extends Authenticatable
 
     protected $fillable = ['name', 'email', 'password', 'phone', 'avatar', 'bio', 'cv_path', 'role', 'status', 'instructor_status', 'rejection_reason', 'career_path_id'];
 
-    protected $hidden = ['password', 'remember_token'];
+    protected $hidden = [
+        'password',
+        'remember_token',
+        'google_id',
+    ];
 
     protected function casts(): array
     {

@@ -1,9 +1,13 @@
+import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
+import { instructorStatus } from './presentation'
 import { useEffect, useRef, useState } from 'react'
 import { AlertCircle, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react'
 
 export function Heading({ title, children, description }) {
+  const { t: trUi } = useUiLocale()
+
   return <header className="iw-heading">
-    <div><h1 dir="auto">{title}</h1>{description && <p dir="auto">{description}</p>}</div>
+    <div><h1 dir="auto">{trUi(title)}</h1>{description && <p dir="auto">{trUi(description)}</p>}</div>
     {children && <div className="iw-actions">{children}</div>}
   </header>
 }
@@ -21,19 +25,23 @@ const errorLabels = {
 }
 
 export function Problem({ error }) {
+  const { t: trUi } = useUiLocale()
+
   if (!error) return null
   const messages = Object.values(error.errors ?? {}).flat()
   return <div className="iw-problem" role="alert">
     <AlertCircle size={18} />
-    <div>{errorLabels[error.message] ?? error.message ?? 'تعذّر تنفيذ الطلب.'}
-      {messages.length > 0 && <ul>{messages.map((message, index) => <li key={index} dir="auto">{errorLabels[message] ?? message}</li>)}</ul>}
+    <div>{errorLabels[error.message] ? trUi(errorLabels[error.message]) : error.message ?? trUi("تعذّر تنفيذ الطلب.")}
+      {messages.length > 0 && <ul>{messages.map((message, index) => <li key={index} dir="auto">{errorLabels[message] ? trUi(errorLabels[message]) : message}</li>)}</ul>}
     </div>
   </div>
 }
 
 export function Result({ query, children }) {
-  if (query.isLoading || (!query.isError && !query.data)) return <div className="iw-empty" role="status"><LoaderCircle className="iw-spin" size={20} /> جارٍ التحميل…</div>
-  if (query.isError) return <div className="iw-panel"><Problem error={query.error} /><button onClick={query.refetch}>إعادة المحاولة</button></div>
+  const { t: trUi } = useUiLocale()
+
+  if (query.isLoading || (!query.isError && !query.data)) return <div className="iw-empty" role="status"><LoaderCircle className="iw-spin" size={20} />{trUi(" جارٍ التحميل…")}</div>
+  if (query.isError) return <div className="iw-panel"><Problem error={query.error} /><button onClick={query.refetch}>{trUi("إعادة المحاولة")}</button></div>
   return children(query.data)
 }
 
@@ -48,45 +56,52 @@ export function Empty({ children }) {
 }
 
 export function Notice({ icon: Icon, title, children }) {
-  return <aside className="iw-notice"><strong>{Icon && <Icon size={18} />}{title}</strong><p>{children}</p></aside>
+  const { t: trUi } = useUiLocale()
+
+  return <aside className="iw-notice"><strong>{Icon && <Icon size={18} />}{trUi(title)}</strong><p>{children}</p></aside>
 }
 
 export function Status({ value }) {
-  const status = value === true ? 'published' : value === false ? 'draft' : value
-  const labels = {
-    published: 'منشورة', draft: 'مسودة', suspended: 'موقوفة', active: 'يتعلّم',
-    completed: 'مكتمل', revoked: 'ملغى', started: 'قيد الحل', submitted: 'تم التسليم', graded: 'تم التصحيح',
-  }
-  return <span className={'iw-badge iw-' + status}>{labels[status] ?? status ?? '—'}</span>
+  const { language } = useUiLocale()
+  const { status, label } = instructorStatus(value, language)
+  return <span className={'iw-badge iw-' + status}>{label}</span>
 }
 
 export function Pager({ payload, page, setPage }) {
+  const { t: trUi } = useUiLocale()
+
   const meta = payload?.meta ?? payload
   if (!meta || meta.last_page < 2 || !meta.last_page) return null
-  return <nav className="iw-paging" aria-label="التنقّل بين الصفحات">
-    <button aria-label="الصفحة السابقة" disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronRight size={17} /></button>
-    <span>صفحة {page} من {meta.last_page}</span>
-    <button aria-label="الصفحة التالية" disabled={page >= meta.last_page} onClick={() => setPage(page + 1)}><ChevronLeft size={17} /></button>
+  return <nav className="iw-paging" aria-label={trUi("التنقّل بين الصفحات")}>
+    <button aria-label={trUi("الصفحة السابقة")} disabled={page <= 1} onClick={() => setPage(page - 1)}><ChevronRight size={17} /></button>
+    <span>{trUi("صفحة ")}{page}{trUi(" من ")}{meta.last_page}</span>
+    <button aria-label={trUi("الصفحة التالية")} disabled={page >= meta.last_page} onClick={() => setPage(page + 1)}><ChevronLeft size={17} /></button>
   </nav>
 }
 
 export function Field({ label, children, wide = false }) {
-  return <label className={wide ? 'iw-field iw-wide' : 'iw-field'}><span>{label}</span>{children}</label>
+  const { t: trUi } = useUiLocale()
+
+  return <label className={wide ? 'iw-field iw-wide' : 'iw-field'}><span>{trUi(label)}</span>{children}</label>
 }
 
 export function Dialog({ title, onClose, children }) {
+  const { t: trUi } = useUiLocale()
+
   const dialog = useRef(null)
   useEffect(() => {
     const node = dialog.current
     node.showModal()
     return () => node.close()
   }, [])
-  return <dialog ref={dialog} aria-label={title} onCancel={(event) => { event.preventDefault(); onClose() }}>
-    <div className="iw-dialog"><header><h2>{title}</h2><button type="button" onClick={onClose} aria-label="إغلاق">×</button></header>{children}</div>
+  return <dialog ref={dialog} aria-label={trUi(title)} onCancel={(event) => { event.preventDefault(); onClose() }}>
+    <div className="iw-dialog"><header><h2>{trUi(title)}</h2><button type="button" onClick={onClose} aria-label={trUi("إغلاق")}>×</button></header>{children}</div>
   </dialog>
 }
 
 export function Confirm({ title, detail, onConfirm, onClose, danger = false }) {
+  const { t: trUi } = useUiLocale()
+
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
   async function confirm() {
@@ -101,10 +116,10 @@ export function Confirm({ title, detail, onConfirm, onClose, danger = false }) {
       setPending(false)
     }
   }
-  return <Dialog title={title} onClose={() => !pending && onClose()}>
-    <p>{detail}</p><Problem error={error} />
-    <footer className="iw-actions"><button disabled={pending} onClick={onClose}>إلغاء</button>
-      <LoadingButton pending={pending} className={danger ? 'iw-danger' : 'iw-primary'} onClick={confirm}>تأكيد</LoadingButton>
+  return <Dialog title={trUi(title)} onClose={() => !pending && onClose()}>
+    <p>{trUi(detail)}</p><Problem error={error} />
+    <footer className="iw-actions"><button disabled={pending} onClick={onClose}>{trUi("إلغاء")}</button>
+      <LoadingButton pending={pending} className={danger ? 'iw-danger' : 'iw-primary'} onClick={confirm}>{trUi("تأكيد")}</LoadingButton>
     </footer>
   </Dialog>
 }

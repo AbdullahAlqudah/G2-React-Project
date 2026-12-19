@@ -1,3 +1,7 @@
+import { SiteFooter } from '../../components/common/SiteShell'
+import WorkspaceSidebar, { WorkspaceMenuButton } from '../../components/common/WorkspaceSidebar'
+import { useWorkspaceMenu } from '../../components/common/useWorkspaceMenu'
+import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -8,7 +12,7 @@ import {
 } from '../auth/authSlice'
 
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import { BookOpen, ClipboardList, Files, LayoutDashboard, ListVideo, LogOut, SquarePen, Star, UserRound, Users, Wallet } from 'lucide-react'
+import { BookOpen, ClipboardList, Files, LayoutDashboard, ListVideo, LogOut, Star, UserRound, Users, Wallet } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
@@ -28,15 +32,10 @@ const navigation = [
   ['earnings', 'الإيرادات', Wallet], ['reviews', 'التقييمات', Star], ['profile', 'حسابي', UserRound],
 ]
 
-function Brand() {
-  return <Link className="iw-brand" to="/instructor" aria-label="CareerPath AI">
-    <span><SquarePen size={20} strokeWidth={2.5} /></span><bdi>CareerPath<strong>AI</strong></bdi>
-  </Link>
-}
-
-
-
 export default function InstructorWorkspace() {
+  const menu = useWorkspaceMenu()
+  const { t: trUi } = useUiLocale()
+
   const user = useSelector(selectCurrentUser)
   const loading = useSelector(selectAuthLoading)
   const [error, setError] = useState(null)
@@ -50,9 +49,9 @@ export default function InstructorWorkspace() {
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = 'مساحة المدرّب | CareerPath AI'
+    document.title = trUi('مساحة المدرّب') + ' | CareerPath AI'
     return () => { document.title = previousTitle }
-  }, [])
+  }, [trUi])
 
   async function signOut() {
   setError(null)
@@ -67,26 +66,21 @@ export default function InstructorWorkspace() {
 
     if (!user) return <Navigate to="/login/instructor" replace />
 
-return <div className="iw-root" dir="rtl" lang="ar" key={user.id}>
+return <div className="iw-root" key={user.id}>
   <div className="iw-workspace">
       <div className="iw-layout">
-        <aside className="iw-sidebar">
-          <Brand />
-          <div className="iw-sidebar-label">مدرّب</div>
-          <nav aria-label="مساحة المدرّب">{navigation.map(([path, label, Icon]) =>
+        <WorkspaceSidebar menu={menu} title="مساحة المدرّب" footer={<LoadingButton onClick={signOut} pending={loading}><LogOut size={17} />{trUi("تسجيل الخروج")}</LoadingButton>}>
+          {navigation.map(([path, label, Icon]) =>
             <NavLink key={path} to={path ? '/instructor/' + path : '/instructor'} end={!path}
               className={activeSection === path ? 'iw-selected' : 'iw-nav-link'}
               aria-current={activeSection === path ? 'page' : undefined}>
-              <Icon size={18} />{label}
+              <Icon size={18} />{trUi(label)}
             </NavLink>)}
-          </nav>
-          <div className="iw-signout">
-            <LoadingButton onClick={signOut} pending={loading}><LogOut size={17} />تسجيل الخروج</LoadingButton>
-          </div>
-        </aside>
-        <div className="iw-stage">
+
+        </WorkspaceSidebar>
+        <div className="iw-stage workspace-stage" tabIndex={0}>
           <header className="iw-topbar">
-            <div className="iw-breadcrumb"><Link to="/instructor">مدرّب</Link><span aria-hidden="true">/</span><span>{currentPage}</span></div>
+            <div className="workspace-header-start"><WorkspaceMenuButton menu={menu}/><div className="iw-breadcrumb"><Link to="/instructor">{trUi("مدرّب")}</Link><span aria-hidden="true">/</span><span>{trUi(currentPage)}</span></div></div>
             <Link className="iw-account" to="/instructor/profile">
               <bdi>{user.name}</bdi>
               {user.avatar_url ? <img src={user.avatar_url} alt="" /> : <span>{Array.from(user.name)[0]}</span>}
@@ -113,12 +107,9 @@ return <div className="iw-root" dir="rtl" lang="ar" key={user.id}>
               <Route path="*" element={<Navigate to="/instructor" replace />} />
             </Routes>
           </main>
+          <SiteFooter />
         </div>
       </div>
-      <footer className="iw-footer">
-        <span>مساحة المدرّب <span aria-hidden="true">/</span> {currentPage}</span>
-        <nav aria-label="روابط الصفحة"><Link to="/instructor">المدرّب</Link><Link to="/">الرئيسية</Link></nav>
-      </footer>
     </div>
 
   </div>
