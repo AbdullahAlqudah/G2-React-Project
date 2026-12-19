@@ -1,3 +1,4 @@
+
 import { NavLink, Outlet } from 'react-router-dom'
 import '../features/career/careerAi.css'
 
@@ -5,7 +6,9 @@ export default function AppShell() {
   return (
     <div className="app-shell">
       <header className="cpai-shell-header" dir="rtl">
-        <NavLink className="cpai-brand" to="/" dir="ltr">CareerPath AI</NavLink>
+        <NavLink className="cpai-brand" to="/" dir="ltr">
+          CareerPath AI
+        </NavLink>
 
         <nav>
           <NavLink to="/" end>الرئيسية</NavLink>
@@ -16,8 +19,18 @@ export default function AppShell() {
             المسارات المهنية
           </NavLink>
 
-          <NavLink to="/career-analysis">تحليل المهارات</NavLink>
-          <NavLink to="/mock-interviews">AI Mock Interview</NavLink>
+          <NavLink to="/career-analysis">
+            تحليل المهارات
+          </NavLink>
+
+          <NavLink to="/mock-interviews">
+            المقابلات الذكية
+          </NavLink>
+
+          <NavLink to="/student">
+            لوحة الطالب
+          </NavLink>
+
           <NavLink to="/instructor">
             لوحة المدرّب
           </NavLink>

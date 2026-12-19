@@ -21,20 +21,25 @@ class GeminiService
     private ?string $usedModel = null;
 
     public function __construct()
-    {
-        $this->apiKey = (string) config('services.gemini.key');
+{
+    $this->loadConfiguration();
+}
 
-        $this->models = array_values(array_unique(array_filter(
-            config('services.gemini.models', [])
-        )));
+private function loadConfiguration(): void
+{
+    $this->apiKey = (string) config('services.gemini.key');
 
-        $this->baseUrl = rtrim(
-            config('services.gemini.base_url'),
-            '/'
-        );
+    $this->models = array_values(array_unique(array_filter(
+        config('services.gemini.models', [])
+    )));
 
-        $this->timeout = config('services.gemini.timeout', 60);
-    }
+    $this->baseUrl = rtrim(
+        config('services.gemini.base_url'),
+        '/'
+    );
+
+    $this->timeout = config('services.gemini.timeout', 60);
+}
 
     public function generate(
         string $prompt,
@@ -42,6 +47,13 @@ class GeminiService
         array $attachments = [],
         array $schema = []
     ): string {
+        $this->loadConfiguration();
+
+$this->usedModel = null;
+
+if (empty($this->apiKey)) {
+    throw new RuntimeException('Gemini API key is missing.');
+}
         $this->usedModel = null;
 
         if (empty($this->apiKey)) {
@@ -239,6 +251,8 @@ public function generateStructuredJson(
 
 public function supportsStructuredGeneration(): bool
 {
+    $this->loadConfiguration();
+
     return !empty($this->apiKey)
         && !empty($this->models);
 }

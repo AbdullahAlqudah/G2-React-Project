@@ -423,7 +423,12 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 });
 
-// DEV4 - Career Analysis and Mock Interview
+// DEV4
 require __DIR__.'/career.php';
 require __DIR__.'/mock-interview.php';
+
+// DEV3
 require __DIR__.'/instructor.php';
+
+// DEV5
+require __DIR__.'/student.php';
