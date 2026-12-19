@@ -6,6 +6,7 @@ import { useCourseQuizzesQuery, useCourseQuizHistoryQuery, useCourseQuizAttemptQ
 import { AttemptSession } from './Placement'
 import { answerText } from './quizReviewRules'
 import './course-quizzes.css'
+import { AiGradingPanel, RevisionSkills, WrittenFeedback } from './AiGrading'
 
 const statuses = { started: 'قيد الحل', submitted: 'بانتظار التصحيح', graded: 'مصحّح' }
 
@@ -91,7 +92,7 @@ export function CourseQuizzes({ user }) {
   return <QuizList key={courseId || 'all'} user={user} courseId={courseId} />
 }
 
-function CourseQuizResult({ attempt }) {
+function CourseQuizResult({ attempt, onUpdate, onRefresh }) {
   const [start, { isLoading }] = useStartCourseQuizMutation()
   const [error, setError] = useState(null)
   const navigate = useNavigate()
@@ -120,6 +121,8 @@ function CourseQuizResult({ attempt }) {
       <div className="sl-result-score"><strong dir="ltr">{attempt.percentage === null ? '—' : attempt.percentage + '%'}</strong>
         <small>{attempt.score === null ? 'قيد التقييم' : attempt.score + ' / ' + attempt.total_marks}</small></div>
     </section>
+    <AiGradingPanel attempt={attempt} onUpdate={onUpdate} onRefresh={onRefresh} />
+    <RevisionSkills attempt={attempt} />
     {!attempt.managed && <div className="sl-panel"><p>هذه محاولة قديمة؛ تفاصيل الأسئلة غير محفوظة بالتنسيق الحالي.</p></div>}
     {attempt.status === 'graded' && attempt.review?.length > 0 && <section className="sl-panel"><h2>مراجعة الإجابات</h2>
       <div className="sl-quiz-review">{attempt.review.map((item, index) => <article key={item.question_id} className="sl-review-item">
@@ -130,6 +133,7 @@ function CourseQuizResult({ attempt }) {
         <div className="sl-review-answers"><div><small>إجابتك</small><strong dir="auto">{answerText(item.student_answer)}</strong></div>
           {item.type !== 'written' && <div><small>الإجابة الصحيحة</small><strong dir="auto">{answerText(item.correct_answer)}</strong></div>}</div>
         <p><small>العلامة: {item.earned_marks === null ? '—' : item.earned_marks} / {item.total_marks}</small></p>
+        {item.ai_feedback && <WrittenFeedback feedback={item.ai_feedback} />}
         {item.explanation && <div className="sl-review-explanation"><strong>التوضيح</strong><p dir="auto">{item.explanation}</p></div>}
       </article>)}</div>
     </section>}
@@ -147,5 +151,5 @@ export function CourseQuizAttempt({ user }) {
   const [submitAnswer] = useSubmitCourseQuizMutation()
   if (invalid) return <Problem error={{ message: 'معرّف المحاولة غير صالح.' }} />
   return <Result query={query}>{({ data }) => <AttemptSession key={data.id} initial={data} saveAnswer={saveAnswer} submitAnswer={submitAnswer}
-    ResultComponent={CourseQuizResult} backTo={data.course_id ? '/student/quizzes?course_id=' + data.course_id : '/student/quizzes'} backLabel="العودة إلى اختبارات الدورات" />}</Result>
+    ResultComponent={CourseQuizResult} refreshAttempt={query.refetch} backTo={data.course_id ? '/student/quizzes?course_id=' + data.course_id : '/student/quizzes'} backLabel="العودة إلى اختبارات الدورات" />}</Result>
 }

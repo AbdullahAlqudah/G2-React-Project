@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Student\CoursePlayerController;
 use App\Http\Controllers\Api\Student\PlacementController;
 use App\Http\Controllers\Api\Student\CourseQuizController;
 use App\Http\Controllers\Api\Student\StudentProgressController;
+use App\Http\Controllers\Api\Student\StudentAiController;
 use App\Http\Middleware\EnsureContentEmailIsVerified;
 use Illuminate\Support\Facades\Route;
 
@@ -46,4 +47,14 @@ Route::prefix('student')->name('student.')->middleware([
     Route::get('roadmaps', [StudentProgressController::class, 'roadmaps'])->name('roadmaps.index');
     Route::patch('roadmaps/{roadmap}/steps/{index}', [StudentProgressController::class, 'updateStep'])
         ->whereNumber(['roadmap', 'index'])->middleware('throttle:60,1,roadmap-step')->name('roadmaps.step');
+    Route::get('courses/{course}/lessons/{lesson}/study-chat', [StudentAiController::class, 'history'])
+        ->whereNumber(['course', 'lesson'])->name('study.history');
+    Route::post('courses/{course}/lessons/{lesson}/study-chat', [StudentAiController::class, 'send'])
+        ->whereNumber(['course', 'lesson'])->middleware('throttle:10,1,student-study-ai')->name('study.send');
+    Route::delete('courses/{course}/lessons/{lesson}/study-chat', [StudentAiController::class, 'clear'])
+        ->whereNumber(['course', 'lesson'])->middleware('throttle:10,1,student-study-clear')->name('study.clear');
+    Route::post('quizzes/attempts/{attempt}/grade', [StudentAiController::class, 'gradeCourse'])
+        ->whereNumber('attempt')->middleware('throttle:15,1,student-ai-grade')->name('quizzes.grade');
+    Route::post('placement/attempts/{attempt}/grade', [StudentAiController::class, 'gradePlacement'])
+        ->whereNumber('attempt')->middleware('throttle:15,1,student-ai-grade')->name('placement.grade');
 });

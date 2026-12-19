@@ -116,4 +116,16 @@ class PlacementAssessment
             return $this->workflow->submit($attempt, QuizType::Placement);
         }, 3);
     }
+
+    // For DEV 5 AI grading: keep authorization and existing lock order.
+    public function withOwnedLockedAttempt(User $student, int $id, \Closure $callback): mixed
+    {
+        return DB::transaction(function () use ($student, $id, $callback) {
+            $attempt = $this->attempts($student)->lockForUpdate()->findOrFail($id);
+            $quiz = Quiz::query()->findOrFail($attempt->quiz_id);
+            abort_unless($quiz->type === QuizType::Placement, 404);
+            $attempt->setRelation('quiz', $quiz);
+            return $callback($attempt);
+        }, 3);
+    }
 }
