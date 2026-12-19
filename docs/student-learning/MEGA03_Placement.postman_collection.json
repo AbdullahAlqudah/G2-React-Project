@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "CareerPath AI DEV 5 MEGA03 Placement",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "quiz_id",
+      "value": ""
+    },
+    {
+      "key": "attempt_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Overview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start."
+      }
+    },
+    {
+      "name": "Start or resume",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement/quizzes/{{quiz_id}}/start",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start."
+      }
+    },
+    {
+      "name": "Read attempt",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement/attempts/{{attempt_id}}",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start."
+      }
+    },
+    {
+      "name": "Save answer",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement/attempts/{{attempt_id}}/answer",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"question_id\": 123, \"answer\": \"A\"}"
+        }
+      }
+    },
+    {
+      "name": "Submit",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement/attempts/{{attempt_id}}/submit",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start."
+      }
+    },
+    {
+      "name": "History",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/placement/attempts?page=1",
+        "description": "Use locally authorized student credentials and a disposable placement assessment. Replace the sample question ID/value with fields returned by Start."
+      }
+    }
+  ]
+}

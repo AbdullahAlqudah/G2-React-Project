@@ -1,0 +1,37 @@
+.sl-assessment-subtitle { margin-top: 24px !important; }
+.sl-skill-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 10px; }
+.sl-skill-chip { border: 1px solid var(--sl-border); background: #f8fbff; border-radius: 12px; padding: 13px; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.sl-assessment-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(245px,1fr)); gap: 15px; }
+.sl-assessment-card { display: grid; align-content: start; gap: 13px; }
+.sl-assessment-card .sl-primary { justify-self: start; }
+.sl-placement-icon { color: var(--sl-blue); }
+.sl-quiz-instructions { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sl-assessment-details { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; color: var(--sl-muted); }
+.sl-assessment-details span { display: inline-flex; align-items: center; gap: 6px; }
+.sl-assessment-history .sl-list li { flex-wrap: wrap; }
+.sl-assessment-clock { display: inline-flex; gap: 10px; align-items: center; padding: 9px 16px; font-size: 21px; font-weight: 750; background: #e8f0ff; color: var(--sl-blue); border-radius: 11px; }
+.sl-clock-warning { background: #fee2e2; color: #991b1b; }
+.sl-assessment-session { display: grid; grid-template-columns: minmax(190px,.75fr) minmax(0,2fr); align-items: start; gap: 18px; }
+.sl-question-nav { display: grid; grid-template-columns: repeat(auto-fit,minmax(42px,1fr)); gap: 8px; }
+.sl-question-nav button { padding: 8px; min-height: 44px; }
+.sl-question-nav .sl-answered { background: #dcfce7; color: #166534; border-color: #86efac; }
+.sl-question-nav button[aria-pressed=true] { background: var(--sl-blue); color: white; border-color: var(--sl-blue); }
+.sl-question-card { display: grid; gap: 15px; }
+.sl-question-card h2 { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sl-options { border: 0; display: grid; gap: 10px; padding: 0; margin: 0; }
+.sl-options label { border: 1px solid var(--sl-border); background: #fff; border-radius: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 11px; cursor: pointer; }
+.sl-options label span { overflow-wrap: anywhere; }
+.sl-root .sl-options input { width: 19px; height: 19px; min-height: 0; accent-color: var(--sl-blue); }
+.sl-options .sl-option-selected { border-color: var(--sl-blue); background: #eff5ff; }
+.sl-root textarea { width: 100%; font: inherit; border: 1px solid var(--sl-border); color: var(--sl-ink); background: #fff; border-radius: 10px; padding: 13px; resize: vertical; }
+.sl-submit-dialog { width: min(440px,90vw); border: 1px solid var(--sl-border); border-radius: 17px; color: var(--sl-ink); background: #fff; padding: 25px; }
+.sl-submit-dialog::backdrop { background: #0f234b80; }
+.sl-submit-dialog .sl-player-actions { margin-top: 20px; }
+.sl-assessment-result { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+.sl-result-score { display: grid; text-align: center; padding: 18px; border-radius: 16px; min-width: 155px; background: #eff5ff; }
+.sl-result-score strong { color: var(--sl-blue); font-size: 36px; }
+.sl-skill-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(185px,1fr)); gap: 12px; }
+.sl-skill-result { padding: 16px; display: grid; gap: 10px; border: 1px solid var(--sl-border); border-radius: 12px; }
+.sl-skill-result > strong { font-size: 25px; color: var(--sl-blue); }
+.sl-skill-result progress { width: 100%; accent-color: var(--sl-blue); }
+@media(max-width:780px) { .sl-assessment-session { grid-template-columns: 1fr; } .sl-question-nav { grid-template-columns: repeat(auto-fit,minmax(38px,1fr)); } }
