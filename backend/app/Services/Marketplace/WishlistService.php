@@ -13,13 +13,25 @@ class WishlistService
 
     public function index(User $user): Collection
     {
-        $saved = $user->savedCourses()->wishlist()->latest()->orderByDesc('id')->get(['id', 'course_id']);
-        $courses = $this->catalog->cardQuery()->whereIn('id', $saved->pluck('course_id'))->get()->keyBy('id');
+        $saved = $user->savedCourses()->wishlist()
+            ->latest()
+            ->orderByDesc('id')
+            ->get(['id', 'course_id']);
 
-        return $saved->map(fn (SavedCourse $item) => [
-            'course_id' => $item->course_id,
-            'course' => $courses->get($item->course_id),
-        ]);
+        $courses = $this->catalog->cardQuery()
+            ->whereIn('id', $saved->pluck('course_id'))
+            ->get()
+            ->keyBy('id');
+
+        return $saved->map(function (SavedCourse $item) use ($courses) {
+            $course = $courses->get($item->course_id);
+
+            return [
+                'course_id' => $item->course_id,
+                'course' => $course,
+                'status' => $course ? 'available' : 'unavailable',
+            ];
+        });
     }
 
     public function add(User $user, int $courseId): array

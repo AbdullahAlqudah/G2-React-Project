@@ -3,9 +3,11 @@
 namespace App\Services\Payment;
 
 use App\Enums\OrderStatus;
+use App\Models\Course;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\Marketplace\CartService;
+use App\Services\Marketplace\CourseCatalogService;
 use Illuminate\Support\Facades\DB;
 use Stripe\Exception\ApiErrorException;
 
@@ -20,14 +22,53 @@ class CheckoutService
         // Serialize checkout creation per student. Never expose an uncommitted order to Stripe.
         $order = DB::transaction(function () use ($user) {
             $lockedUser = User::query()->lockForUpdate()->findOrFail($user->id);
+            abort_if(
+                $lockedUser->orders()
+                    ->where('status', OrderStatus::RefundPending)
+                    ->exists(),
+                409,
+                'A previous payment refund is being processed.'
+            );
             $pending = $lockedUser->orders()->where('status', OrderStatus::Pending)->latest('id')->first();
 
             $cart = $this->cart->index($lockedUser);
             abort_unless($cart['ready_for_checkout'], 409, 'Review your cart before checkout.');
+            $courseIds = $cart['items']->pluck('course_id');
+
+            $courses = app(CourseCatalogService::class)
+                ->publicCourses(Course::query())
+                ->whereIn('id', $courseIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            abort_unless(
+                $courses->count() === $courseIds->count(),
+                409,
+                'Some courses are no longer available.'
+            );
+
+            foreach ($cart['items'] as $item) {
+                abort_unless(
+                    $courses[$item['course_id']]->price === $item['course']->price,
+                    409,
+                    'Course prices have changed. Review your cart.'
+                );
+            }
             if ($pending) {
                 $snapshot = $pending->items()->get()->mapWithKeys(fn ($item) => [$item->course_id => $item->price])->sortKeys()->all();
                 $current = $cart['items']->mapWithKeys(fn ($item) => [$item['course_id'] => $item['course']->price])->sortKeys()->all();
                 abort_unless($snapshot === $current, 409, 'Previous checkout has different courses or prices. Wait for confirmation or expiration.');
+                foreach ($pending->items()->get() as $item) {
+                    abort_unless(
+                        $courses[$item->course_id]->moderation_version
+                            === $item->moderation_version,
+                        409,
+                        'Previous checkout requires expiration or reconciliation.'
+                    );
+                }
+
                 return $pending;
             }
             abort_if($cart['items']->count() > 100 || $this->cents($cart['total']) < 50 || $this->cents($cart['total']) > 99999999, 422, 'Cart is outside supported Stripe test payment limits.');
@@ -37,7 +78,11 @@ class CheckoutService
                 'total' => $cart['total'], 'currency' => 'USD', 'status' => OrderStatus::Pending,
             ]);
             foreach ($cart['items'] as $item) {
-                $order->items()->create(['course_id' => $item['course_id'], 'price' => $item['course']->price]);
+                $order->items()->create([
+                    'course_id' => $item['course_id'],
+                    'price' => $item['course']->price,
+                    'moderation_version' => $courses[$item['course_id']]->moderation_version,
+                ]);
             }
 
             return $order;

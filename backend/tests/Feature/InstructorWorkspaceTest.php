@@ -68,7 +68,10 @@ class InstructorWorkspaceTest extends TestCase
             ->assertJsonPath('data.skills.0.id', $skill->id)->json('data.id');
         $path = "/api/instructor/courses/{$id}";
 
-        $other = Course::factory()->create();
+        $other = Course::factory()->draft()->create([
+            'title' => 'Python Basics',
+            'description' => 'Learn Python programming.',
+        ]);
         $this->getJson('/api/instructor/courses?search=Git&status=draft')->assertOk()->assertJsonPath('meta.total', 1);
         $this->getJson("/api/instructor/courses/{$other->id}")->assertForbidden();
         $this->putJson("/api/instructor/courses/{$other->id}", $fields)->assertForbidden();
@@ -142,7 +145,11 @@ class InstructorWorkspaceTest extends TestCase
         Sanctum::actingAs($instructor);
         $this->deleteJson($url.'/'.$material['id'])->assertOk()->assertJsonCount(0, 'data.materials');
         $this->deleteJson($lessons.'/'.$id)->assertConflict();
-        $this->deleteJson($lessons.'/'.$second)->assertNoContent();
+        $this->deleteJson($lessons.'/'.$second)->assertConflict();
+
+        $this->assertDatabaseHas('lessons', [
+            'id' => $second,
+        ]);
         $this->deleteJson($base."/sections/{$b}")->assertNoContent();
     }
 
@@ -244,35 +251,114 @@ class InstructorWorkspaceTest extends TestCase
     public function test_admin_moderation_updates_marketplace_and_course_player_from_the_same_status(): void
     {
         Event::fake([CoursePublished::class, CourseUnpublished::class]);
+
         $owner = User::factory()->approvedInstructor()->create();
         $admin = User::factory()->admin()->create();
         $student = User::factory()->student()->create();
-        $course = Course::factory()->create(['instructor_id' => $owner->id, 'status' => 'published']);
-        $lesson = Lesson::factory()->create(['section_id' => Section::factory()->create(['course_id' => $course->id])->id]);
-        Enrollment::factory()->create(['course_id' => $course->id, 'user_id' => $student->id, 'status' => 'active']);
+
+        $course = Course::factory()->published()->create([
+            'instructor_id' => $owner->id,
+        ]);
+
+        $section = Section::factory()->create([
+            'course_id' => $course->id,
+        ]);
+
+        $lesson = Lesson::factory()->create([
+            'section_id' => $section->id,
+        ]);
+
+        Enrollment::factory()->create([
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+            'status' => 'active',
+        ]);
+
+        $adminPath = "/api/admin/courses/{$course->id}";
+        $instructorPath = "/api/instructor/courses/{$course->id}";
         $lessonPath = "/api/learning/courses/{$course->id}/lessons/{$lesson->id}";
         $previewPath = "/api/courses/{$course->id}/preview";
 
+        $payload = [
+            'reason' => 'Course requires improvements.',
+            'block_existing_students' => false,
+        ];
+
         Sanctum::actingAs($admin);
-        $this->patchJson("/api/admin/courses/{$course->id}/suspend")->assertOk()->assertJsonPath('data.status', 'suspended');
-        Event::assertDispatched(CourseUnpublished::class, fn (CourseUnpublished $event) => $event->courseId === $course->id);
-        $this->patchJson("/api/admin/courses/{$course->id}/suspend")->assertConflict();
+
+        $this->patchJson($adminPath.'/suspend')
+            ->assertUnprocessable();
+
+        $this->patchJson($adminPath.'/suspend', $payload)
+            ->assertOk()
+            ->assertJsonPath('data.status', 'suspended');
+
+        $this->patchJson($adminPath.'/suspend', $payload)
+            ->assertConflict();
+
         Event::assertDispatchedTimes(CourseUnpublished::class, 1);
 
+        $this->patchJson($adminPath.'/approve')
+            ->assertConflict();
+
         Sanctum::actingAs($student);
+
         $this->getJson($previewPath)->assertNotFound();
+        $this->getJson($lessonPath)->assertOk();
+
+        Sanctum::actingAs(User::factory()->student()->create());
+
         $this->getJson($lessonPath)->assertForbidden();
 
         Sanctum::actingAs($owner);
-        $this->postJson("/api/instructor/courses/{$course->id}/publish")->assertConflict();
+
+        $this->postJson($instructorPath.'/publish')
+            ->assertConflict();
+
+        $this->postJson($instructorPath.'/request-approval')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'pending_approval');
 
         Sanctum::actingAs($admin);
-        $this->patchJson("/api/admin/courses/{$course->id}/restore")->assertOk()->assertJsonPath('data.status', 'published');
-        Event::assertDispatched(CoursePublished::class, fn (CoursePublished $event) => $event->courseId === $course->id);
+
+        $this->patchJson($adminPath.'/reject', [
+            'reason' => 'More improvements required.',
+        ])->assertOk()->assertJsonPath('data.status', 'suspended');
+
+        Sanctum::actingAs($owner);
+
+        $this->postJson($instructorPath.'/request-approval')
+            ->assertOk();
+
+        Sanctum::actingAs($admin);
+
+        $this->patchJson($adminPath.'/approve')
+            ->assertOk()
+            ->assertJsonPath('data.status', 'published');
+
+        Event::assertDispatched(CoursePublished::class);
 
         Sanctum::actingAs($student);
+
         $this->getJson($previewPath)->assertOk();
         $this->getJson($lessonPath)->assertOk();
+
+        Sanctum::actingAs($admin);
+
+        $this->patchJson($adminPath.'/suspend', [
+            'reason' => 'Serious policy violation.',
+            'block_existing_students' => true,
+        ])->assertOk();
+
+        Sanctum::actingAs($student);
+
+        $this->getJson($lessonPath)->assertForbidden();
+
+        $this->assertDatabaseHas('enrollments', [
+            'course_id' => $course->id,
+            'user_id' => $student->id,
+            'status' => 'active',
+        ]);
     }
 
     public function test_generation_validates_gemini_output_and_persists_only_a_reviewed_draft(): void
@@ -285,11 +371,11 @@ class InstructorWorkspaceTest extends TestCase
         config(['services.gemini.key' => null]);
         $this->postJson($url, $settings)->assertServiceUnavailable();
         config([
-    'services.gemini.key' => 'fake-test-key',
-    'services.gemini.model' => 'gemini-test',
-    'services.gemini.models' => ['gemini-test'],
-    'services.gemini.base_url' => 'https://example.test/v1beta',
-]);
+            'services.gemini.key' => 'fake-test-key',
+            'services.gemini.model' => 'gemini-test',
+            'services.gemini.models' => ['gemini-test'],
+            'services.gemini.base_url' => 'https://example.test/v1beta',
+        ]);
         $question = ['question' => 'What briefly describes the course?', 'type' => 'mcq',
             'options' => ['A', 'B'], 'answer' => 'A', 'marks' => 1, 'explanation' => 'A matches the content.'];
         Http::fake(['example.test/*' => Http::sequence()->push([
