@@ -1,0 +1,22 @@
+.sl-completion { display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.sl-completion h2 { display:flex; align-items:center; gap:.5rem; margin-block:0 .5rem; }
+.sl-completion p { margin-block:.4rem; }
+.sl-completion-actions { display:flex; align-items:center; gap:.75rem; flex-wrap:wrap; }
+.sl-completion-actions button { display:inline-flex; align-items:center; justify-content:center; gap:.4rem; }
+.sl-progress-notice { color:#126c49; font-weight:600; flex-basis:100%; }
+.sl-progress-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; margin:1rem 0; }
+.sl-roadmap-steps { display:grid; gap:.7rem; padding:0; margin:1rem 0 0; list-style:none; }
+.sl-roadmap-steps li { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.7rem; padding:.9rem; border:1px solid #dce3e9; border-radius:12px; min-width:0; }
+.sl-roadmap-steps li div { flex:1; min-width:min(100%,13rem); overflow-wrap:anywhere; }
+.sl-roadmap-steps p { margin:.3rem 0; color:#526273; }
+.sl-roadmap-steps select { max-width:100%; }
+.sl-certificate-card { display:grid; align-content:start; gap:.7rem; }
+.sl-certificate-card h2,.sl-certificate-card p { margin:0; overflow-wrap:anywhere; }
+.sl-certificate-card svg { color:#164d64; }
+.sl-certificate-preview { text-align:center; border:6px double #164d64; border-radius:4px; padding:clamp(1rem,4vw,3rem); background:#fbfbf8; color:#164d64; overflow-wrap:anywhere; min-height:300px; display:grid; justify-items:center; gap:.75rem; }
+.sl-certificate-preview h2 { font-size:clamp(1.5rem,3.5vw,2.6rem); margin:.3rem 0; }
+.sl-certificate-preview h3 { font-size:clamp(1.2rem,3vw,2rem); margin:.2rem 0; }
+.sl-certificate-preview p { margin:0; color:#475569; }
+.sl-certificate-preview .sl-certificate-brand { font-weight:800; color:#164d64; }
+.sl-certificate-id { font-size:.85rem; }
+@media(max-width:640px) { .sl-progress-metrics { grid-template-columns:1fr; } .sl-completion-actions { width:100%; } }

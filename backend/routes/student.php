@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Student\StudentOverviewController;
 use App\Http\Controllers\Api\Student\CoursePlayerController;
 use App\Http\Controllers\Api\Student\PlacementController;
 use App\Http\Controllers\Api\Student\CourseQuizController;
+use App\Http\Controllers\Api\Student\StudentProgressController;
 use App\Http\Middleware\EnsureContentEmailIsVerified;
 use Illuminate\Support\Facades\Route;
 
@@ -36,4 +37,13 @@ Route::prefix('student')->name('student.')->middleware([
         ->whereNumber('attempt')->middleware('throttle:120,1,course-quiz-answer')->name('quizzes.answer');
     Route::post('quizzes/attempts/{attempt}/submit', [CourseQuizController::class, 'submit'])
         ->whereNumber('attempt')->middleware('throttle:20,1,course-quiz-submit')->name('quizzes.submit');
+    Route::get('courses/{course}/completion', [StudentProgressController::class, 'completion'])->whereNumber('course')->name('courses.completion');
+    Route::post('courses/{course}/complete', [StudentProgressController::class, 'complete'])->whereNumber('course')->middleware('throttle:20,1,course-complete')->name('courses.complete');
+    Route::post('courses/{course}/certificate', [StudentProgressController::class, 'issue'])->whereNumber('course')->middleware('throttle:20,1,certificate-issue')->name('certificates.issue');
+    Route::get('certificates', [StudentProgressController::class, 'certificates'])->name('certificates.index');
+    Route::get('certificates/{code}', [StudentProgressController::class, 'certificate'])->where('code', '[A-Za-z0-9-]{1,100}')->name('certificates.show');
+    Route::get('progress', [StudentProgressController::class, 'progress'])->name('career-progress');
+    Route::get('roadmaps', [StudentProgressController::class, 'roadmaps'])->name('roadmaps.index');
+    Route::patch('roadmaps/{roadmap}/steps/{index}', [StudentProgressController::class, 'updateStep'])
+        ->whereNumber(['roadmap', 'index'])->middleware('throttle:60,1,roadmap-step')->name('roadmaps.step');
 });
