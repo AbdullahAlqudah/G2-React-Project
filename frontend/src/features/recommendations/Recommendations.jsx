@@ -73,6 +73,7 @@ export default function Recommendations() {
               {context.career_path && <>
                 <SkillGap context={context} />
                 <div className="rec-actions">
+                  <p><Link to="/roadmap">View learning roadmap</Link></p>
                   <button type="button" className="cp-button" disabled={busy || !context.skills.length} onClick={() => dispatch(generateRecommendations())}><Sparkles size={18} /> {status === 'generating' ? 'Generating…' : result ? 'Regenerate recommendations' : 'Generate recommendations'}</button>
                   {status === 'generating' && <p role="status">Matching your skills with available courses. This may take up to a minute.</p>}
                   {status === 'saving' && <p role="status">Saving career goal…</p>}
