@@ -1,4 +1,11 @@
 export const arabic = {
+  "Continue with Google": "المتابعة باستخدام Google",
+  "Or": "أو",
+  "Google sign-in failed. Please try again.": "تعذّر تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
+  "A local account already exists. Please sign in with your password.": "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول باستخدام كلمة المرور.",
+  "Your Google email is not verified.": "بريدك الإلكتروني في Google غير موثّق.",
+  "This account is unavailable.": "هذا الحساب غير متاح.",
+  "You are already signed in.": "أنت مسجّل الدخول بالفعل.",
   "Workspace menu": "قائمة لوحة التحكم",
   "Email verification": "تأكيد البريد الإلكتروني",
   "The verification email address is missing.": "عنوان البريد الإلكتروني للتحقق غير موجود.",

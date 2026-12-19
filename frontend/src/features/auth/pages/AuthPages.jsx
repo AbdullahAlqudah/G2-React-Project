@@ -18,6 +18,7 @@ import { Button, Field, LinkButton, Loading, Notice } from '../../dev1/ui'
 import { roleLabels } from '../../dev1/formatters'
 import careerMap from '../../../assets/dev1/career-map.png'
 import '../../dev1/dev1.css'
+import GoogleAuthButton from './GoogleAuthButton'
 
 // Account forms retain their existing routes and authentication handlers.
 export function PublicAccountLayout() {
@@ -83,6 +84,20 @@ export function LoginPage({ role = 'student' }) {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const location = useLocation()
+  const [searchParams] = useSearchParams()
+
+  const googleErrorMessages = {
+    google_failed: 'Google sign-in failed. Please try again.',
+    account_exists: 'A local account already exists. Please sign in with your password.',
+    unverified_email: 'Your Google email is not verified.',
+    account_unavailable: 'This account is unavailable.',
+    already_authenticated: 'You are already signed in.',
+  }
+
+  const googleErrorCode = searchParams.get('google_error')
+  const googleError = Object.hasOwn(googleErrorMessages, googleErrorCode)
+    ? googleErrorMessages[googleErrorCode]
+    : null
 
   const user = useSelector(selectCurrentUser)
   const initialized = useSelector(selectAuthInitialized)
@@ -208,6 +223,9 @@ export function LoginPage({ role = 'student' }) {
         </Link>
 
         <Notice error={action.error} />
+        {role === 'student' && googleError && (
+          <Notice error={trUi(googleError)} />
+        )}
         {action.error?.errors?.email?.includes('Please verify your email address before signing in.') && (
           <LinkButton to={verificationPath(values.email)} state={location.state}>
             {trUi('تفعيل البريد الإلكتروني')}
@@ -217,6 +235,15 @@ export function LoginPage({ role = 'student' }) {
         <Button disabled={loading || action.busy}>
           {trUi(portal.title)}
         </Button>
+
+        {role === 'student' && (
+          <>
+            <div className="cp-auth-divider">
+              <span>{trUi('Or')}</span>
+            </div>
+            <GoogleAuthButton disabled={loading || action.busy} />
+          </>
+        )}
 
         {role !== 'admin' && (
           <LinkButton to={'/register?role=' + role}>
@@ -266,6 +293,14 @@ export function RegisterPage() {
       <Field label={trUi("تأكيد كلمة المرور")} name="password_confirmation" type="password" value={values.password_confirmation} onChange={onChange} minLength={8} required autoComplete="new-password"/>
       {role === 'instructor' && <Notice>{trUi("يحتاج حساب المدرّب إلى موافقة مدير المنصة.")}</Notice>}
       <Notice error={action.error}/><Button disabled={action.busy}>{role === 'student' ? trUi("إنشاء حساب طالب") : trUi("إرسال طلب الانضمام")}</Button><LinkButton to={'/login/'+role}>{trUi("لديّ حساب بالفعل")}</LinkButton>
+      {role === 'student' && (
+        <>
+          <div className="cp-auth-divider">
+            <span>{trUi('Or')}</span>
+          </div>
+          <GoogleAuthButton disabled={action.busy} />
+        </>
+      )}
     </form>
   </AuthFrame></GuestOnly>
 }
