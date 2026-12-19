@@ -86,6 +86,10 @@ class CareerAnalysisController extends Controller
         $sessions = $request->user()
             ->aiSessions()
             ->where('type', AiSessionType::SkillGap->value)
+             ->whereIn('input->target_type', [
+    'career_path',
+    'job_description',
+])
             ->latest('id')
             ->paginate(10);
 
@@ -107,6 +111,10 @@ class CareerAnalysisController extends Controller
         $session = $request->user()
             ->aiSessions()
             ->where('type', AiSessionType::SkillGap->value)
+            ->whereIn('input->target_type', [
+    'career_path',
+    'job_description',
+])
             ->findOrFail($id);
 
         return response()->json([

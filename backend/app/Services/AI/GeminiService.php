@@ -102,9 +102,10 @@ class GeminiService
             if ($response->failed()) {
                 $failureStatuses[] = $response->status();
                 Log::warning('Gemini model failed.', [
-                    'model' => $model,
-                    'status' => $response->status(),
-                ]);
+    'model' => $model,
+    'status' => $response->status(),
+    'error' => $response->json('error.message'),
+]);
 
                 if (in_array($response->status(), [401, 403], true)) {
                     throw new RuntimeException(

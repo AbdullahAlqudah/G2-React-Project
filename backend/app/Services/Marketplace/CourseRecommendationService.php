@@ -87,7 +87,7 @@ class CourseRecommendationService
             "Unassessed means unknown, not failed. Data:\n".json_encode($input, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
         try {
-            $output = $this->gemini->generateJson($prompt, $schema);
+            $output = $this->gemini->generateJson($prompt, schema: $schema);
             $selected = $this->validate($output, $candidates);
         } catch (Throwable $error) {
             // Never log prompt, API key, upstream response or student data.

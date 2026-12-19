@@ -6,6 +6,12 @@ import AppShell from '../layouts/AppShell'
 // DEV4
 import CareerPathsPage from '../features/career/pages/CareerPathsPage'
 import CareerPathDetailsPage from '../features/career/pages/CareerPathDetailsPage'
+import CareerAnalysisPage from '../features/career/pages/CareerAnalysisPage'
+import AnalysisHistoryPage from '../features/career/pages/AnalysisHistoryPage'
+import AnalysisDetailsPage from '../features/career/pages/AnalysisDetailsPage'
+import MockInterviewPage from '../features/interview/pages/MockInterviewPage'
+import InterviewSessionPage from '../features/interview/pages/InterviewSessionPage'
+import InterviewHistoryPage from '../features/interview/pages/InterviewHistoryPage'
 
 // DEV2
 import LandingPage from '../features/marketplace/LandingPage'
@@ -76,6 +82,12 @@ export default function AppRoutes() {
 
       {/* DEV4 */}
       <Route element={<AppShell />}>
+        <Route path="career-analysis" element={<CareerAnalysisPage />} />
+        <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
+        <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
+        <Route path="mock-interviews" element={<MockInterviewPage />} />
+        <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
+        <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
 
         <Route
           path="career-paths"

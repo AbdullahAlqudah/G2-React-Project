@@ -16,9 +16,11 @@ import purchaseHistory from '../features/payment/purchaseHistorySlice'
 import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations from '../features/recommendations/recommendationsSlice'
 import roadmap from '../features/roadmap/roadmapSlice'
+import analysisReducer from '../features/career/analysisSlice'
 
 export const store = configureStore({
   reducer: {
+    
     career: careerReducer,
     landing,
     catalog,
@@ -32,6 +34,7 @@ export const store = configureStore({
     studentReview,
     recommendations,
     roadmap,
+    analysis: analysisReducer,
 
     [instructorApi.reducerPath]: instructorApi.reducer,
   },
