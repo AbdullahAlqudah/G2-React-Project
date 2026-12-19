@@ -9,6 +9,9 @@ import "./index.css";
 import { MarketplaceLanguageProvider } from "./features/marketplace/theme/locale";
 import SiteShell from "./components/common/SiteShell";
 import "./components/common/site.css";
+import "./theme/tokens.css";
+import "./theme/dark.css";
+import ThemeProvider from "./theme/ThemeProvider";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
@@ -16,7 +19,9 @@ createRoot(document.getElementById("root")).render(
       <BrowserRouter>
         <AuthInitializer>
           <MarketplaceLanguageProvider>
-            <SiteShell><AppRoutes /></SiteShell>
+            <ThemeProvider>
+              <SiteShell><AppRoutes /></SiteShell>
+            </ThemeProvider>
           </MarketplaceLanguageProvider>
         </AuthInitializer>
       </BrowserRouter>

@@ -1,7 +1,7 @@
 :root {
   font-family: "Segoe UI", Tahoma, Arial, sans-serif;
-  color: #142744;
-  background-color: #f3f7fc;
+  color: light-dark(#142744, var(--theme-text));
+  background-color: light-dark(#f3f7fc, var(--theme-bg));
   color-scheme: light;
   font-synthesis: none;
 }

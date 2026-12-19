@@ -1,11 +1,11 @@
 .career-page {
   min-height: 100vh;
-  background-color: #f3f7fc;
-  color: #142744;
+  background-color: light-dark(#f3f7fc, var(--theme-bg));
+  color: light-dark(#142744, var(--theme-text));
   font-family: "Segoe UI", Tahoma, Arial, sans-serif;
   text-align: right;
   padding: 48px 20px;
-  color-scheme: light;
+  color-scheme: inherit;
 }
 
 .career-page * {
@@ -22,7 +22,7 @@
 }
 
 .career-label {
-  color: #2457e5;
+  color: light-dark(#2457e5, var(--theme-accent));
   font-size: 14px;
   font-weight: 600;
 }
@@ -30,14 +30,14 @@
 .career-heading h1 {
   font-size: 34px;
   font-weight: 700;
-  color: #142744;
+  color: light-dark(#142744, var(--theme-text));
   margin: 12px 0;
   line-height: 1.5;
   letter-spacing: normal;
 }
 
 .career-heading p {
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
   font-size: 16px;
   line-height: 1.8;
 }
@@ -49,8 +49,8 @@
 }
 
 .career-card {
-  background-color: #ffffff;
-  border: 1px solid #dce5f0;
+  background-color: light-dark(#ffffff, var(--theme-surface));
+  border: 1px solid light-dark(#dce5f0, var(--theme-border));
   border-radius: 14px;
   padding: 24px;
   display: flex;
@@ -67,8 +67,8 @@
 .career-card-icon {
   width: 52px;
   height: 52px;
-  background-color: #edf3ff;
-  color: #2457e5;
+  background-color: light-dark(#edf3ff, var(--theme-soft));
+  color: light-dark(#2457e5, var(--theme-accent));
   border-radius: 12px;
   display: flex;
   align-items: center;
@@ -77,7 +77,7 @@
 }
 
 .career-card h2 {
-  color: #142744;
+  color: light-dark(#142744, var(--theme-text));
   font-size: 20px;
   font-weight: 700;
   margin-bottom: 12px;
@@ -85,7 +85,7 @@
 }
 
 .career-card p {
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
   font-size: 14px;
   line-height: 1.8;
   flex: 1;
@@ -97,21 +97,21 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  border-top: 1px solid #e5eaf2;
+  border-top: 1px solid light-dark(#e5eaf2, var(--theme-border));
   padding-top: 16px;
   margin-top: 20px;
 }
 
 .career-card-footer span {
   font-size: 13px;
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
 }
 
 .career-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: #2457e5;
+  color: light-dark(#2457e5, var(--theme-accent));
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
@@ -141,18 +141,18 @@
 }
 
 .career-message {
-  background-color: white;
-  border: 1px solid #dce5f0;
+  background-color: light-dark(white, var(--theme-surface));
+  border: 1px solid light-dark(#dce5f0, var(--theme-border));
   border-radius: 12px;
   padding: 32px;
   text-align: center;
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
 }
 
 .career-error {
-  background-color: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background-color: light-dark(#fef2f2, var(--theme-danger-bg));
+  color: light-dark(#b91c1c, var(--theme-danger-text));
+  border: 1px solid light-dark(#fecaca, #854050);
   border-radius: 12px;
   padding: 24px;
   text-align: center;
@@ -182,8 +182,8 @@
   }
 }
 .career-details-header {
-  background-color: white;
-  border: 1px solid #dce5f0;
+  background-color: light-dark(white, var(--theme-surface));
+  border: 1px solid light-dark(#dce5f0, var(--theme-border));
   border-radius: 16px;
   padding: 32px;
   margin: 24px 0 32px;
@@ -195,7 +195,7 @@
 }
 
 .career-details-header p {
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
   line-height: 1.8;
   margin-bottom: 24px;
 }
@@ -207,8 +207,8 @@
 }
 
 .career-skill-card {
-  background-color: white;
-  border: 1px solid #dce5f0;
+  background-color: light-dark(white, var(--theme-surface));
+  border: 1px solid light-dark(#dce5f0, var(--theme-border));
   border-radius: 12px;
   padding: 20px;
   display: flex;
@@ -217,7 +217,7 @@
 }
 
 .career-skill-icon {
-  color: #2457e5;
+  color: light-dark(#2457e5, var(--theme-accent));
   flex-shrink: 0;
   margin-top: 4px;
 }
@@ -228,7 +228,7 @@
 }
 
 .career-skill-card p {
-  color: #64748b;
+  color: light-dark(#64748b, var(--theme-muted));
   font-size: 14px;
   line-height: 1.7;
   margin: 0 0 12px;
@@ -243,22 +243,22 @@
 }
 
 .career-level.beginner {
-  background-color: #dcfce7;
-  color: #15803d;
+  background-color: light-dark(#dcfce7, var(--theme-success-bg));
+  color: light-dark(#15803d, var(--theme-success-text));
 }
 
 .career-level.intermediate {
-  background-color: #dbeafe;
-  color: #1d4ed8;
+  background-color: light-dark(#dbeafe, var(--theme-soft));
+  color: light-dark(#1d4ed8, var(--theme-accent));
 }
 
 .career-level.advanced {
-  background-color: #ffedd5;
-  color: #c2410c;
+  background-color: light-dark(#ffedd5, var(--theme-warning-bg));
+  color: light-dark(#c2410c, var(--theme-warning-text));
 }
 
 .career-details-header .career-success {
-  color: #15803d;
+  color: light-dark(#15803d, var(--theme-success-text));
   margin-top: 16px;
 }
 
