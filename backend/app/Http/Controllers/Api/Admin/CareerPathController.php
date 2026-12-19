@@ -13,12 +13,28 @@ use Illuminate\Validation\Rule;
 class CareerPathController extends Controller
 {
     // Retrieve career paths with their required skills.
-    public function index()
+    public function index(Request $request)
     {
+        $query = CareerPath::query()
+            ->with('skills')
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->string('search')->toString());
+
+                $query->where('title', 'like', '%' . $search . '%');
+            })
+            ->orderBy('title');
+
+        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
+        $results = $query->paginate($perPage);
+
         return response()->json([
-            'data' => CareerPath::with('skills')
-                ->orderBy('title')
-                ->get(),
+            'data' => $results->items(),
+            'meta' => [
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+                'per_page' => $results->perPage(),
+                'total' => $results->total(),
+            ],
         ]);
     }
 

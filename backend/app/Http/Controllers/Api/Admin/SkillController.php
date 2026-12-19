@@ -11,10 +11,28 @@ use Illuminate\Validation\Rule;
 class SkillController extends Controller
 {
     // Retrieve all skills.
-    public function index()
+    public function index(Request $request)
     {
+        $query = Skill::query()
+            
+            ->when($request->filled('search'), function ($query) use ($request) {
+                $search = trim($request->string('search')->toString());
+
+                $query->where('name', 'like', '%' . $search . '%');
+            })
+            ->orderBy('name');
+
+        $perPage = min(max((int) $request->input('per_page', 15), 1), 100);
+        $results = $query->paginate($perPage);
+
         return response()->json([
-            'data' => Skill::orderBy('name')->get(),
+            'data' => $results->items(),
+            'meta' => [
+                'current_page' => $results->currentPage(),
+                'last_page' => $results->lastPage(),
+                'per_page' => $results->perPage(),
+                'total' => $results->total(),
+            ],
         ]);
     }
 

@@ -6,26 +6,39 @@ use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Resources\Auth\UserResource;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class LoginController extends Controller
 {
-    // Authenticate the user using session-based authentication.
     public function store(LoginRequest $request): JsonResponse
     {
-        // Retrieve validated login data.
         $data = $request->validated();
 
-        // Prepare the authentication credentials.
+        $pendingVerification = User::where('email', $data['email'])
+            ->whereNull('email_verified_at')
+            ->whereExists(function ($query) {
+                $query->selectRaw('1')
+                    ->from('email_otps')
+                    ->whereColumn('email_otps.user_id', 'users.id');
+            })
+            ->exists();
+
+        if ($pendingVerification) {
+            throw ValidationException::withMessages([
+                'email' => ['Please verify your email address before signing in.'],
+            ]);
+        }
+
         $credentials = [
             'email' => $data['email'],
             'password' => $data['password'],
             'status' => UserStatus::Active->value,
         ];
 
-        // Attempt to authenticate an active user.
         if (!Auth::guard('web')->attempt(
             $credentials,
             $request->boolean('remember')
@@ -35,13 +48,8 @@ class LoginController extends Controller
             ]);
         }
 
-        // Regenerate the session to prevent session fixation attacks.
         $request->session()->regenerate();
 
-        // Retrieve the authenticated user.
-        $user = Auth::guard('web')->user();
-
-        // Return the authenticated user's information.
-        return (new UserResource($user))->response();
+        return (new UserResource(Auth::guard('web')->user()))->response();
     }
 }

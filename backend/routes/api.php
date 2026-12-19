@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\EmailVerificationController;
+use App\Http\Controllers\Api\Auth\EmailOtpController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\ProfileController;
 
@@ -123,6 +124,11 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [RegisterController::class, 'store'])
         ->middleware('throttle:5,1,register');
 
+    Route::post('/email/otp/verify', [EmailOtpController::class, 'verify'])
+        ->middleware('throttle:10,1');
+
+    Route::post('/email/otp/resend', [EmailOtpController::class, 'resend'])
+        ->middleware('throttle:3,1');
     Route::post('/login', [LoginController::class, 'store'])
         ->middleware('throttle:5,1,login');
 
@@ -422,7 +428,6 @@ Route::middleware('auth:sanctum')->group(function () {
         });
     });
 });
-
 // DEV4
 require __DIR__.'/career.php';
 require __DIR__.'/mock-interview.php';

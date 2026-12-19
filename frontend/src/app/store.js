@@ -1,12 +1,30 @@
 
-import { configureStore } from '@reduxjs/toolkit'
+import {
+  configureStore,
+  createListenerMiddleware,
+  isAnyOf,
+} from '@reduxjs/toolkit'
 
+// DEV1 - Authentication & Admin
+import authReducer, {
+  clearSession,
+  login,
+  logout,
+} from '../features/auth/authSlice'
+
+import { dev1Api } from '../features/dev1/dataApi'
+
+// DEV3 - Instructor
 import { instructorApi } from '../features/instructor/instructorApi'
+
+// DEV5 - Student
 import { studentApi } from '../features/student/studentApi'
 
+// DEV4 - Career
 import careerReducer from '../features/career/careerSlice'
 import analysisReducer from '../features/career/analysisSlice'
 
+// DEV2 - Marketplace
 import landing from '../features/marketplace/landingSlice'
 import catalog from '../features/marketplace/catalogSlice'
 import courseDetails from '../features/marketplace/courseDetailsSlice'
@@ -20,10 +38,30 @@ import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations from '../features/recommendations/recommendationsSlice'
 import roadmap from '../features/roadmap/roadmapSlice'
 
+// Clear API cache when the authenticated identity changes
+const sessionListener = createListenerMiddleware()
+
+sessionListener.startListening({
+  matcher: isAnyOf(
+    clearSession,
+    login.fulfilled,
+    logout.fulfilled
+  ),
+
+  effect: (_, listener) => {
+    listener.dispatch(dev1Api.util.resetApiState())
+    listener.dispatch(instructorApi.util.resetApiState())
+    listener.dispatch(studentApi.util.resetApiState())
+  },
+})
+
 export const store = configureStore({
   reducer: {
+    auth: authReducer,
+
     career: careerReducer,
     analysis: analysisReducer,
+
     landing,
     catalog,
     courseDetails,
@@ -37,13 +75,17 @@ export const store = configureStore({
     recommendations,
     roadmap,
 
+    [dev1Api.reducerPath]: dev1Api.reducer,
     [instructorApi.reducerPath]: instructorApi.reducer,
     [studentApi.reducerPath]: studentApi.reducer,
   },
 
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(
-      instructorApi.middleware,
-      studentApi.middleware
-    ),
+    getDefaultMiddleware()
+      .prepend(sessionListener.middleware)
+      .concat(
+        dev1Api.middleware,
+        instructorApi.middleware,
+        studentApi.middleware
+      ),
 })

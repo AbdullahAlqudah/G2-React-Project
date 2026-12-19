@@ -3,11 +3,60 @@ import { lazy, Suspense } from 'react'
 import { Outlet, Route, Routes } from 'react-router-dom'
 
 import AppShell from '../layouts/AppShell'
+import ProtectedRoute from './ProtectedRoute'
 
+// DEV1 - Authentication
+import {
+  PublicAccountLayout,
+  LoginChoicePage,
+  LoginPage,
+  RegisterPage,
+  ForgotPasswordPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+  InstructorStatusPage,
+  AccountUnavailablePage,
+} from '../features/auth/pages/AuthPages'
+
+import {
+  ProfilePage,
+  PasswordPage,
+  CvPage,
+  CvDeletedPage,
+} from '../features/auth/pages/ProfilePages'
+
+import AccountContinue from '../features/auth/pages/AccountContinue'
+
+// DEV1 - Admin
+import AdminLayout from '../features/admin/components/AdminLayout'
+
+import {
+  UsersPage,
+  UserEditorPage,
+} from '../features/admin/pages/UsersPages'
+
+import {
+  CatalogEditor,
+  CatalogList,
+} from '../features/admin/pages/CatalogPages'
+
+import {
+  InstructorsPage,
+  InstructorDetail,
+  CoursesPage,
+  CourseDetail,
+  TransactionsPage,
+  TransactionDetail,
+  ReviewsPage,
+  ReviewDetail,
+} from '../features/admin/pages/ModerationPages'
+
+import { LinkButton, Loading } from '../features/dev1/ui'
+
+// DEV2 - Marketplace
 import { MarketplaceLanguageProvider } from '../features/marketplace/theme/locale'
 import '../features/marketplace/theme/theme.css'
 
-// DEV2 - Marketplace
 import LandingPage from '../features/marketplace/LandingPage'
 import CourseListing from '../features/marketplace/CourseListing'
 import CourseDetails from '../features/marketplace/CourseDetails'
@@ -29,92 +78,181 @@ import MockInterviewPage from '../features/interview/pages/MockInterviewPage'
 import InterviewSessionPage from '../features/interview/pages/InterviewSessionPage'
 import InterviewHistoryPage from '../features/interview/pages/InterviewHistoryPage'
 
-// DEV3 - Instructor
+// Lazy Loading
+const DashboardPage = lazy(() =>
+  import('../features/admin/pages/DashboardPage').then(m => ({
+    default: m.DashboardPage,
+  }))
+)
+
+const InsightsPage = lazy(() =>
+  import('../features/admin/pages/InsightsPage').then(m => ({
+    default: m.InsightsPage,
+  }))
+)
+
 const InstructorWorkspace = lazy(() =>
   import('../features/instructor/InstructorWorkspace')
 )
 
-// DEV5 - Student
 const StudentWorkspace = lazy(() =>
   import('../features/student/StudentWorkspace')
 )
 
+function NotFoundPage() {
+  return (
+    <div className="cp-center-card" dir="rtl" lang="ar">
+      <h1>الصفحة غير موجودة</h1>
+      <p>تحقق من عنوان الصفحة وحاول مرة أخرى.</p>
+      <LinkButton to="/">العودة إلى الرئيسية</LinkButton>
+    </div>
+  )
+}
+
 export default function AppRoutes() {
   return (
-    <Routes>
+    <Suspense fallback={<div className="cp1"><Loading /></div>}>
+      <Routes>
 
-      {/* DEV2 - Marketplace */}
+        {/* DEV2 - Marketplace */}
 
-      <Route
-        element={
-          <MarketplaceLanguageProvider>
-            <Outlet />
-          </MarketplaceLanguageProvider>
-        }
-      >
-        <Route index element={<LandingPage />} />
-        <Route path="courses" element={<CourseListing />} />
-        <Route path="courses/:courseId" element={<CourseDetails />} />
-        <Route path="instructors/:instructorId" element={<InstructorProfile />} />
-        <Route path="wishlist" element={<Wishlist />} />
-        <Route path="cart" element={<Cart />} />
-        <Route path="recommendations" element={<Recommendations />} />
-        <Route path="roadmap" element={<Roadmap />} />
-        <Route path="purchase-history" element={<PurchaseHistory />} />
-        <Route path="checkout/success" element={<CheckoutResult />} />
-        <Route path="checkout/failed" element={<CheckoutResult />} />
-        <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
-      </Route>
+        <Route
+          element={
+            <MarketplaceLanguageProvider>
+              <Outlet />
+            </MarketplaceLanguageProvider>
+          }
+        >
+          <Route index element={<LandingPage />} />
 
-      {/* DEV4 - Career & Interview */}
+          <Route path="courses" element={<CourseListing />} />
+          <Route path="courses/:courseId" element={<CourseDetails />} />
+          <Route path="instructors/:instructorId" element={<InstructorProfile />} />
 
-      <Route element={<AppShell />}>
-        <Route path="career-paths" element={<CareerPathsPage />} />
-        <Route path="career-paths/:id" element={<CareerPathDetailsPage />} />
+          <Route path="wishlist" element={<Wishlist />} />
+          <Route path="cart" element={<Cart />} />
 
-        <Route path="career-analysis" element={<CareerAnalysisPage />} />
-        <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
-        <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
+          <Route path="recommendations" element={<Recommendations />} />
+          <Route path="roadmap" element={<Roadmap />} />
 
-        <Route path="mock-interviews" element={<MockInterviewPage />} />
-        <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
-        <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
-      </Route>
+          <Route path="purchase-history" element={<PurchaseHistory />} />
 
-      {/* DEV3 - Instructor */}
+          <Route path="checkout/success" element={<CheckoutResult />} />
+          <Route path="checkout/failed" element={<CheckoutResult />} />
+          <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+        </Route>
 
-      <Route
-        path="/instructor/*"
-        element={
-          <Suspense
-            fallback={
-              <p role="status" lang="ar" dir="rtl">
-                جاري تحميل مساحة المدرّب...
-              </p>
-            }
-          >
-            <InstructorWorkspace />
-          </Suspense>
-        }
-      />
+        {/* DEV1 - Authentication & Profile */}
 
-      {/* DEV5 - Student */}
+        <Route element={<PublicAccountLayout />}>
 
-      <Route
-        path="/student/*"
-        element={
-          <Suspense
-            fallback={
-              <p role="status" lang="ar" dir="rtl">
-                جاري تحميل مساحة الطالب...
-              </p>
-            }
-          >
-            <StudentWorkspace />
-          </Suspense>
-        }
-      />
+          <Route path="login" element={<LoginChoicePage />} />
 
-    </Routes>
+          <Route
+            path="login/student"
+            element={<LoginPage key="student" role="student" />}
+          />
+
+          <Route
+            path="login/instructor"
+            element={<LoginPage key="instructor" role="instructor" />}
+          />
+
+          <Route
+            path="login/admin"
+            element={<LoginPage key="admin" role="admin" />}
+          />
+
+          <Route path="register" element={<RegisterPage />} />
+          <Route path="forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="reset-password" element={<ResetPasswordPage />} />
+          <Route path="verify-email" element={<VerifyEmailPage />} />
+          <Route path="account-unavailable" element={<AccountUnavailablePage />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="instructor-status" element={<InstructorStatusPage />} />
+            <Route path="account/continue" element={<AccountContinue />} />
+
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="profile/settings" element={<PasswordPage />} />
+            <Route path="profile/cv" element={<CvPage />} />
+            <Route path="profile/cv/deleted" element={<CvDeletedPage />} />
+          </Route>
+
+        </Route>
+
+        {/* DEV1 - Admin Dashboard */}
+
+        <Route element={<ProtectedRoute roles={['admin']} />}>
+          <Route path="admin" element={<AdminLayout />}>
+
+            <Route index element={<DashboardPage />} />
+
+            <Route path="users" element={<UsersPage />} />
+            <Route path="users/new" element={<UserEditorPage />} />
+            <Route path="users/:id" element={<UserEditorPage />} />
+
+            <Route path="instructors" element={<InstructorsPage />} />
+            <Route path="instructors/:id" element={<InstructorDetail />} />
+
+            <Route path="courses" element={<CoursesPage />} />
+            <Route path="courses/:id" element={<CourseDetail />} />
+
+            {['categories', 'career-paths', 'skills'].map(kind => (
+              <Route key={kind} path={kind}>
+                <Route index element={<CatalogList kind={kind} />} />
+                <Route path="new" element={<CatalogEditor kind={kind} />} />
+                <Route path=":id" element={<CatalogEditor kind={kind} />} />
+              </Route>
+            ))}
+
+            <Route path="transactions" element={<TransactionsPage />} />
+            <Route path="transactions/:id" element={<TransactionDetail />} />
+
+            <Route path="reviews" element={<ReviewsPage />} />
+            <Route path="reviews/:id" element={<ReviewDetail />} />
+
+            <Route path="ai-insights" element={<InsightsPage />} />
+
+          </Route>
+        </Route>
+
+        {/* DEV4 - Career & Interview */}
+
+        <Route element={<AppShell />}>
+
+          <Route path="career-paths" element={<CareerPathsPage />} />
+          <Route path="career-paths/:id" element={<CareerPathDetailsPage />} />
+
+          <Route path="career-analysis" element={<CareerAnalysisPage />} />
+          <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
+          <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
+
+          <Route path="mock-interviews" element={<MockInterviewPage />} />
+          <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
+          <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
+
+        </Route>
+
+        {/* DEV3 - Instructor */}
+
+        <Route
+          path="/instructor/*"
+          element={<InstructorWorkspace />}
+        />
+
+        {/* DEV5 - Student */}
+
+        <Route
+          path="/student/*"
+          element={<StudentWorkspace />}
+        />
+
+        {/* 404 */}
+
+        <Route path="*" element={<NotFoundPage />} />
+
+      </Routes>
+    </Suspense>
   )
 }
