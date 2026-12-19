@@ -15,7 +15,7 @@ export const studentApi = createApi({
   baseQuery,
   keepUnusedDataFor: 0,
   refetchOnMountOrArgChange: true,
-  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory', 'CourseCompletion', 'Certificates', 'CareerProgress', 'Roadmaps'],
+  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory', 'CourseCompletion', 'Certificates', 'CareerProgress', 'Roadmaps', 'StudyChat'],
   endpoints: (build) => ({
     studentAccount: build.query({ query: () => ({ url: '/user' }) }),
     studentDashboard: build.query({
@@ -125,6 +125,26 @@ export const studentApi = createApi({
       query: ({ id, index, data }) => ({ method: 'PATCH', url: '/student/roadmaps/' + id + '/steps/' + index, data }),
       invalidatesTags: (_data, error) => error ? [] : ['Roadmaps', 'CareerProgress', 'StudentDashboard'],
     }),
+    studyHistory: build.query({
+      query: ({ courseId, lessonId, page }) => ({ url: '/student/courses/' + courseId + '/lessons/' + lessonId + '/study-chat', params: { page } }),
+      providesTags: ['StudyChat'],
+    }),
+    sendStudyMessage: build.mutation({
+      query: ({ courseId, lessonId, data }) => ({ method: 'POST', url: '/student/courses/' + courseId + '/lessons/' + lessonId + '/study-chat', data }),
+      invalidatesTags: (_data, error) => error ? [] : ['StudyChat'],
+    }),
+    clearStudyHistory: build.mutation({
+      query: ({ courseId, lessonId }) => ({ method: 'DELETE', url: '/student/courses/' + courseId + '/lessons/' + lessonId + '/study-chat' }),
+      invalidatesTags: (_data, error) => error ? [] : ['StudyChat'],
+    }),
+    gradeCourseAttempt: build.mutation({
+      query: ({ attemptId }) => ({ method: 'POST', url: '/student/quizzes/attempts/' + attemptId + '/grade' }),
+      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard', 'CourseCompletion'],
+    }),
+    gradePlacementAttempt: build.mutation({
+      query: ({ attemptId }) => ({ method: 'POST', url: '/student/placement/attempts/' + attemptId + '/grade' }),
+      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard', 'CareerProgress'],
+    }),
   }),
 })
 
@@ -137,6 +157,7 @@ export const {
   useStartCourseQuizMutation, useSaveCourseQuizAnswerMutation, useSubmitCourseQuizMutation,
   useCourseCompletionQuery, useCompleteCourseMutation, useIssueCertificateMutation,
   useStudentCertificatesQuery, useStudentCertificateQuery, useCareerProgressQuery, useStudentRoadmapsQuery, useUpdateRoadmapStepMutation,
+  useStudyHistoryQuery, useSendStudyMessageMutation, useClearStudyHistoryMutation, useGradeCourseAttemptMutation, useGradePlacementAttemptMutation,
 } = studentApi
 
 export async function loginStudent(fields) {

@@ -5,6 +5,7 @@ import { api } from '../../services/api'
 import { useSaveLessonProgressMutation, useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery } from './studentApi'
 import { allowedAssetUrl, initialLessonId, accumulatePlayback } from './playerRules'
 import { CourseCompletion } from './StudentProgress'
+import StudyAssistant from './StudyAssistant'
 import './course-player.css'
 
 function Problem({ error, retry }) {
@@ -89,7 +90,7 @@ function LessonPanel({ lesson, row, save, previous, next, select }) {
 
   useEffect(() => {
     mounted.current = true
-    void visit()
+    void Promise.resolve().then(() => { if (mounted.current) return visit() })
     return () => { mounted.current = false }
   }, [visit])
 
@@ -235,8 +236,11 @@ function PlayerContent({ courseId, userId, curriculum, initialProgress }) {
       {!selected ? <div className="sl-panel sl-empty">لا توجد دروس متاحة.</div> :
         lessonQuery.isError ? <Problem error={lessonQuery.error} retry={lessonQuery.refetch} /> :
           (!lessonQuery.currentData || lessonQuery.isFetching) ? <div className="sl-panel sl-empty" role="status">جارٍ تحميل الدرس…</div> :
-            <LessonPanel key={selected} lesson={lessonQuery.currentData.data} row={lookup.get(selected)}
-              save={save} previous={lessons[currentIndex - 1]?.id} next={lessons[currentIndex + 1]?.id} select={setSelected} />}
+            <div className="sl-stack sl-study-lesson">
+              <LessonPanel key={selected} lesson={lessonQuery.currentData.data} row={lookup.get(selected)}
+                save={save} previous={lessons[currentIndex - 1]?.id} next={lessons[currentIndex + 1]?.id} select={setSelected} />
+              <StudyAssistant key={courseId + ':' + selected} userId={userId} courseId={courseId} lessonId={selected} />
+            </div>}
     </div>
   </>
 }

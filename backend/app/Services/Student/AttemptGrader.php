@@ -70,7 +70,7 @@ class AttemptGrader
         return array_sum(array_map(fn (array $question) => $this->cents($question['marks']), $questions)) / 100;
     }
 
-    public function grade(array $questions, array $answers, array $requiredSkills = []): array
+    public function grade(array $questions, array $answers, array $requiredSkills = [], array $writtenAwards = []): array
     {
         $byId = [];
         foreach ($answers as $row) {
@@ -92,9 +92,19 @@ class AttemptGrader
             $answer = $byId[$id] ?? null;
             $answered = $answer !== null;
             $marks = $this->cents($question['marks']);
-            $writtenPending = $question['type'] === 'written' && $answered;
-            $awarded = ! $writtenPending && $answered && $question['type'] !== 'written'
-                && $answer === ($question['correct_answer'][0] ?? null) ? $marks : 0;
+            $written = $question['type'] === 'written';
+            $hasAward = $written && $answered && array_key_exists($id, $writtenAwards);
+            $writtenPending = $written && $answered && ! $hasAward;
+            if ($hasAward) {
+                $award = $writtenAwards[$id];
+                if (! is_numeric($award) || ! is_finite((float) $award) || $award < 0
+                    || $this->cents($award) > $marks || abs((float) $award * 100 - round((float) $award * 100)) > 0.00001) {
+                    throw ValidationException::withMessages(['grade' => 'Invalid written score.']);
+                }
+                $awarded = $this->cents($award);
+            } else {
+                $awarded = ! $written && $answered && $answer === ($question['correct_answer'][0] ?? null) ? $marks : 0;
+            }
 
             $earned += $awarded;
             $total += $marks;

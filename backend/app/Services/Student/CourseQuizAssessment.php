@@ -160,4 +160,11 @@ class CourseQuizAssessment
         $hint = $this->attempts($student)->with('quiz:id,course_id,type')->findOrFail($id);
         return DB::transaction(fn () => $this->workflow->submit($this->lockedAttempt($student, $hint), QuizType::Course), 3);
     }
+
+    // For DEV 5 AI grading: keep authorization and existing lock order.
+    public function withOwnedLockedAttempt(User $student, int $id, \Closure $callback): mixed
+    {
+        $hint = $this->attempts($student)->with('quiz:id,course_id,type')->findOrFail($id);
+        return DB::transaction(fn () => $callback($this->lockedAttempt($student, $hint)), 3);
+    }
 }

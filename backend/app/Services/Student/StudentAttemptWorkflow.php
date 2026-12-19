@@ -154,6 +154,68 @@ class StudentAttemptWorkflow
         ];
     }
 
+    // Private server-side projection for answered written questions only.
+    public function writtenQuestions(QuizAttempt $attempt): array
+    {
+        $answers = collect($attempt->answers ?? [])->keyBy('question_id');
+        return collect($attempt->question_snapshot)->filter(fn (array $question) =>
+            $question['type'] === 'written' && is_string($answers->get((int) $question['id'])['answer'] ?? null)
+            && trim($answers->get((int) $question['id'])['answer']) !== '')
+            ->map(fn (array $question) => [
+                'question_id' => (int) $question['id'], 'question' => $question['question'],
+                'max_marks' => (float) $question['marks'], 'grading_criteria' => $question['grading_criteria'],
+                'model_answer' => $question['correct_answer'] ?? null,
+                'student_answer' => $answers->get((int) $question['id'])['answer'],
+            ])->values()->all();
+    }
+
+    public function writtenState(QuizAttempt $attempt): ?array
+    {
+        $state = $attempt->ai_feedback;
+        if ($state === null || $state === []) {
+            return ['format' => 'student-written-v1', 'status' => 'pending', 'evaluations' => []];
+        }
+        return ($state['format'] ?? null) === 'student-written-v1' && is_array($state['evaluations'] ?? null)
+            ? $state : null;
+    }
+
+    private function gradingProgress(QuizAttempt $attempt, bool $managed): ?array
+    {
+        if (! $managed || $attempt->status === QuizAttemptStatus::Started) {
+            return null;
+        }
+        $questions = $this->writtenQuestions($attempt);
+        if (! $questions) {
+            return null;
+        }
+        $state = $this->writtenState($attempt);
+        if ($state === null) {
+            return ['status' => 'unsupported', 'total' => count($questions), 'evaluated' => 0, 'can_grade' => false];
+        }
+        $status = $state['status'] ?? 'pending';
+        if ($status === 'processing' && (int) ($state['lease_until'] ?? 0) <= now()->timestamp) {
+            $status = 'pending';
+        }
+        if ($attempt->status === QuizAttemptStatus::Graded) {
+            $status = 'complete';
+        }
+        return [
+            'status' => $status, 'total' => count($questions), 'evaluated' => count($state['evaluations']),
+            'can_grade' => $attempt->status === QuizAttemptStatus::Submitted && $status !== 'processing',
+        ];
+    }
+
+    private function revisionSkills(QuizAttempt $attempt): array
+    {
+        // A revision suggestion is not a new official proficiency threshold.
+        return collect($attempt->skill_scores ?? [])->filter(fn ($skill) => is_array($skill)
+            && ($skill['evidence_status'] ?? null) === 'assessed'
+            && is_numeric($skill['percentage'] ?? null) && $skill['percentage'] < 70
+            && is_string($skill['name'] ?? null))->map(fn ($skill) => [
+                'name' => $skill['name'], 'percentage' => $skill['percentage'],
+            ])->values()->all();
+    }
+
     public function detail(QuizAttempt $attempt, QuizType $type): array
     {
         $meta = $this->meta($attempt, $type);
@@ -169,6 +231,8 @@ class StudentAttemptWorkflow
             'questions' => $meta && $started ? $this->content->forStudent($attempt->question_snapshot) : [],
             'answers' => $meta && $started ? ($attempt->answers ?? []) : [],
             'skill_scores' => $meta && ! $started ? ($attempt->skill_scores ?? []) : [],
+            'ai_grading' => $this->gradingProgress($attempt, $meta !== null),
+            'revision_skills' => $meta && $attempt->status === QuizAttemptStatus::Graded ? $this->revisionSkills($attempt) : [],
         ];
 
         // Course assessments may be reviewed only after final grading, not
@@ -183,14 +247,18 @@ class StudentAttemptWorkflow
     private function review(QuizAttempt $attempt): array
     {
         $answers = collect($attempt->answers ?? [])->keyBy('question_id');
-        $objective = collect($this->grader->grade($attempt->question_snapshot, $attempt->answers ?? [])['items'])
+        $state = $this->writtenState($attempt);
+        $evaluations = collect($state['evaluations'] ?? [])->keyBy('question_id');
+        $awards = $evaluations->mapWithKeys(fn (array $evaluation) => [$evaluation['question_id'] => $evaluation['awarded_marks']])->all();
+        $objective = collect($this->grader->grade($attempt->question_snapshot, $attempt->answers ?? [], [], $awards)['items'])
             ->keyBy('question_id');
 
-        return collect($attempt->question_snapshot)->map(function (array $question) use ($answers, $objective): array {
+        return collect($attempt->question_snapshot)->map(function (array $question) use ($answers, $objective, $evaluations): array {
             $id = (int) $question['id'];
             $written = $question['type'] === 'written';
             $answer = $answers->get($id)['answer'] ?? null;
             $item = $objective->get($id);
+            $evaluation = $written ? $evaluations->get($id) : null;
             return [
                 'question_id' => $id, 'question' => $question['question'],
                 'type' => $question['type'], 'student_answer' => $answer,
@@ -199,6 +267,10 @@ class StudentAttemptWorkflow
                 'earned_marks' => $item['earned_marks'],
                 'total_marks' => $item['total_marks'],
                 'is_correct' => $written ? null : ($answer !== null && $answer === ($question['correct_answer'][0] ?? null)),
+                'ai_feedback' => $evaluation ? [
+                    'feedback' => $evaluation['feedback'], 'mistakes' => $evaluation['mistakes'],
+                    'suggested_answer' => $evaluation['suggested_answer'], 'revision_topics' => $evaluation['revision_topics'],
+                ] : null,
             ];
         })->values()->all();
     }

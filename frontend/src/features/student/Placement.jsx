@@ -5,6 +5,7 @@ import { usePlacementOverviewQuery, usePlacementHistoryQuery, usePlacementAttemp
   useStartPlacementMutation, useSavePlacementAnswerMutation, useSubmitPlacementMutation } from './studentApi'
 import { savedAnswer, normalizeDraft, serverOffset, remainingSeconds, formatRemaining } from './assessmentRules'
 import './placement.css'
+import { AiGradingPanel, RevisionSkills } from './AiGrading'
 
 const levels = { beginner: 'مبتدئ', intermediate: 'متوسط', advanced: 'متقدّم' }
 const statusLabels = { started: 'قيد الحل', submitted: 'بانتظار التصحيح', graded: 'مصحّح' }
@@ -86,7 +87,7 @@ export function PlacementHome({ user }) {
   </>
 }
 
-function AssessmentResult({ attempt }) {
+function AssessmentResult({ attempt, onUpdate, onRefresh }) {
   const [start, { isLoading }] = useStartPlacementMutation()
   const [error, setError] = useState(null)
   const navigate = useNavigate()
@@ -107,6 +108,8 @@ function AssessmentResult({ attempt }) {
         <p>{attempt.status === 'submitted' ? 'بانتظار تقييم الإجابات الكتابية. لا توجد درجة نهائية بعد.' : 'يعكس التقييم نتائج الإجابات المحفوظة عند التسليم.'}</p></div>
       <div className="sl-result-score"><strong dir="ltr">{attempt.percentage === null ? '—' : attempt.percentage + '%'}</strong><small>{attempt.score === null ? 'قيد التقييم' : attempt.score + ' / ' + attempt.total_marks}</small></div>
     </section>
+    <AiGradingPanel attempt={attempt} onUpdate={onUpdate} onRefresh={onRefresh} />
+    <RevisionSkills attempt={attempt} />
     {attempt.skill_scores?.length > 0 && <section className="sl-panel"><h2>النتيجة حسب المهارة</h2><div className="sl-skill-results">
       {attempt.skill_scores.map((skill) => <article className="sl-skill-result" key={skill.skill_id}>
         <div><h3 dir="auto">{skill.name || 'مهارة ' + skill.skill_id}</h3><small>{levels[skill.required_level] || ''} · {skill.answered_count} من {skill.question_count} إجابات</small></div>
@@ -136,7 +139,7 @@ function ConfirmSubmit({ onClose, onConfirm, unanswered }) {
   </dialog>
 }
 
-export function AttemptSession({ initial, saveAnswer, submitAnswer, ResultComponent, backTo, backLabel }) {
+export function AttemptSession({ initial, saveAnswer, submitAnswer, ResultComponent, backTo, backLabel, refreshAttempt }) {
   const [attempt, setAttempt] = useState(initial)
   const firstMissing = initial.questions.findIndex((question) => savedAnswer(initial, question.id) === null)
   const [index, setIndex] = useState(firstMissing < 0 ? 0 : firstMissing)
@@ -145,14 +148,14 @@ export function AttemptSession({ initial, saveAnswer, submitAnswer, ResultCompon
   const [busy, setBusy] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [clock, setClock] = useState(Date.now)
-  const offset = useRef(serverOffset(initial.server_now))
+  const [offset, setOffset] = useState(() => serverOffset(initial.server_now))
   const autoSent = useRef(false)
 
   const apply = useCallback((data) => {
-    offset.current = serverOffset(data.server_now)
+    setOffset(serverOffset(data.server_now))
     setAttempt(data)
   }, [])
-  const remaining = remainingSeconds(attempt.deadline, offset.current, clock)
+  const remaining = remainingSeconds(attempt.deadline, offset, clock)
   const expired = attempt.expired || remaining === 0
   const question = attempt.questions[index]
   const dirty = question && normalizeDraft(draft) !== savedAnswer(attempt, question.id)
@@ -181,7 +184,7 @@ export function AttemptSession({ initial, saveAnswer, submitAnswer, ResultCompon
     }
   }, [attempt.status, expired, busy, submitDirect])
 
-  if (attempt.status !== 'started' || !attempt.managed) return <ResultComponent key={attempt.id} attempt={attempt} />
+  if (attempt.status !== 'started' || !attempt.managed) return <ResultComponent key={attempt.id} attempt={attempt} onUpdate={apply} onRefresh={refreshAttempt} />
   if (!question) return <Problem error={{ message: 'لا توجد أسئلة متاحة لهذه المحاولة.' }} />
 
   async function persist() {
@@ -271,5 +274,5 @@ export function PlacementAttempt({ user }) {
   const [submitAnswer] = useSubmitPlacementMutation()
   if (invalid) return <Problem error={{ message: 'معرّف المحاولة غير صالح.' }} />
   return <Result query={query}>{({ data }) => <AttemptSession key={data.id} initial={data} saveAnswer={saveAnswer} submitAnswer={submitAnswer}
-    ResultComponent={AssessmentResult} backTo="/student/placement" backLabel="العودة إلى اختبارات تحديد المستوى" />}</Result>
+    ResultComponent={AssessmentResult} refreshAttempt={query.refetch} backTo="/student/placement" backLabel="العودة إلى اختبارات تحديد المستوى" />}</Result>
 }
