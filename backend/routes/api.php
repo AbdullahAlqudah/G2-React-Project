@@ -23,9 +23,99 @@ use App\Http\Controllers\Api\Admin\ReviewController;
 use App\Http\Controllers\Api\Admin\CourseModerationController;
 use App\Http\Controllers\Api\Admin\AiInsightsController;
 
+use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
+use App\Http\Controllers\Api\Marketplace\CourseListingController;
+use App\Http\Controllers\Api\Marketplace\LandingPageController;
+use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
+use App\Http\Controllers\Api\Marketplace\WishlistController;
+use App\Http\Controllers\Api\Marketplace\CartController;
+use App\Http\Controllers\Api\Marketplace\CheckoutController;
+use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
+use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
+use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
+use App\Http\Controllers\Api\Marketplace\StudentReviewController;
+use App\Http\Controllers\Api\Marketplace\CourseRecommendationController;
+use App\Http\Controllers\Api\Marketplace\RoadmapController;
+
 // API resources.
 use App\Http\Resources\Auth\UserResource;
 
+
+// Public marketplace routes.
+Route::get('/marketplace/landing', [LandingPageController::class, 'index'])
+    ->name('marketplace.landing');
+
+Route::get('/marketplace/courses', [CourseListingController::class, 'index'])
+    ->name('marketplace.courses.index');
+
+Route::get('/marketplace/courses/{courseId}', [CourseDetailsController::class, 'show'])
+    ->whereNumber('courseId')
+    ->name('marketplace.courses.show');
+
+Route::get('/marketplace/instructors/{instructorId}', [InstructorProfileController::class, 'show'])
+    ->whereNumber('instructorId')
+    ->name('marketplace.instructors.show');
+
+// Private student marketplace routes.
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/courses/{courseId}/enrollment')->whereNumber('courseId')->name('marketplace.enrollment.')->group(function () {
+        Route::get('/', [FreeEnrollmentController::class, 'show'])->name('show');
+        Route::post('/', [FreeEnrollmentController::class, 'store'])->name('store');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/wishlist')->name('marketplace.wishlist.')->group(function () {
+        Route::get('/', [WishlistController::class, 'index'])->name('index');
+        Route::post('/', [WishlistController::class, 'store'])->name('store');
+        Route::delete('/{courseId}', [WishlistController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/cart')->name('marketplace.cart.')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('index');
+        Route::post('/', [CartController::class, 'store'])->name('store');
+        Route::post('/move-from-wishlist', [CartController::class, 'move'])->name('move');
+        Route::delete('/', [CartController::class, 'clear'])->name('clear');
+        Route::delete('/{courseId}', [CartController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/checkout')->name('marketplace.checkout.')->group(function () {
+        Route::post('/', [CheckoutController::class, 'store'])->name('store');
+        Route::get('/orders/{orderId}', [CheckoutController::class, 'show'])->whereNumber('orderId')->name('show');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/orders')->name('marketplace.orders.')->group(function () {
+        Route::get('/', [PurchaseHistoryController::class, 'index'])->name('index');
+        Route::get('/{orderId}', [PurchaseHistoryController::class, 'show'])->whereNumber('orderId')->name('show');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/reviews/{type}/{targetId}')->where(['type' => 'course|instructor', 'targetId' => '[0-9]+'])
+    ->name('marketplace.reviews.')->group(function () {
+        Route::get('/', [StudentReviewController::class, 'show'])->name('show');
+        Route::post('/', [StudentReviewController::class, 'store'])->name('store');
+        Route::put('/', [StudentReviewController::class, 'update'])->name('update');
+        Route::delete('/', [StudentReviewController::class, 'destroy'])->name('destroy');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/recommendations')->name('marketplace.recommendations.')->group(function () {
+        Route::get('/', [CourseRecommendationController::class, 'show'])->name('show');
+        Route::put('/career-goal', [CourseRecommendationController::class, 'goal'])->name('goal');
+        Route::post('/', [CourseRecommendationController::class, 'generate'])->middleware('throttle:3,1,marketplace-recommendations')->name('generate');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/roadmap')->name('marketplace.roadmap.')->group(function () {
+        Route::get('/', [RoadmapController::class, 'show'])->name('show');
+        Route::post('/', [RoadmapController::class, 'generate'])->middleware('throttle:3,1,marketplace-roadmap')->name('generate');
+    });
+
+// Stripe authenticates this API endpoint with a verified signature, not user cookies.
+Route::post('/marketplace/stripe/webhook', StripeWebhookController::class)
+    ->name('marketplace.stripe.webhook');
 
 // Public authentication routes.
 Route::prefix('auth')->group(function () {
