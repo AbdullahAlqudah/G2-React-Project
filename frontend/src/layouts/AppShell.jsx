@@ -1,15 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { Outlet } from 'react-router-dom'
+import '../features/career/careerAi.css'
 
 export default function AppShell() {
-  return (
-    <div className="app-shell">
-      <header>
-        <strong>CareerPath AI</strong>
-        <nav>
-          <NavLink to="/">Home</NavLink>
-        </nav>
-      </header>
-      <main><Outlet /></main>
-    </div>
-  )
+  return <div className="app-shell"><main><Outlet /></main></div>
 }

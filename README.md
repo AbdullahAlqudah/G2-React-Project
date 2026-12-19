@@ -44,3 +44,7 @@ cd ../frontend
 npm run lint
 npm run build
 ```
+
+## Marketplace (DEV 2)
+
+See [Marketplace setup, testing and integration notes](docs/marketplace.md).

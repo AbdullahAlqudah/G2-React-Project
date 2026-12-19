@@ -1,0 +1,277 @@
+.career-page {
+  min-height: 100vh;
+  background-color: #f3f7fc;
+  color: #142744;
+  font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+  text-align: right;
+  padding: 48px 20px;
+  color-scheme: light;
+}
+
+.career-page * {
+  box-sizing: border-box;
+}
+
+.career-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.career-heading {
+  margin-bottom: 32px;
+}
+
+.career-label {
+  color: #2457e5;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.career-heading h1 {
+  font-size: 34px;
+  font-weight: 700;
+  color: #142744;
+  margin: 12px 0;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.career-heading p {
+  color: #64748b;
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.career-card {
+  background-color: #ffffff;
+  border: 1px solid #dce5f0;
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  transition: 0.2s;
+}
+
+.career-card:hover {
+  border-color: #2457e5;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(36, 87, 229, 0.08);
+}
+
+.career-card-icon {
+  width: 52px;
+  height: 52px;
+  background-color: #edf3ff;
+  color: #2457e5;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+.career-card h2 {
+  color: #142744;
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  letter-spacing: normal;
+}
+
+.career-card p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.8;
+  flex: 1;
+}
+
+.career-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid #e5eaf2;
+  padding-top: 16px;
+  margin-top: 20px;
+}
+
+.career-card-footer span {
+  font-size: 13px;
+  color: #64748b;
+}
+
+.career-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2457e5;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.career-link:hover {
+  text-decoration: underline;
+}
+
+.career-button {
+  background-color: #2457e5;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.career-button:hover {
+  background-color: #1946c7;
+}
+
+.career-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.career-message {
+  background-color: white;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
+  padding: 32px;
+  text-align: center;
+  color: #64748b;
+}
+
+.career-error {
+  background-color: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+}
+
+.career-error button {
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .career-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .career-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .career-page {
+    padding: 24px 16px;
+  }
+
+  .career-heading h1 {
+    font-size: 26px;
+  }
+}
+.career-details-header {
+  background-color: white;
+  border: 1px solid #dce5f0;
+  border-radius: 16px;
+  padding: 32px;
+  margin: 24px 0 32px;
+}
+
+.career-details-header h1 {
+  font-size: 32px;
+  margin: 12px 0;
+}
+
+.career-details-header p {
+  color: #64748b;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+.career-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.career-skill-card {
+  background-color: white;
+  border: 1px solid #dce5f0;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.career-skill-icon {
+  color: #2457e5;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.career-skill-card h3 {
+  font-size: 17px;
+  margin: 0 0 8px;
+}
+
+.career-skill-card p {
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.7;
+  margin: 0 0 12px;
+}
+
+.career-level {
+  display: inline-block;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.career-level.beginner {
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.career-level.intermediate {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.career-level.advanced {
+  background-color: #ffedd5;
+  color: #c2410c;
+}
+
+.career-details-header .career-success {
+  color: #15803d;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .career-skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .career-details-header {
+    padding: 20px;
+  }
+
+  .career-details-header h1 {
+    font-size: 24px;
+  }
+}

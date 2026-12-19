@@ -12,9 +12,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->string('code_hash');
-            $table->timestamp('expires_at');
+            $table->dateTime('expires_at');
             $table->unsignedTinyInteger('attempts')->default(0);
-            $table->timestamp('last_sent_at');
+            $table->dateTime('last_sent_at');
             $table->timestamps();
             $table->unique('user_id');
         });

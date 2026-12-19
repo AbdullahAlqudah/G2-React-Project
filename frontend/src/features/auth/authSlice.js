@@ -30,9 +30,8 @@ export const login = createAsyncThunk(
   'auth/login',
   async (credentials, { rejectWithValue }) => {
     try {
-      await authService.login(credentials)
-
-      return await authService.getCurrentUser()
+      const response = await authService.login(credentials)
+      return response.data
     } catch (error) {
       return rejectWithValue(error)
     }
@@ -63,7 +62,9 @@ const authSlice = createSlice({
     },
 
     updateAuthUser(state, action) {
-      state.user = action.payload
+      if (state.user && action.payload?.id === state.user.id) {
+        state.user = { ...state.user, ...action.payload }
+      }
     },
 
     clearSession(state) {

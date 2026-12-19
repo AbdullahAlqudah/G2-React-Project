@@ -17,11 +17,17 @@ class Course extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = ['instructor_id', 'category_id', 'title', 'description', 'thumbnail', 'price', 'level', 'status'];
-
-    protected function casts(): array
-    {
-        return ['price' => 'decimal:2', 'level' => CourseLevel::class, 'status' => CourseStatus::class];
-    }
+protected function casts(): array
+{
+    return [
+        'price' => 'decimal:2',
+        'level' => CourseLevel::class,
+        'status' => CourseStatus::class,
+        'block_existing_students' => 'boolean',
+        'suspended_at' => 'datetime',
+        'approval_requested_at' => 'datetime',
+    ];
+}
 
     public function scopePublished(Builder $query): Builder
     {

@@ -11,17 +11,14 @@ class LogoutController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
-        // Log out the authenticated user.
         Auth::guard('web')->logout();
 
-        // Invalidate the current session.
         $request->session()->invalidate();
 
-        // Regenerate the CSRF token.
         $request->session()->regenerateToken();
 
-        // Return a successful logout response.
         return response()->json([
+            'success' => true,
             'message' => 'Logged out successfully.',
         ]);
     }

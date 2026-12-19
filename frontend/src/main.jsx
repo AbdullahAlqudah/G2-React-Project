@@ -6,13 +6,18 @@ import { store } from "./app/store";
 import AppRoutes from "./routes/AppRoutes";
 import AuthInitializer from "./features/auth/components/AuthInitializer";
 import "./index.css";
+import { MarketplaceLanguageProvider } from "./features/marketplace/theme/locale";
+import SiteShell from "./components/common/SiteShell";
+import "./components/common/site.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <Provider store={store}>
       <BrowserRouter>
         <AuthInitializer>
-          <AppRoutes />
+          <MarketplaceLanguageProvider>
+            <SiteShell><AppRoutes /></SiteShell>
+          </MarketplaceLanguageProvider>
         </AuthInitializer>
       </BrowserRouter>
     </Provider>

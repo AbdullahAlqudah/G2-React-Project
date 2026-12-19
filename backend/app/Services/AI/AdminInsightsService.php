@@ -291,9 +291,9 @@ PROMPT;
         $schema = $this->responseSchema();
 
         $report = $this->gemini->generateJson(
-            $prompt,
-            $schema
-        );
+    $prompt,
+    schema: $schema
+);
 
         return Validator::make($report, [
             'summary' => ['required', 'string', 'max:4000'],
