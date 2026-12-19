@@ -50,7 +50,7 @@ class RoadmapTest extends TestCase
 
     private function step(Skill $skill, array $courses = [], array $before = []): array
     {
-        return ['skill_id' => $skill->id, 'description' => 'Practice '.$skill->name.' fundamentals.', 'estimated_days' => 5, 'prerequisite_skill_ids' => $before, 'course_ids' => $courses];
+        return ['skill_id' => $skill->id, 'description' => 'Practice ' . $skill->name . ' fundamentals.', 'estimated_days' => 5, 'prerequisite_skill_ids' => $before, 'course_ids' => $courses];
     }
 
     private function response(array $steps)
@@ -96,7 +96,7 @@ class RoadmapTest extends TestCase
         Http::assertSent(function ($request) use ($student, $free, $paid, $draft, $advanced, $revoked) {
             $prompt = $request['contents'][0]['parts'][0]['text'];
             $data = json_decode(explode("Data:\n", $prompt, 2)[1], true);
-            $ids = array_merge(...array_map(fn ($skill) => array_column($skill['courses'], 'id'), $data['skills']));
+            $ids = array_merge(...array_map(fn($skill) => array_column($skill['courses'], 'id'), $data['skills']));
 
             return $ids === [$free->id, $paid->id] && ! array_intersect($ids, [$draft->id, $advanced->id, $revoked->id])
                 && ! str_contains($prompt, $student->email) && ! str_contains($prompt, $student->name);
@@ -132,14 +132,16 @@ class RoadmapTest extends TestCase
 
     public function test_invalid_coverage_forward_dependencies_and_wrong_courses_rejected(): void
     {
-        [, , $html, $react] = $this->goal();
+        [,, $html, $react] = $this->goal();
         $course = $this->course($html);
         $sequence = Http::sequence();
-        foreach ([
-            [$this->step($html), $this->step($html)],
-            [$this->step($html, [], [$react->id]), $this->step($react)],
-            [$this->step($html), $this->step($react, [$course->id])],
-        ] as $steps) {
+        foreach (
+            [
+                [$this->step($html), $this->step($html)],
+                [$this->step($html, [], [$react->id]), $this->step($react)],
+                [$this->step($html), $this->step($react, [$course->id])],
+            ] as $steps
+        ) {
             $sequence->pushResponse($this->response($steps));
         }
         Http::fake(['*' => $sequence]);
@@ -166,7 +168,7 @@ class RoadmapTest extends TestCase
 
     public function test_course_unpublished_after_generation_is_redacted(): void
     {
-        [, , $html, $react] = $this->goal();
+        [,, $html, $react] = $this->goal();
         $course = $this->course($html);
         Http::fake(['*' => $this->response([$this->step($html, [$course->id]), $this->step($react)])]);
         $this->postJson(self::URL)->assertCreated();
@@ -176,7 +178,7 @@ class RoadmapTest extends TestCase
 
     public function test_changed_catalog_during_generation_does_not_save_stale_plan(): void
     {
-        [, , $html, $react] = $this->goal();
+        [,, $html, $react] = $this->goal();
         $course = $this->course($html);
         Http::fake(function () use ($course, $html, $react) {
             $course->update(['status' => 'draft']);
@@ -185,5 +187,38 @@ class RoadmapTest extends TestCase
         });
         $this->postJson(self::URL)->assertConflict();
         $this->assertDatabaseCount('roadmaps', 0);
+    }
+
+    public function test_marketplace_and_student_roadmap_share_multi_course_progress(): void
+    {
+        [$student, $path, $html, $react] = $this->goal();
+
+        $path->skills()->updateExistingPivot(
+            $html->id,
+            ['required_level' => 'intermediate']
+        );
+
+        $first = $this->course($html);
+        $second = $this->course($html, ['level' => 'intermediate']);
+        Http::fake(['*' => $this->response([$this->step($html, [$first->id, $second->id]), $this->step($react)])]);
+        $id = $this->postJson(self::URL)->assertCreated()->assertJsonPath('data.roadmap.steps.0.status', 'pending')->json('data.roadmap.id');
+        $studentView = $this->getJson('/api/student/roadmaps')->assertOk()
+            ->assertJsonPath('data.0.steps.0.can_update', false)->assertJsonPath('data.0.steps.0.status', 'pending')->json('data.0');
+        $this->patchJson("/api/student/roadmaps/{$id}/steps/0", [
+            'step_key' => $studentView['steps'][0]['key'],
+            'expected_status' => 'pending',
+            'status' => 'completed',
+        ])->assertUnprocessable();
+        Enrollment::factory()->for($student)->for($first)->create(['status' => 'completed', 'completed_at' => now()]);
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('data.roadmap.steps.0.status', 'in_progress');
+        $active = Enrollment::factory()->for($student)->for($second)->create(['status' => 'active']);
+        $this->getJson('/api/student/roadmaps')->assertOk()->assertJsonPath('data.0.steps.0.course_id', $second->id)
+            ->assertJsonPath('data.0.steps.0.status', 'in_progress');
+        $active->update(['status' => 'completed', 'completed_at' => now()]);
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('data.roadmap.steps.0.status', 'completed');
+        $this->getJson('/api/student/roadmaps')->assertOk()->assertJsonPath('data.0.steps.0.status', 'completed')
+            ->assertJsonPath('data.0.percentage', 50);
+        $active->update(['status' => 'revoked']);
+        $this->getJson(self::URL)->assertOk()->assertJsonPath('data.roadmap.steps.0.status', 'in_progress');
     }
 }

@@ -180,4 +180,52 @@ class CourseRecommendationTest extends TestCase
         $this->postJson(self::URL)->assertConflict();
         $this->assertDatabaseCount('ai_sessions', 0);
     }
+
+    public function test_dev5_placement_and_dev4_cv_gap_are_combined_without_inventing_scores(): void
+    {
+        [$student, $path, $react] = $this->setupGoal();
+        $student->update(['cv_path' => 'cvs/local-test.pdf']);
+        $html = Skill::factory()->create(['name' => 'HTML']);
+        $css = Skill::factory()->create(['name' => 'CSS']);
+        $git = Skill::factory()->create(['name' => 'Git']);
+        $path->skills()->attach([$html->id => ['required_level' => 'beginner'],
+            $css->id => ['required_level' => 'beginner'], $git->id => ['required_level' => 'beginner']]);
+        Sanctum::actingAs($student->fresh());
+        $quiz = Quiz::factory()->create(['type' => 'placement', 'career_path_id' => $path->id]);
+        $snapshot = [['_attempt' => ['type' => 'placement', 'version' => 1, 'career_path_id' => $path->id]]];
+        QuizAttempt::factory()->for($student)->for($quiz)->create(['question_snapshot' => $snapshot, 'skill_scores' => [
+            ['skill_id' => $react->id, 'percentage' => 40, 'evidence_status' => 'assessed'],
+            ['skill_id' => $html->id, 'percentage' => 90, 'evidence_status' => 'assessed'],
+            ['skill_id' => $css->id, 'percentage' => null, 'evidence_status' => 'unverified'],
+        ]]);
+        $student->aiSessions()->create([
+            'type' => 'skill_gap', 'status' => 'completed', 'career_path_id' => $path->id,
+            'input' => ['target_type' => 'career_path', 'career_path_id' => $path->id],
+            'result' => ['cv_analysis' => ['technical_skills' => ['React', 'Git'], 'summary' => 'private CV text'],
+                'skill_gap' => ['target_type' => 'career_path', 'career_path_id' => $path->id,
+                    'matched_skills' => ['React', 'Git'], 'missing_skills' => ['HTML', 'CSS']]],
+        ]);
+        $reactCourse = $this->course($react);
+        $htmlCourse = $this->course($html);
+        $cssCourse = $this->course($css);
+        $gitCourse = $this->course($git);
+        $this->fakeGemini([['course_id' => $reactCourse->id, 'reason' => 'Practice React'],
+            ['course_id' => $cssCourse->id, 'reason' => 'Learn CSS']]);
+        $this->postJson(self::URL)->assertOk()->assertJsonPath('data.context.skills.0.cv_evidence', 'missing')
+            ->assertJsonPath('data.context.skills.0.score', null)
+            ->assertJsonPath('data.context.skills.1.cv_evidence', 'reported')
+            ->assertJsonPath('data.context.skills.1.score', null)
+            ->assertJsonPath('data.context.skills.2.status', 'met')
+            ->assertJsonPath('data.context.skills.3.status', 'missing')
+            ->assertJsonPath('data.context.skills.3.score', 40)
+            ->assertJsonPath('data.free.0.course.id', $reactCourse->id);
+        Http::assertSent(function ($request) use ($reactCourse, $cssCourse, $gitCourse, $htmlCourse) {
+            $prompt = $request['contents'][0]['parts'][0]['text'];
+            $data = json_decode(explode("Data:\n", $prompt, 2)[1], true);
+            return array_column($data['candidates'], 'id') === [$reactCourse->id, $cssCourse->id, $gitCourse->id]
+                && ! str_contains($prompt, 'private CV text')
+                && ! in_array($htmlCourse->id, array_column($data['candidates'], 'id'));
+        });
+    }
+
 }

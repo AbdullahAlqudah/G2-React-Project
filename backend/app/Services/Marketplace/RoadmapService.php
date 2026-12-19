@@ -110,7 +110,7 @@ class RoadmapService
             "Data:\n".json_encode($input, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
         try {
-            $output = $this->gemini->generateJson($prompt, $schema);
+            $output = $this->gemini->generateStructuredJson($prompt, $schema);
             $steps = $this->validate($output, $skills, $options);
         } catch (Throwable $error) {
             Log::warning('Marketplace roadmap generation failed', ['error_type' => get_class($error)]);

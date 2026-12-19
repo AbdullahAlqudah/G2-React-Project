@@ -8,7 +8,7 @@ import { fetchOrder } from './checkoutSlice'
 import './checkout.css'
 
 export default function CheckoutResult({ cancelled = false }) {
-  const { t } = useMarketplaceLocale()
+  const { t, language } = useMarketplaceLocale()
   const [params] = useSearchParams()
   const orderId = params.get('order_id') || ''
   const valid = /^[1-9][0-9]{0,17}$/.test(orderId)
@@ -42,6 +42,9 @@ export default function CheckoutResult({ cancelled = false }) {
             current.status === 'cancelled' ? <p>{t("Your checkout ended without payment. No enrollment was activated. Return to your cart to start again.")}</p> :
             <p>{t("Payment status:")} {t(current.status)}{t(". No new enrollment is confirmed by this page.")}</p>}
         </div>}
+      {current?.status === 'paid' && Array.isArray(current.learning_courses) && current.learning_courses.map(course =>
+        <div key={course.id}><Link className="cp-button" to={'/student/courses/' + course.id}>{language === 'ar' ? 'ابدأ التعلم' : 'Start learning'}{current.learning_courses.length > 1 ? ' · ' + course.title : ''}</Link></div>
+      )}
       {valid && <button className="cp-button" disabled={orderStatus === 'loading'} onClick={() => dispatch(fetchOrder(orderId))}>{t("Refresh payment status")}</button>}
       <div className="checkout-links"><Link to="/purchase-history">{t("Purchase history")}</Link><Link to="/cart">{t("Back to cart")}</Link><Link to="/courses">{t("Browse courses")}</Link></div>
     </main>
