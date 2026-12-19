@@ -9,7 +9,6 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Services\Learning\InstructorContentAccess;
-use App\Services\Learning\PublishedQuizContent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -17,9 +16,8 @@ use Illuminate\Validation\ValidationException;
 class PlacementAssessment
 {
     public function __construct(
-        private readonly PublishedQuizContent $content,
+        private readonly StudentAttemptWorkflow $workflow,
         private readonly InstructorContentAccess $access,
-        private readonly AttemptGrader $grader,
     ) {}
 
     private function skills(CareerPath $path): array
@@ -60,10 +58,10 @@ class PlacementAssessment
 
     public function history(User $student, int $page): array
     {
-        $paginator = $this->attempts($student)->with('quiz:id,title,career_path_id,type,duration_minutes,passing_grade,instructions')
+        $paginator = $this->attempts($student)->with('quiz:id,title,career_path_id,course_id,lesson_id,type,duration_minutes,passing_grade,instructions')
             ->orderByDesc('id')->paginate(10, ['*'], 'page', $page);
         return [
-            'data' => $paginator->getCollection()->map(fn (QuizAttempt $attempt) => $this->summary($attempt))->values(),
+            'data' => $paginator->getCollection()->map(fn (QuizAttempt $attempt) => $this->workflow->summary($attempt, QuizType::Placement))->values(),
             'meta' => ['current_page' => $paginator->currentPage(), 'last_page' => $paginator->lastPage(), 'total' => $paginator->total()],
         ];
     }
@@ -78,18 +76,10 @@ class PlacementAssessment
             $existing = $this->attempts($student)->where('quiz_id', $locked->id)
                 ->where('status', QuizAttemptStatus::Started->value)->lockForUpdate()->latest('id')->first();
             if ($existing) {
-                $meta = $this->managedMeta($existing);
-                if ($this->expired($existing, $meta)) {
-                    $this->finish($existing, $meta);
-                }
-                return $this->detail($existing);
+                return $this->workflow->resume($existing, QuizType::Placement);
             }
 
-            // DEV 3's private authoring snapshot is saved in the same transaction.
-            // Normalize backed enums/decimals to the JSON-compatible representation.
-            $questions = json_decode(json_encode($this->content->snapshotForAttempt($student, $locked), JSON_THROW_ON_ERROR),
-                true, 512, JSON_THROW_ON_ERROR);
-            $this->grader->validateSnapshot($questions);
+            $questions = $this->workflow->snapshot($student, $locked);
             $path = CareerPath::query()->findOrFail($locked->career_path_id);
             $skills = $this->skills($path);
             $allowed = array_map(fn (array $skill) => (int) $skill['skill_id'], $skills);
@@ -99,58 +89,23 @@ class PlacementAssessment
                 }
             }
 
-            $duration = $locked->duration_minutes === null ? null : (int) $locked->duration_minutes;
-            $passing = (float) $locked->passing_grade;
-            if (($duration !== null && ($duration < 1 || $duration > 1440)) || $passing < 0 || $passing > 100) {
-                throw ValidationException::withMessages(['quiz' => 'Invalid assessment duration or passing grade.']);
-            }
-            // Preserve the shared list-of-questions format. Metadata on the first
-            // private question remains invisible through PublishedQuizContent::forStudent.
-            $questions[0]['_attempt'] = [
-                'version' => 1, 'type' => 'placement', 'title' => $locked->title,
-                'instructions' => $locked->instructions, 'career_path_id' => $path->id,
-                'career_path_title' => $path->title, 'required_skills' => $skills,
-                'duration_minutes' => $duration, 'passing_grade' => $passing,
-            ];
-
-            $attempt = QuizAttempt::create([
-                'user_id' => $student->id, 'quiz_id' => $locked->id,
-                'question_snapshot' => $questions, 'answers' => [],
-                'status' => QuizAttemptStatus::Started->value,
-                'total_marks' => $this->grader->totalMarks($questions), 'started_at' => now(),
+            $attempt = $this->workflow->create($student, $locked, $questions, [
+                'career_path_id' => $path->id, 'career_path_title' => $path->title, 'required_skills' => $skills,
             ]);
-            return $this->detail($attempt->load('quiz'));
+            return $this->workflow->detail($attempt, QuizType::Placement);
         }, 3);
     }
 
     public function show(User $student, int $id): array
     {
-        return $this->detail($this->attempts($student)->with('quiz')->findOrFail($id));
+        return $this->workflow->detail($this->attempts($student)->with('quiz')->findOrFail($id), QuizType::Placement);
     }
 
     public function save(User $student, int $id, int $questionId, mixed $answer): array
     {
         return DB::transaction(function () use ($student, $id, $questionId, $answer): array {
             $attempt = $this->attempts($student)->lockForUpdate()->findOrFail($id);
-            $meta = $this->managedMeta($attempt);
-            abort_unless($attempt->status === QuizAttemptStatus::Started, 409, 'The attempt is already submitted.');
-            if ($this->expired($attempt, $meta)) {
-                $this->finish($attempt, $meta);
-                return $this->detail($attempt);
-            }
-            $question = collect($attempt->question_snapshot)->first(fn (array $row) => (int) ($row['id'] ?? 0) === $questionId);
-            if (! $question) {
-                throw ValidationException::withMessages(['question_id' => 'This question does not belong to the attempt.']);
-            }
-            $normalized = $this->grader->normalizeAnswer($question, $answer);
-            $answers = collect($attempt->answers ?? [])->keyBy('question_id');
-            if ($normalized === null) {
-                $answers->forget($questionId);
-            } else {
-                $answers->put($questionId, ['question_id' => $questionId, 'answer' => $normalized]);
-            }
-            $attempt->update(['answers' => $answers->values()->all()]);
-            return $this->detail($attempt);
+            return $this->workflow->save($attempt, QuizType::Placement, $questionId, $answer);
         }, 3);
     }
 
@@ -158,87 +113,7 @@ class PlacementAssessment
     {
         return DB::transaction(function () use ($student, $id): array {
             $attempt = $this->attempts($student)->lockForUpdate()->findOrFail($id);
-            $meta = $this->managedMeta($attempt);
-            if ($attempt->status === QuizAttemptStatus::Started) {
-                $this->finish($attempt, $meta);
-            }
-            return $this->detail($attempt);
+            return $this->workflow->submit($attempt, QuizType::Placement);
         }, 3);
-    }
-
-    private function finish(QuizAttempt $attempt, array $meta): void
-    {
-        $result = $this->grader->grade($attempt->question_snapshot, $attempt->answers ?? [], $meta['required_skills']);
-        $pending = $result['pending_written_count'] > 0;
-        $attempt->update([
-            'status' => $pending ? QuizAttemptStatus::Submitted->value : QuizAttemptStatus::Graded->value,
-            'score' => $result['score'], 'total_marks' => $result['total_marks'],
-            'passed' => $pending ? null : $result['percentage'] >= $meta['passing_grade'],
-            'skill_scores' => $result['skill_scores'], 'submitted_at' => now(),
-            // No synthetic Gemini output. The pending written-grading flow is MEGA 06.
-        ]);
-    }
-
-    private function meta(QuizAttempt $attempt): ?array
-    {
-        $meta = $attempt->question_snapshot[0]['_attempt'] ?? null;
-        return is_array($meta) && ($meta['type'] ?? null) === 'placement'
-            && ($meta['version'] ?? null) === 1 ? $meta : null;
-    }
-
-    private function managedMeta(QuizAttempt $attempt): array
-    {
-        $meta = $this->meta($attempt);
-        abort_unless($meta, 409, 'This legacy attempt cannot be modified by the new assessment workflow.');
-        return $meta;
-    }
-
-    private function deadline(QuizAttempt $attempt, array $meta)
-    {
-        return isset($meta['duration_minutes']) ? $attempt->started_at?->copy()->addMinutes((int) $meta['duration_minutes']) : null;
-    }
-
-    private function expired(QuizAttempt $attempt, array $meta): bool
-    {
-        $deadline = $this->deadline($attempt, $meta);
-        return $deadline !== null && now()->gte($deadline);
-    }
-
-    private function summary(QuizAttempt $attempt): array
-    {
-        $meta = $this->meta($attempt);
-        return [
-            'id' => $attempt->id, 'quiz_id' => $attempt->quiz_id,
-            'title' => $meta['title'] ?? $attempt->quiz?->title,
-            'career_path_id' => $meta['career_path_id'] ?? $attempt->quiz?->career_path_id,
-            'career_path_title' => $meta['career_path_title'] ?? null,
-            'status' => $attempt->status->value,
-            'score' => $attempt->score === null ? null : (float) $attempt->score,
-            'total_marks' => $attempt->total_marks === null ? null : (float) $attempt->total_marks,
-            'percentage' => $attempt->score !== null && (float) $attempt->total_marks > 0
-                ? round((float) $attempt->score / (float) $attempt->total_marks * 100, 2) : null,
-            'passed' => $attempt->passed,
-            'started_at' => $attempt->started_at?->toISOString(),
-            'submitted_at' => $attempt->submitted_at?->toISOString(),
-            'managed' => $meta !== null,
-        ];
-    }
-
-    private function detail(QuizAttempt $attempt): array
-    {
-        $meta = $this->meta($attempt);
-        $started = $attempt->status === QuizAttemptStatus::Started;
-        return [
-            ...$this->summary($attempt),
-            'instructions' => $meta['instructions'] ?? null,
-            'passing_grade' => $meta['passing_grade'] ?? null,
-            'required_skills' => $meta['required_skills'] ?? [],
-            'deadline' => $meta ? $this->deadline($attempt, $meta)?->toISOString() : null,
-            'server_now' => now()->toISOString(),
-            'expired' => $meta && $started && $this->expired($attempt, $meta),
-            'questions' => $meta && $started ? $this->content->forStudent($attempt->question_snapshot) : [],
-            'answers' => $meta && $started ? ($attempt->answers ?? []) : [],
-            'skill_scores' => $meta && ! $started ? ($attempt->skill_scores ?? []) : [],
-        ];
     }
 }

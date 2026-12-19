@@ -15,7 +15,7 @@ export const studentApi = createApi({
   baseQuery,
   keepUnusedDataFor: 0,
   refetchOnMountOrArgChange: true,
-  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory'],
+  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory'],
   endpoints: (build) => ({
     studentAccount: build.query({ query: () => ({ url: '/user' }) }),
     studentDashboard: build.query({
@@ -68,6 +68,31 @@ export const studentApi = createApi({
       query: ({ attemptId }) => ({ method: 'POST', url: '/student/placement/attempts/' + attemptId + '/submit' }),
       invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard'],
     }),
+    courseQuizzes: build.query({
+      query: ({ courseId, page }) => ({ url: '/student/quizzes', params: { course_id: courseId || undefined, page } }),
+    }),
+    courseQuizHistory: build.query({
+      query: ({ courseId, page }) => ({ url: '/student/quizzes/attempts', params: { course_id: courseId || undefined, page } }),
+      providesTags: ['CourseQuizHistory'],
+    }),
+    courseQuizAttempt: build.query({
+      query: ({ attemptId }) => ({ url: '/student/quizzes/attempts/' + attemptId }),
+    }),
+    startCourseQuiz: build.mutation({
+      query: ({ quizId }) => ({ method: 'POST', url: '/student/quizzes/' + quizId + '/start' }),
+      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard'],
+    }),
+    saveCourseQuizAnswer: build.mutation({
+      query: ({ attemptId, questionId, answer }) => ({
+        method: 'PATCH', url: '/student/quizzes/attempts/' + attemptId + '/answer',
+        data: { question_id: questionId, answer },
+      }),
+      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['CourseQuizHistory', 'StudentDashboard'] : [],
+    }),
+    submitCourseQuiz: build.mutation({
+      query: ({ attemptId }) => ({ method: 'POST', url: '/student/quizzes/attempts/' + attemptId + '/submit' }),
+      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard'],
+    }),
   }),
 })
 
@@ -76,6 +101,8 @@ export const {
   useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery, useSaveLessonProgressMutation,
   usePlacementOverviewQuery, usePlacementHistoryQuery, usePlacementAttemptQuery,
   useStartPlacementMutation, useSavePlacementAnswerMutation, useSubmitPlacementMutation,
+  useCourseQuizzesQuery, useCourseQuizHistoryQuery, useCourseQuizAttemptQuery,
+  useStartCourseQuizMutation, useSaveCourseQuizAnswerMutation, useSubmitCourseQuizMutation,
 } = studentApi
 
 export async function loginStudent(fields) {
