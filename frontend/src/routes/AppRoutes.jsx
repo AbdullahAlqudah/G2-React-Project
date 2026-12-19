@@ -1,4 +1,6 @@
-import { Route, Routes } from 'react-router-dom'
+import { MarketplaceLanguageProvider } from '../features/marketplace/theme/locale'
+import '../features/marketplace/theme/theme.css'
+import { Outlet, Route, Routes } from 'react-router-dom'
 import LandingPage from '../features/marketplace/LandingPage'
 import CourseListing from '../features/marketplace/CourseListing'
 import CourseDetails from '../features/marketplace/CourseDetails'
@@ -13,18 +15,20 @@ import Roadmap from '../features/roadmap/Roadmap'
 export default function AppRoutes() {
   return (
     <Routes>
-      <Route index element={<LandingPage />} />
-      <Route path="courses" element={<CourseListing />} />
-      <Route path="courses/:courseId" element={<CourseDetails />} />
-      <Route path="instructors/:instructorId" element={<InstructorProfile />} />
-      <Route path="wishlist" element={<Wishlist />} />
-      <Route path="cart" element={<Cart />} />
-      <Route path="recommendations" element={<Recommendations />} />
-      <Route path="roadmap" element={<Roadmap />} />
-      <Route path="purchase-history" element={<PurchaseHistory />} />
-      <Route path="checkout/success" element={<CheckoutResult />} />
-      <Route path="checkout/failed" element={<CheckoutResult />} />
-      <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+      <Route element={<MarketplaceLanguageProvider><Outlet /></MarketplaceLanguageProvider>}>
+        <Route index element={<LandingPage />} />
+        <Route path="courses" element={<CourseListing />} />
+        <Route path="courses/:courseId" element={<CourseDetails />} />
+        <Route path="instructors/:instructorId" element={<InstructorProfile />} />
+        <Route path="wishlist" element={<Wishlist />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="recommendations" element={<Recommendations />} />
+        <Route path="roadmap" element={<Roadmap />} />
+        <Route path="purchase-history" element={<PurchaseHistory />} />
+        <Route path="checkout/success" element={<CheckoutResult />} />
+        <Route path="checkout/failed" element={<CheckoutResult />} />
+        <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+      </Route>
     </Routes>
   )
 }
