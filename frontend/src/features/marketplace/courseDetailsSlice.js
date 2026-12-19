@@ -9,7 +9,7 @@ export const fetchCourseDetails = createAsyncThunk(
       const course = data?.data
       if (String(course?.id) !== id || !course?.instructor || !course?.category ||
           !Array.isArray(course.sections) || !course.sections.every(s => Array.isArray(s.lessons)) ||
-          !Array.isArray(course.skills) || !Array.isArray(course.reviews)) {
+          !Array.isArray(course.skills) || !Array.isArray(course.related_courses) || !Array.isArray(course.reviews)) {
         return rejectWithValue('Unable to read course details.')
       }
       return course

@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, ChevronDown, Clock, Layers, LockKeyhole, Star, UserRound } from 'lucide-react'
-import { CourseCover } from './FeaturedCourses'
+import { CourseCard, CourseCover } from './FeaturedCourses'
 import { fetchCourseDetails } from './courseDetailsSlice'
 import { WishlistAction } from './Wishlist'
 import EnrollmentAction from '../enrollment/EnrollmentAction'
@@ -110,6 +110,11 @@ function CourseBody({ course }) {
           </div>
         </aside>
       </div>
+      <section className="cp-section" aria-labelledby="related-heading">
+        <h2 id="related-heading">Related courses</h2>
+        {course.related_courses.length ? <div className="cp-grid">{course.related_courses.map(item => <CourseCard key={item.id} course={item} />)}</div> :
+          <p className="cp-notice">No related courses available yet. <Link to="/courses">Browse all courses</Link></p>}
+      </section>
     </>
   )
 }

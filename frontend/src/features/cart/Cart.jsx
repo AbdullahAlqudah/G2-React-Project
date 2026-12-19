@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, ShoppingCart, Trash2 } from 'lucide-react'
@@ -44,6 +44,21 @@ const statusLabel = { unavailable: 'Course unavailable', free: 'Now free — use
 export default function Cart() {
   const { data, status, error, changingId, dispatch } = useCart()
   const { startStatus, startError } = useSelector(state => state.checkout)
+  const dialog = useRef(null)
+  const [notice, setNotice] = useState('')
+  useEffect(() => {
+    if (!notice) return
+    const timer = setTimeout(() => setNotice(''), 5000)
+    return () => clearTimeout(timer)
+  }, [notice])
+  const clear = async () => {
+    dialog.current?.close()
+    setNotice('')
+    try {
+      await dispatch(changeCart({ action: 'clear' })).unwrap()
+      setNotice('Cart cleared.')
+    } catch { /* Redux provides the error state. */ }
+  }
   const checkout = async () => {
     try {
       const result = await dispatch(startCheckout()).unwrap()
@@ -69,7 +84,9 @@ export default function Cart() {
             {error && <p role="alert" className="cp-notice">{error.message} <button onClick={() => dispatch(fetchCart())}>Refresh cart</button></p>}
             <div className="cart-layout">
               <section aria-labelledby="cart-items-heading">
-                <h2 id="cart-items-heading">{data.items.length} {data.items.length === 1 ? 'course' : 'courses'} in cart</h2>
+                <div className="cart-items-head"><h2 id="cart-items-heading">{data.items.length} {data.items.length === 1 ? 'course' : 'courses'} in cart</h2>
+                  {data.items.length > 0 && <button className="cart-remove" type="button" disabled={changingId !== null || startStatus === 'loading'} onClick={() => dialog.current?.showModal()}>{changingId === 'clear' ? 'Clearing…' : 'Clear cart'}</button>}
+                </div>
                 {!data.items.length ? <div className="wishlist-empty"><ShoppingCart size={38} /><h2>Your cart is empty</h2>
                   <Link className="cp-button" to="/courses">Browse courses</Link><Link to="/wishlist">View wishlist</Link></div> :
                   <div className="cart-items">{data.items.map(item => (
@@ -100,6 +117,12 @@ export default function Cart() {
             </div>
           </>}
       </main>
+      <dialog ref={dialog} className="cart-dialog" aria-labelledby="clear-cart-title">
+        <h2 id="clear-cart-title">Clear your cart?</h2>
+        <p>Remove all saved cart items? This will not cancel an existing Stripe checkout or order.</p>
+        <div><button type="button" autoFocus onClick={() => dialog.current?.close()}>Keep items</button><button type="button" className="cp-button" onClick={clear}>Clear cart</button></div>
+      </dialog>
+      {notice && status === 'success' && <div className="cart-toast" role="status">{notice}<button type="button" aria-label="Dismiss notification" onClick={() => setNotice('')}>×</button></div>}
       <footer><Link className="cp-brand" to="/">CareerPath <b>AI</b></Link><Link to="/purchase-history">Purchase history</Link></footer>
     </div>
   )

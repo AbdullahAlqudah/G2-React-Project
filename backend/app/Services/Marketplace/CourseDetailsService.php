@@ -22,4 +22,12 @@ class CourseDetailsService
             ->withCount(['reviews as reviews_count' => fn (Builder $reviews) => $reviews->visible()])
             ->findOrFail($courseId);
     }
+
+    public function related(Course $course)
+    {
+        return $this->catalog->cardQuery()
+            ->where('category_id', $course->category_id)
+            ->where('id', '!=', $course->id)
+            ->orderByDesc('rating')->orderByDesc('id')->limit(3)->get();
+    }
 }

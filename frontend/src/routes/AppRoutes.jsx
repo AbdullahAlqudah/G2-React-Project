@@ -23,6 +23,7 @@ export default function AppRoutes() {
       <Route path="roadmap" element={<Roadmap />} />
       <Route path="purchase-history" element={<PurchaseHistory />} />
       <Route path="checkout/success" element={<CheckoutResult />} />
+      <Route path="checkout/failed" element={<CheckoutResult />} />
       <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
     </Routes>
   )

@@ -34,6 +34,10 @@ export const fetchCart = createAsyncThunk('cart/fetch', async (_, { signal, reje
 
 export const changeCart = createAsyncThunk('cart/change', async ({ courseId, action }, { signal, rejectWithValue }) => {
   try {
+    if (action === 'clear') {
+      await api.delete('/marketplace/cart', { signal, timeout: 10000 })
+      return await readCart(signal)
+    }
     if (action === 'remove') {
       await api.delete('/marketplace/cart/' + encodeURIComponent(courseId), { signal, timeout: 10000 })
       return await readCart(signal)
@@ -66,7 +70,7 @@ const cartSlice = createSlice({
         state.data = null
       })
       .addCase(changeCart.pending, (state, action) => {
-        state.changingId = action.meta.arg.courseId
+        state.changingId = action.meta.arg.action === 'clear' ? 'clear' : action.meta.arg.courseId
         state.error = null
       })
       .addCase(changeCart.fulfilled, (state, action) => {

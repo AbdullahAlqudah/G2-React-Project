@@ -75,6 +75,7 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
         Route::get('/', [CartController::class, 'index'])->name('index');
         Route::post('/', [CartController::class, 'store'])->name('store');
         Route::post('/move-from-wishlist', [CartController::class, 'move'])->name('move');
+        Route::delete('/', [CartController::class, 'clear'])->name('clear');
         Route::delete('/{courseId}', [CartController::class, 'destroy'])->whereNumber('courseId')->name('destroy');
     });
 
