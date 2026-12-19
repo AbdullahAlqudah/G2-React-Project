@@ -1,0 +1,102 @@
+{
+  "info": {
+    "name": "CareerPath AI DEV 5 MEGA02 Course Player",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "course_id",
+      "value": ""
+    },
+    {
+      "key": "lesson_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Read progress",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses/{{course_id}}/progress",
+        "description": "Use a verified test student and a disposable course/enrollment. Send authorized Sanctum credentials locally."
+      }
+    },
+    {
+      "name": "Visit lesson",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress",
+        "description": "Use a verified test student and a disposable course/enrollment. Send authorized Sanctum credentials locally.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"visit\"}"
+        }
+      }
+    },
+    {
+      "name": "Report watched seconds",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress",
+        "description": "Use a verified test student and a disposable course/enrollment. Send authorized Sanctum credentials locally.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"watch\", \"watched_seconds\": 10}"
+        }
+      }
+    },
+    {
+      "name": "Complete lesson",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses/{{course_id}}/lessons/{{lesson_id}}/progress",
+        "description": "Use a verified test student and a disposable course/enrollment. Send authorized Sanctum credentials locally.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"action\": \"complete\"}"
+        }
+      }
+    }
+  ]
+}

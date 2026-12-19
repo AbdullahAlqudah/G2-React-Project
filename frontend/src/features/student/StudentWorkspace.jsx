@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
-import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStudentCurriculumQuery, useStudentDashboardQuery, useStudentLessonQuery } from './studentApi'
+import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStudentDashboardQuery } from './studentApi'
+import CoursePlayer from './CoursePlayer'
 import './student.css'
 
 const statusLabels = { not_started: 'لم تبدأ', in_progress: 'قيد التعلّم', completed: 'مكتملة' }
@@ -121,25 +122,6 @@ function MyCourses({ user }) {
   </>
 }
 
-// MEGA 01 read-only bridge to DEV 3's protected curriculum and lesson APIs.
-// Full player, media, resume writes and completion arrive in MEGA 02.
-function CoursePreview({ user }) {
-  const { courseId } = useParams()
-  const query = useStudentCurriculumQuery({ userId: user.id, courseId })
-  return <><Link to="/student/courses">← العودة إلى دوراتي</Link><Result query={query}>{(payload) => <CourseContent key={courseId} payload={payload} userId={user.id} courseId={courseId} />}</Result></>
-}
-
-function CourseContent({ payload, userId, courseId }) {
-  const lessons = payload.sections.flatMap((section) => section.lessons)
-  const initial = lessons.find((lesson) => lesson.id === payload.enrollment.last_lesson_id)?.id ?? lessons[0]?.id
-  const [selected, setSelected] = useState(initial)
-  const lesson = useStudentLessonQuery({ userId, courseId, lessonId: selected }, { skip: !selected })
-  return <><header className="sl-heading"><h1 dir="auto">{payload.data.title}</h1></header><div className="sl-columns sl-player">
-    <aside className="sl-panel"><h2>محتوى الدورة</h2>{payload.sections.map((section) => <section key={section.id}><h3 dir="auto">{section.title}</h3><div className="sl-lessons">{section.lessons.map((item) => <button key={item.id} type="button" aria-pressed={selected === item.id} onClick={() => setSelected(item.id)}>{item.title}</button>)}</div></section>)}</aside>
-    <section className="sl-panel">{!selected ? <p className="sl-empty">لا توجد دروس متاحة.</p> : <Result query={lesson}>{({ data }) => <><h2 dir="auto">{data.title}</h2><p className="sl-lesson-text" dir="auto">{data.content || 'لا يوجد نص لهذا الدرس.'}</p><p className="sl-muted">قراءة فقط حالياً. تشغيل الوسائط وحفظ التقدّم في الدفعة التالية.</p></>}</Result>}</section>
-  </div></>
-}
-
 function Login({ onLogin }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
@@ -187,7 +169,7 @@ export default function StudentWorkspace() {
           <Routes>
             <Route index element={<Dashboard user={user} />} />
             <Route path="courses" element={<MyCourses user={user} />} />
-            <Route path="courses/:courseId" element={<CoursePreview user={user} />} />
+            <Route path="courses/:courseId" element={<CoursePlayer user={user} />} />
             <Route path="*" element={<Navigate to="/student" replace />} />
           </Routes>
         </main>
