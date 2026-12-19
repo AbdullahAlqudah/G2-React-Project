@@ -22,25 +22,30 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
-    'gemini' => [
-    'key' => env('GEMINI_API_KEY'),
 
-    'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
-
-    'models' => [
-        env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
-        env('GEMINI_FALLBACK_MODEL_1', 'gemini-3.5-flash'),
-        env('GEMINI_FALLBACK_MODEL_2', 'gemini-2.5-flash'),
+    'stripe' => [
+        'secret' => env('STRIPE_SECRET_KEY'),
+        'webhook_secret' => env('STRIPE_WEBHOOK_SECRET'),
+        'frontend_url' => env('FRONTEND_URL', 'http://localhost:5173'),
     ],
 
-    'base_url' => env(
-        'GEMINI_BASE_URL',
-        'https://generativelanguage.googleapis.com/v1beta'
-    ),
+    'gemini' => [
+        'key' => env('GEMINI_API_KEY'),
 
-    'timeout' => (int) env('GEMINI_TIMEOUT', 60),
-],
+        'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
 
-    
+        'models' => [
+            env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+            env('GEMINI_FALLBACK_MODEL_1', 'gemini-3.5-flash'),
+            env('GEMINI_FALLBACK_MODEL_2', 'gemini-2.5-flash'),
+        ],
+
+        'base_url' => env(
+            'GEMINI_BASE_URL',
+            'https://generativelanguage.googleapis.com/v1beta'
+        ),
+
+        'timeout' => (int) env('GEMINI_TIMEOUT', 60),
+    ],
 
 ];

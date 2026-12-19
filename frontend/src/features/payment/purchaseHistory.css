@@ -1,0 +1,30 @@
+.history-page{min-height:100vh}
+.history-page main{max-width:100%}
+.history-controls{display:flex;align-items:end;justify-content:space-between;gap:14px;margin:24px 0}
+.history-controls label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.history-controls select,.market-landing .history-refresh,.history-pagination button{background:white;border:1px solid var(--edge);border-radius:10px;padding:10px 13px;font-size:14px}
+.history-list{display:grid;gap:16px;margin:0 0 30px}
+.history-order{border:1px solid var(--edge);border-radius:16px;padding:22px}
+.history-order-head{display:flex;justify-content:space-between;gap:16px;align-items:start}
+.market-landing .history-order h2{font-size:22px;margin-bottom:6px}
+.history-amount{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.history-amount strong{font-size:20px;white-space:nowrap}
+.history-status{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#f0edf7;color:#64557f}
+.history-paid{background:#e8f7ed;color:#1a6835}
+.history-failed,.history-cancelled{background:#f9eaea;color:#973a40}
+.history-pending{background:#fff3dc;color:#855a0b}
+.history-source,.history-date{font-size:13px;margin-top:8px!important}
+.history-details{border-top:1px solid var(--edge);margin-top:16px;padding-top:12px}
+.history-details summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;color:var(--purple);list-style:none}
+.history-details summary::-webkit-details-marker{display:none}
+.history-details[open] summary svg{transform:rotate(180deg)}
+.history-details ul{list-style:none;padding:0;margin:12px 0}
+.history-details li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--edge);padding:12px 0}
+.history-details li a{color:var(--purple)}
+.history-details li strong{white-space:nowrap}
+.history-details p{font-size:13px;margin-top:12px}
+.history-pagination{display:flex;align-items:center;justify-content:center;gap:15px;margin:24px 0}
+.history-pagination button:disabled{opacity:.5;cursor:not-allowed}
+.history-page footer{margin-top:40px}
+@media(max-width:450px){.history-order{padding:15px}.history-amount strong{font-size:16px}.history-order-head{gap:8px}.history-page .cp-header > a:last-child{font-size:13px}.history-details li{flex-wrap:wrap}.history-pagination{gap:8px}.history-controls select{max-width:190px}}
+.market-landing .history-payment-link{color:var(--purple);font-size:.9rem;margin:.6rem 0;text-decoration:underline}
