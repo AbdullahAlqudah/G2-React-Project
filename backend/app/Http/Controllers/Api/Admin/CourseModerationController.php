@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\CourseLevel;
 use App\Enums\CourseStatus;
+use App\Events\CoursePublished;
+use App\Events\CourseUnpublished;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use Illuminate\Http\Request;
@@ -144,6 +146,11 @@ class CourseModerationController extends Controller
             $course->update([
                 'status' => $newStatus,
             ]);
+
+            // DEV 2 invalidates catalog caches for DEV 1 suspension and restoration after the status commits.
+            event($newStatus === CourseStatus::Published
+                ? new CoursePublished($course->id)
+                : new CourseUnpublished($course->id));
 
             return $course->refresh();
         });

@@ -1,0 +1,88 @@
+{
+  "info": {
+    "name": "CareerPath AI - DEV 5 Student Overview",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api"
+    },
+    {
+      "key": "course_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Student dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/dashboard",
+        "description": "Use an authenticated student session or a locally authorized Sanctum token. No credentials are included."
+      }
+    },
+    {
+      "name": "My courses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses?per_page=9&page=1",
+        "description": "Use an authenticated student session or a locally authorized Sanctum token. No credentials are included."
+      }
+    },
+    {
+      "name": "Completed courses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses?status=completed",
+        "description": "Use an authenticated student session or a locally authorized Sanctum token. No credentials are included."
+      }
+    },
+    {
+      "name": "Search courses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/student/courses?search=React",
+        "description": "Use an authenticated student session or a locally authorized Sanctum token. No credentials are included."
+      }
+    },
+    {
+      "name": "Protected curriculum",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/learning/courses/{{course_id}}/curriculum",
+        "description": "Use an authenticated student session or a locally authorized Sanctum token. No credentials are included."
+      }
+    }
+  ]
+}

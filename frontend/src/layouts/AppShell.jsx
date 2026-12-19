@@ -6,7 +6,9 @@ export default function AppShell() {
       <header>
         <strong>CareerPath AI</strong>
         <nav>
-          <NavLink to="/">Home</NavLink>
+          <NavLink to="/">Home</NavLink>{' '}
+          <NavLink to="/instructor">Instructor</NavLink>{' '}
+          <NavLink to="/student">Student</NavLink>
         </nav>
       </header>
       <main><Outlet /></main>
