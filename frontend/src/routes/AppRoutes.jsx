@@ -1,8 +1,11 @@
 
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
+import { Outlet, Route, Routes } from 'react-router-dom'
 
 import AppShell from '../layouts/AppShell'
+
+import { MarketplaceLanguageProvider } from '../features/marketplace/theme/locale'
+import '../features/marketplace/theme/theme.css'
 
 // DEV2 - Marketplace
 import LandingPage from '../features/marketplace/LandingPage'
@@ -42,98 +45,40 @@ export default function AppRoutes() {
 
       {/* DEV2 - Marketplace */}
 
-      <Route index element={<LandingPage />} />
-
-      <Route path="courses" element={<CourseListing />} />
-
       <Route
-        path="courses/:courseId"
-        element={<CourseDetails />}
-      />
-
-      <Route
-        path="instructors/:instructorId"
-        element={<InstructorProfile />}
-      />
-
-      <Route path="wishlist" element={<Wishlist />} />
-
-      <Route path="cart" element={<Cart />} />
-
-      <Route
-        path="recommendations"
-        element={<Recommendations />}
-      />
-
-      <Route
-        path="roadmap"
-        element={<Roadmap />}
-      />
-
-      <Route
-        path="purchase-history"
-        element={<PurchaseHistory />}
-      />
-
-      <Route
-        path="checkout/success"
-        element={<CheckoutResult />}
-      />
-
-      <Route
-        path="checkout/failed"
-        element={<CheckoutResult />}
-      />
-
-      <Route
-        path="checkout/cancel"
-        element={<CheckoutResult cancelled />}
-      />
+        element={
+          <MarketplaceLanguageProvider>
+            <Outlet />
+          </MarketplaceLanguageProvider>
+        }
+      >
+        <Route index element={<LandingPage />} />
+        <Route path="courses" element={<CourseListing />} />
+        <Route path="courses/:courseId" element={<CourseDetails />} />
+        <Route path="instructors/:instructorId" element={<InstructorProfile />} />
+        <Route path="wishlist" element={<Wishlist />} />
+        <Route path="cart" element={<Cart />} />
+        <Route path="recommendations" element={<Recommendations />} />
+        <Route path="roadmap" element={<Roadmap />} />
+        <Route path="purchase-history" element={<PurchaseHistory />} />
+        <Route path="checkout/success" element={<CheckoutResult />} />
+        <Route path="checkout/failed" element={<CheckoutResult />} />
+        <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+      </Route>
 
       {/* DEV4 - Career & Interview */}
 
       <Route element={<AppShell />}>
+        <Route path="career-paths" element={<CareerPathsPage />} />
+        <Route path="career-paths/:id" element={<CareerPathDetailsPage />} />
 
-        <Route
-          path="career-paths"
-          element={<CareerPathsPage />}
-        />
+        <Route path="career-analysis" element={<CareerAnalysisPage />} />
+        <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
+        <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
 
-        <Route
-          path="career-paths/:id"
-          element={<CareerPathDetailsPage />}
-        />
-
-        <Route
-          path="career-analysis"
-          element={<CareerAnalysisPage />}
-        />
-
-        <Route
-          path="career-analysis/history"
-          element={<AnalysisHistoryPage />}
-        />
-
-        <Route
-          path="career-analysis/:id"
-          element={<AnalysisDetailsPage />}
-        />
-
-        <Route
-          path="mock-interviews"
-          element={<MockInterviewPage />}
-        />
-
-        <Route
-          path="mock-interviews/history"
-          element={<InterviewHistoryPage />}
-        />
-
-        <Route
-          path="mock-interviews/:id"
-          element={<InterviewSessionPage />}
-        />
-
+        <Route path="mock-interviews" element={<MockInterviewPage />} />
+        <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
+        <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
       </Route>
 
       {/* DEV3 - Instructor */}
@@ -144,7 +89,7 @@ export default function AppRoutes() {
           <Suspense
             fallback={
               <p role="status" lang="ar" dir="rtl">
-                جاري تحميل لوحة المدرّب...
+                جاري تحميل مساحة المدرّب...
               </p>
             }
           >
@@ -161,7 +106,7 @@ export default function AppRoutes() {
           <Suspense
             fallback={
               <p role="status" lang="ar" dir="rtl">
-                جاري تحميل لوحة الطالب...
+                جاري تحميل مساحة الطالب...
               </p>
             }
           >

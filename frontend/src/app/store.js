@@ -24,7 +24,6 @@ export const store = configureStore({
   reducer: {
     career: careerReducer,
     analysis: analysisReducer,
-
     landing,
     catalog,
     courseDetails,

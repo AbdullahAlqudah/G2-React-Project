@@ -32,35 +32,60 @@ class StudentCareerProgress
         return hash('sha256', json_encode($step, JSON_THROW_ON_ERROR));
     }
 
-    private function describe(Roadmap $roadmap, User $student): array
+    // null denotes an invalid schema; [] is an independent practice step.
+    private function courseIds(array $step): ?array
+    {
+        $ids = $step['course_ids'] ?? (isset($step['course_id']) ? [$step['course_id']] : []);
+        if (! is_array($ids) || ! array_is_list($ids)) {
+            return null;
+        }
+        foreach ($ids as $id) {
+            if (! is_int($id) && ! is_string($id)) {
+                return null;
+            }
+            if (filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false) {
+                return null;
+            }
+        }
+
+        return array_values(array_unique(array_map('intval', $ids)));
+    }
+
+    public function describe(Roadmap $roadmap, User $student): array
     {
         $raw = $roadmap->steps;
         $steps = [];
         $supported = is_array($raw) && array_is_list($raw);
         $statuses = [];
         if ($supported) {
-            $courseIds = collect($raw)->filter(fn ($step) => is_array($step) && isset($step['course_id'])
-                && filter_var($step['course_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) !== false)
-                ->pluck('course_id')->unique()->values()->all();
+            $courseIds = collect($raw)->flatMap(fn ($step) => is_array($step) ? ($this->courseIds($step) ?? []) : [])
+                ->unique()->values()->all();
             $statuses = $this->overview->eligible($student)->whereIn('course_id', $courseIds)
                 ->get(['course_id', 'status', 'completed_at'])->keyBy('course_id');
             foreach ($raw as $index => $step) {
                 if (! is_array($step) || ! is_string($step['title'] ?? null) || trim($step['title']) === ''
                     || ! in_array($step['status'] ?? 'pending', self::STATUSES, true)
-                    || (isset($step['course_id']) && filter_var($step['course_id'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) === false)) {
+                    || $this->courseIds($step) === null) {
                     $supported = false;
                     break;
                 }
-                $courseId = isset($step['course_id']) ? (int) $step['course_id'] : null;
-                $enrollment = $courseId !== null ? $statuses->get($courseId) : null;
-                $status = $courseId === null ? ($step['status'] ?? 'pending')
-                    : ($enrollment ? ($enrollment->status === EnrollmentStatus::Completed && $enrollment->completed_at
-                        ? 'completed' : 'in_progress') : 'pending');
+                $linkedIds = $this->courseIds($step);
+                $enrollments = collect($linkedIds)->map(fn ($courseId) => $statuses->get($courseId))->filter()->values();
+                $done = $enrollments->filter(fn ($enrollment) => $enrollment->status === EnrollmentStatus::Completed
+                    && $enrollment->completed_at !== null);
+                // A skill step is complete only once every suggested course is completed.
+                $status = ! $linkedIds ? ($step['status'] ?? 'pending')
+                    : ($done->count() === count($linkedIds) ? 'completed'
+                        : ($enrollments->isNotEmpty() ? 'in_progress' : 'pending'));
+                // Preserve the existing single-course UI contract, preferring unfinished accessible content.
+                $next = $enrollments->first(fn ($enrollment) => $enrollment->status !== EnrollmentStatus::Completed
+                    || $enrollment->completed_at === null) ?? $enrollments->first();
+                $courseId = $next?->course_id ?? ($linkedIds[0] ?? null);
                 $steps[] = [
                     'index' => $index, 'key' => $this->stepKey($step), 'title' => $step['title'],
                     'description' => is_string($step['description'] ?? null) ? $step['description'] : null,
-                    'course_id' => $courseId, 'can_open_course' => $enrollment !== null,
-                    'status' => $status, 'can_update' => $courseId === null,
+                    'course_id' => $courseId, 'can_open_course' => $next !== null,
+                    'status' => $status, 'can_update' => ! $linkedIds,
                 ];
             }
         }
@@ -109,21 +134,14 @@ class StudentCareerProgress
         }, 3);
     }
 
-   public function readiness(User $student): array
-{
-    $path = $student->careerPath()->first();
 
-    $required = $path
-        ? $path->skills()->orderBy('skills.id')->get()
-        : collect();
+    public function placementEvidence(User $student, int $pathId, array $ids): array
+    {
+        $evidence = [];
 
-    $evidence = [];
-
-    // 1. Placement Test Results
-    if ($required->isNotEmpty()) {
-        $ids = $required->pluck('id')
-            ->map(fn ($id) => (int) $id)
-            ->all();
+        if (!$ids) {
+            return $evidence;
+        }
 
         $attempts = QuizAttempt::query()
             ->where('user_id', $student->id)
@@ -133,7 +151,7 @@ class StudentCareerProgress
             ->whereNotNull('submitted_at')
             ->whereHas('quiz', fn (Builder $quiz) =>
                 $quiz->where('type', QuizType::Placement->value)
-                    ->where('career_path_id', $path->id)
+                    ->where('career_path_id', $pathId)
             )
             ->orderByDesc('submitted_at')
             ->orderByDesc('id')
@@ -143,19 +161,19 @@ class StudentCareerProgress
             $meta = $attempt->question_snapshot[0]['_attempt'] ?? null;
 
             if (
-                ! is_array($meta)
+                !is_array($meta)
                 || ($meta['type'] ?? null) !== 'placement'
                 || ($meta['version'] ?? null) !== 1
-                || (int) ($meta['career_path_id'] ?? 0) !== (int) $path->id
+                || (int) ($meta['career_path_id'] ?? 0) !== $pathId
             ) {
                 continue;
             }
 
             foreach (($attempt->skill_scores ?? []) as $row) {
                 if (
-                    ! is_array($row)
+                    !is_array($row)
                     || ($row['evidence_status'] ?? null) !== 'assessed'
-                    || ! is_numeric($row['percentage'] ?? null)
+                    || !is_numeric($row['percentage'] ?? null)
                     || $row['percentage'] < 0
                     || $row['percentage'] > 100
                 ) {
@@ -164,10 +182,7 @@ class StudentCareerProgress
 
                 $skill = (int) ($row['skill_id'] ?? 0);
 
-                if (
-                    in_array($skill, $ids, true)
-                    && ! isset($evidence[$skill])
-                ) {
+                if (in_array($skill, $ids, true) && !isset($evidence[$skill])) {
                     $evidence[$skill] = [
                         'percentage' => (float) $row['percentage'],
                         'attempt_id' => $attempt->id,
@@ -180,117 +195,112 @@ class StudentCareerProgress
                 break;
             }
         }
+
+        return $evidence;
     }
 
-    // 2. Required Skills
-    $skills = $required->map(fn ($skill) => [
-        'skill_id' => $skill->id,
-        'name' => $skill->name,
-        'required_level' => $skill->pivot->required_level,
-        'evidence_status' => isset($evidence[$skill->id])
-            ? 'assessed'
-            : 'unverified',
-        'percentage' => $evidence[$skill->id]['percentage'] ?? null,
-        'attempt_id' => $evidence[$skill->id]['attempt_id'] ?? null,
-        'assessed_at' => $evidence[$skill->id]['assessed_at'] ?? null,
-    ])->values();
+    public function readiness(User $student): array
+    {
+        $path = $student->careerPath()->first();
 
-    // 3. Learning Roadmap Progress
-    $roadmap = $path
-        ? $this->roadmaps($student)
-            ->where('career_path_id', $path->id)
-            ->latest('id')
-            ->first()
-        : null;
+        $required = $path
+            ? $path->skills()->orderBy('skills.id')->get()
+            : collect();
 
-    $progress = $roadmap
-        ? $this->describe($roadmap, $student)['percentage']
-        : null;
+        $evidence = $path
+            ? $this->placementEvidence(
+                $student,
+                $path->id,
+                $required->pluck('id')->map(fn ($id) => (int) $id)->all()
+            )
+            : [];
 
-    $skillScore = $evidence
-        ? array_sum(array_column($evidence, 'percentage')) / count($evidence)
-        : null;
+        $skills = $required->map(fn ($skill) => [
+            'skill_id' => $skill->id,
+            'name' => $skill->name,
+            'required_level' => $skill->pivot->required_level,
+            'evidence_status' => isset($evidence[$skill->id])
+                ? 'assessed'
+                : 'unverified',
+            'percentage' => $evidence[$skill->id]['percentage'] ?? null,
+            'attempt_id' => $evidence[$skill->id]['attempt_id'] ?? null,
+            'assessed_at' => $evidence[$skill->id]['assessed_at'] ?? null,
+        ])->values();
 
-    // 4. AI Mock Interview Results
-    $interview = $path
-        ? AiSession::query()
-            ->where('user_id', $student->id)
-            ->where('career_path_id', $path->id)
-            ->where('type', AiSessionType::MockInterview->value)
-            ->where('status', AiSessionStatus::Completed->value)
-            ->latest('updated_at')
-            ->latest('id')
-            ->first()
-        : null;
-
-    $interviewScore = $interview?->result['evaluation']['final_score'] ?? null;
-
-    $interviewScore = is_numeric($interviewScore)
-        && $interviewScore >= 0
-        && $interviewScore <= 100
-            ? (float) $interviewScore
+        $roadmap = $path
+            ? $this->roadmaps($student)
+                ->where('career_path_id', $path->id)
+                ->latest('id')
+                ->first()
             : null;
 
-    // 5. Career Readiness Calculation
-    $weightedScore = 0;
-    $totalWeight = 0;
+        $progress = $roadmap
+            ? $this->describe($roadmap, $student)['percentage']
+            : null;
 
-    // Placement Test: 50%
-    if ($skillScore !== null) {
-        $weightedScore += $skillScore * 50;
-        $totalWeight += 50;
+        $skillScore = $evidence
+            ? array_sum(array_column($evidence, 'percentage')) / count($evidence)
+            : null;
+
+        $interview = $path
+            ? AiSession::query()
+                ->where('user_id', $student->id)
+                ->where('career_path_id', $path->id)
+                ->where('type', AiSessionType::MockInterview->value)
+                ->where('status', AiSessionStatus::Completed->value)
+                ->latest('updated_at')
+                ->latest('id')
+                ->first()
+            : null;
+
+        $interviewScore = $interview?->result['evaluation']['final_score'] ?? null;
+
+        $interviewScore = is_numeric($interviewScore)
+            && $interviewScore >= 0
+            && $interviewScore <= 100
+                ? (float) $interviewScore
+                : null;
+
+        $weightedScore = 0;
+        $totalWeight = 0;
+
+        if ($skillScore !== null) {
+            $weightedScore += $skillScore * 50;
+            $totalWeight += 50;
+        }
+
+        if ($progress !== null) {
+            $weightedScore += $progress * 30;
+            $totalWeight += 30;
+        }
+
+        if ($interviewScore !== null) {
+            $weightedScore += $interviewScore * 20;
+            $totalWeight += 20;
+        }
+
+        $estimate = $skillScore !== null && $totalWeight > 0
+            ? $weightedScore / $totalWeight
+            : null;
+
+        return [
+            'career_path_id' => $path?->id,
+            'career_path_title' => $path?->title,
+            'score' => $estimate === null ? null : round($estimate, 1),
+            'provisional' => true,
+            'assessment_score' => $skillScore === null ? null : round($skillScore, 1),
+            'roadmap_progress' => $progress,
+            'roadmap_id' => $roadmap?->id,
+            'interview_score' => $interviewScore,
+            'interview_status' => $interviewScore !== null
+                ? 'completed'
+                : 'not_assessed',
+            'assessed_skills' => count($evidence),
+            'required_skills' => $required->count(),
+            'coverage_percentage' => $required->isEmpty()
+                ? null
+                : round(count($evidence) / $required->count() * 100, 1),
+            'skills' => $skills,
+        ];
     }
-
-    // Learning Roadmap: 30%
-    if ($progress !== null) {
-        $weightedScore += $progress * 30;
-        $totalWeight += 30;
-    }
-
-    // AI Mock Interview: 20%
-    if ($interviewScore !== null) {
-        $weightedScore += $interviewScore * 20;
-        $totalWeight += 20;
-    }
-
-    // Missing results are not counted as zero.
-    // Placement evidence is required for readiness.
-    $estimate = $skillScore !== null && $totalWeight > 0
-        ? $weightedScore / $totalWeight
-        : null;
-
-    // 6. Return Results
-    return [
-        'career_path_id' => $path?->id,
-        'career_path_title' => $path?->title,
-
-        'score' => $estimate === null
-            ? null
-            : round($estimate, 1),
-
-        'provisional' => true,
-
-        'assessment_score' => $skillScore === null
-            ? null
-            : round($skillScore, 1),
-
-        'roadmap_progress' => $progress,
-        'roadmap_id' => $roadmap?->id,
-
-        'interview_score' => $interviewScore,
-
-        'interview_status' => $interviewScore !== null
-            ? 'completed'
-            : 'not_assessed',
-
-        'assessed_skills' => count($evidence),
-        'required_skills' => $required->count(),
-
-        'coverage_percentage' => $required->isEmpty()
-            ? null
-            : round(count($evidence) / $required->count() * 100, 1),
-
-        'skills' => $skills,
-    ];
-}
 }

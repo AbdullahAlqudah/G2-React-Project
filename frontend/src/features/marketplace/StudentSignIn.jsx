@@ -1,7 +1,9 @@
+import { useMarketplaceLocale } from './theme/languageContext'
 import { useState } from 'react'
 import { signInForWishlist } from './wishlistSession'
 
 export default function StudentSignIn({ onSuccess }) {
+  const { t } = useMarketplaceLocale()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -23,12 +25,12 @@ export default function StudentSignIn({ onSuccess }) {
   }
   return (
     <form className="wishlist-sign-in" onSubmit={submit}>
-      <h2>Sign in</h2>
-      <p>Sign in with your student account to continue.</p>
-      <label>Email<input type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
-      {error && <p role="alert" className="wishlist-error">{error}</p>}
-      <button className="cp-button" type="submit" disabled={loading}>{loading ? 'Signing in…' : 'Sign in'}</button>
+      <h2>{t("Sign in")}</h2>
+      <p>{t("Sign in with your student account to continue.")}</p>
+      <label>{t("Email")}<input type="email" autoComplete="email" required maxLength={255} value={email} onChange={e => setEmail(e.target.value)} /></label>
+      <label>{t("Password")}<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
+      {error && <p role="alert" className="wishlist-error">{t(error)}</p>}
+      <button className="cp-button" type="submit" disabled={loading}>{loading ? t('Signing in…') : t('Sign in')}</button>
     </form>
   )
 }
