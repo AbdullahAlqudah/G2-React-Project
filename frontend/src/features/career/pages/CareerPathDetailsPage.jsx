@@ -109,9 +109,35 @@ export default function CareerPathDetailsPage() {
               </button>
 
               {isSelected && (
-                <p className="career-success">
-                  {trUi("تم تحديد هدفك المهني.")}
-                </p>
+                <>
+                  <p className="career-success">
+                    {trUi("تم تحديد هدفك المهني.")}
+                  </p>
+
+                  <div className="career-next-steps">
+                    <h3>{trUi("خطوتك التالية")}</h3>
+
+                    <div className="career-next-actions">
+                      <Link to="/career-analysis">
+                        {trUi(
+                          user.has_cv
+                            ? "تحليل الفجوة المهارية"
+                            : "رفع السيرة الذاتية",
+                        )}
+                      </Link>
+
+                      <Link to="/roadmap">{trUi("الخطة التعليمية")}</Link>
+
+                      <Link to="/recommendations">
+                        {trUi("توصيات الدورات")}
+                      </Link>
+
+                      <Link to="/mock-interviews">
+                        {trUi("المقابلة التدريبية")}
+                      </Link>
+                    </div>
+                  </div>
+                </>
               )}
             </div>
 

@@ -275,3 +275,41 @@
     font-size: 24px;
   }
 }
+.career-next-steps {
+  margin-top: 24px;
+  padding-top: 24px;
+  border-top: 1px solid var(--theme-border);
+}
+
+.career-next-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.career-next-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 20px;
+  min-height: 44px;
+  border: 1px solid var(--theme-border);
+  border-radius: 8px;
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: center;
+}
+
+.career-next-actions a:hover {
+  background: var(--theme-soft);
+  border-color: var(--theme-accent);
+}
+
+@media (max-width: 600px) {
+  .career-next-actions {
+    grid-template-columns: 1fr;
+  }
+}
