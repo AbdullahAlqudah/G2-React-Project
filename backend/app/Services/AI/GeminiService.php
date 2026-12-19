@@ -12,16 +12,22 @@ class GeminiService
         string $prompt,
         array $schema
     ): array {
-        $apiKey = config('services.gemini.key');
-        $model = config('services.gemini.model');
+        return $this->generateStructuredJson($prompt, $schema);
+    }
 
-        if (blank($apiKey) || blank($model)) {
+    // Keep the schema-based call distinct from DEV 4's attachment-based generateJson call when merging.
+    public function generateStructuredJson(string $prompt, array $schema): array
+    {
+        $apiKey = config('services.gemini.key');
+        $model = $this->structuredModel();
+
+        if (blank($apiKey) || $model === null) {
             throw new RuntimeException(
                 'Gemini configuration is missing.'
             );
         }
 
-        if (!preg_match('/^[a-zA-Z0-9._-]+$/', $model)) {
+        if (! preg_match('/^[a-zA-Z0-9._-]+$/', $model)) {
             throw new RuntimeException(
                 'Invalid Gemini model configuration.'
             );
@@ -57,10 +63,10 @@ class GeminiService
                 ],
             ]);
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw new RuntimeException(
                 'Gemini request failed with status '
-                . $response->status()
+                .$response->status()
             );
         }
 
@@ -90,12 +96,24 @@ class GeminiService
             JSON_THROW_ON_ERROR
         );
 
-        if (!is_array($result)) {
+        if (! is_array($result)) {
             throw new RuntimeException(
                 'Invalid Gemini response format.'
             );
         }
 
         return $result;
+    }
+
+    public function supportsStructuredGeneration(): bool
+    {
+        return filled(config('services.gemini.key')) && $this->structuredModel() !== null;
+    }
+
+    private function structuredModel(): ?string
+    {
+        $models = [config('services.gemini.model'), ...(array) config('services.gemini.models', [])];
+
+        return collect($models)->first(fn ($model) => is_string($model) && filled($model));
     }
 }
