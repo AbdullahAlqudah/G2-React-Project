@@ -1,5 +1,5 @@
 .catalog-page { margin-top: 0; margin-bottom: auto; min-height: 100vh; }
-.catalog-intro { background: #f1eeff; padding: 32px 38px; border-radius: 22px; margin-bottom: 34px; }
+.catalog-intro { background: #edf4ff; padding: 32px 38px; border-radius: 22px; margin-bottom: 34px; }
 .market-landing .catalog-intro h1 { font-size: clamp(36px, 5vw, 59px); margin: 0 0 12px; }
 .catalog-layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 28px; align-items: start; }
 .catalog-form { border: 1px solid var(--edge); padding: 18px; border-radius: 16px; }
@@ -10,7 +10,7 @@
 .catalog-form fieldset:disabled, .catalog-pagination button:disabled { opacity: .55; }
 .catalog-field { display: grid; gap: 5px; font-size: 14px; font-weight: 600; min-width: 0; }
 .market-landing .catalog-field input, .market-landing .catalog-field select {
-  min-width: 0; width: 100%; padding: 10px 9px; border: 1px solid #d7d4e2;
+  min-width: 0; width: 100%; padding: 10px 9px; border: 1px solid #cbdaf0;
   border-radius: 9px; background: white; color: var(--ink); font: 14px/1.4 "Segoe UI", Arial, sans-serif;
 }
 .market-landing .catalog-field select { appearance: auto; }
