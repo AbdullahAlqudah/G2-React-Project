@@ -84,11 +84,11 @@ export function CvPage() {
   async function download() {
     await action.run(async()=>{const response=await api.get('/profile/cv',{responseType:'blob'});const url=URL.createObjectURL(response.data);const link=document.createElement('a');link.href=url;const header=response.headers['content-disposition']||'';const match=header.match(/filename="?([^";]+)"?/i);link.download=match?.[1]||'CV';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'تم تجهيز الملف.')
   }
-  return <ProfileFrame title="إدارة السيرة الذاتية" subtitle="حمّل ملفاً حديثاً أو احذف النسخة المحفوظة." sideTitle="السيرة الذاتية" icon={FileText} points={['الملفات المقبولة PDF وDOC وDOCX.','ملفك خاص ولا يظهر للعامة.','يمكنك حذف الملف في أي وقت.']}>
+  return <ProfileFrame title="إدارة السيرة الذاتية" subtitle="حمّل ملفاً حديثاً أو احذف النسخة المحفوظة." sideTitle="السيرة الذاتية" icon={FileText} points={['الملفات المقبولة PDF فقط، بحجم أقصى 5 MB.','ملفك خاص ولا يظهر للعامة.','يمكنك حذف الملف في أي وقت.']}>
     <div className="cp-stack">
       <Field label="السيرة الحالية" value={user?.has_cv?'ملف محفوظ':'لا يوجد ملف'} icon={FileText} readOnly/>
       {user?.has_cv&&<Button variant="secondary" onClick={download} disabled={action.busy}>تنزيل الملف</Button>}
-      <FileField label="استبدال الملف" accept=".pdf,.doc,.docx" disabled={action.busy} onFile={setFile}/>{file&&<span>{file.name}</span>}
+      <FileField label="استبدال الملف" accept=".pdf" disabled={action.busy} onFile={setFile}/>{file&&<span>{file.name}</span>}
       <Field label="الخصوصية" value="خاص بحسابك فقط" icon={Lock} readOnly/>
       <Notice error={action.error} success={action.message}/>
       {confirm?<div className="cp-confirm-inline"><p>هل تريد حذف السيرة الذاتية؟</p><Button variant="danger" disabled={action.busy} onClick={()=>action.run(async()=>{await action.write({url:'/profile/cv',method:'DELETE'}).unwrap();await action.refreshUser();navigate('/profile/cv/deleted')})}>تأكيد الحذف</Button><Button variant="secondary" onClick={()=>setConfirm(false)}>إلغاء</Button></div>:<div className="cp-form-actions"><Button disabled={!file||action.busy} onClick={()=>action.run(async()=>{if(!file.size||file.size>5*1024*1024)throw {message:'الحد الأقصى 5 MB.'};const data=new FormData();data.append('cv',file);await action.write({url:'/profile/cv',method:'POST',data}).unwrap();await action.refreshUser();setFile(null)},'تم رفع الملف.')}>حفظ النسخة الجديدة</Button><Button variant="secondary" disabled={!user?.has_cv||action.busy} onClick={()=>setConfirm(true)}>حذف الملف</Button></div>}
