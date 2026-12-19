@@ -69,7 +69,8 @@ export default function Cart() {
     } catch { /* Redux provides the error state. */ }
   }
   const [params] = useSearchParams()
-  const courseId = params.get(t('course'))
+  const courseId = params.get('course')
+
   const returnCourse = courseId && /^[1-9][0-9]{0,18}$/.test(courseId) ? courseId : null
   return (
     <div className="market-landing cart-page">

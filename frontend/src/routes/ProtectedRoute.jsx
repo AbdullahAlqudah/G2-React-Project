@@ -16,10 +16,10 @@ export default function ProtectedRoute({ roles, verified = true, approved = fals
   if (!initialized || (loading && !user)) return <div className="cp1"><Loading /></div>
   if (!user) {
     const portal = roles?.length === 1 && ['admin','student','instructor'].includes(roles[0]) ? '/login/'+roles[0] : '/login'
-    return <Navigate to={portal} state={{ from: location.pathname }} replace />
+    return <Navigate to={portal} state={{ from: location.pathname + location.search + location.hash }} replace />
   }
   if (user.status !== 'active') return <Navigate to="/account-unavailable" replace />
-  if (verified && !user.email_verified) return <Navigate to="/verify-email" replace />
+  if (verified && !user.email_verified) return <Navigate to={homeForUser(user)} state={{ from: location.pathname + location.search + location.hash }} replace />
   if (roles && !roles.includes(user.role)) return <Navigate to={homeForUser(user)} replace />
   if (approved && user.role === 'instructor' && user.instructor_status !== 'approved') return <Navigate to="/instructor-status" replace />
   return <Outlet />

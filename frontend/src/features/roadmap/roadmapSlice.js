@@ -6,7 +6,7 @@ const request = method => async (_, { signal, rejectWithValue }) => {
   try {
     const response = method === 'get'
       ? await api.get(url, { signal, timeout: 10000 })
-      : await api.post(url, {}, { signal, timeout: 90000 })
+      : await api.post(url, {}, { signal, timeout: 200000 })
     const data = response.data.data
     if (!Array.isArray(data?.context?.skills) || (data.roadmap !== null && !Array.isArray(data.roadmap?.steps))) throw new Error('Invalid roadmap')
     return data

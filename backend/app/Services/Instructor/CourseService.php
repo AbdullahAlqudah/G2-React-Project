@@ -17,6 +17,30 @@ use Throwable;
 
 class CourseService
 {
+    public function requestApproval(Course $course): Course
+{
+    return $this->edit($course, function (Course $locked): Course {
+        abort_unless(
+            $locked->status === CourseStatus::Suspended,
+            409,
+            'Only suspended courses can request re-approval.'
+        );
+
+        if (! $locked->sections()->whereHas('lessons')->exists()) {
+            throw ValidationException::withMessages([
+                'sections' => 'Add a lesson before requesting approval.',
+            ]);
+        }
+
+        $locked->forceFill([
+            'status' => CourseStatus::PendingApproval,
+            'approval_requested_at' => now(),
+            'approval_rejection_reason' => null,
+        ])->save();
+
+        return $locked->refresh();
+    });
+}
     public function save(User $instructor, array $data, ?Course $course = null): Course
     {
         $persist = function (Course $target) use ($data): Course {
@@ -39,34 +63,60 @@ class CourseService
     }
 
     public function edit(Course $course, Closure $action): mixed
-    {
-        return DB::transaction(function () use ($course, $action) {
-            $locked = Course::query()->lockForUpdate()->findOrFail($course->id);
-            abort_if($locked->status === CourseStatus::Suspended, 409, 'This course is suspended by an admin.');
+{
+    return DB::transaction(function () use ($course, $action) {
+        $locked = Course::query()
+            ->lockForUpdate()
+            ->findOrFail($course->id);
 
-            return $action($locked);
-        });
-    }
+        abort_if(
+            $locked->status === CourseStatus::PendingApproval,
+            409,
+            'This course is awaiting admin approval.'
+        );
+
+        return $action($locked);
+    });
+}
 
     public function transition(Course $course, CourseStatus $status): Course
-    {
-        return $this->edit($course, function (Course $locked) use ($status): Course {
-            if ($locked->status === $status) {
-                return $locked;
-            }
+{
+    return $this->edit($course, function (Course $locked) use ($status): Course {
+        abort_if(
+            $locked->status === CourseStatus::Suspended,
+            409,
+            'This course requires admin approval before publishing.'
+        );
 
-            if ($status === CourseStatus::Published && ! $locked->sections()->whereHas('lessons')->exists()) {
-                throw ValidationException::withMessages(['sections' => 'Add a lesson before publishing the course.']);
-            }
+        abort_unless(
+            in_array($status, [
+                CourseStatus::Draft,
+                CourseStatus::Published,
+            ], true),
+            409,
+            'Invalid course status.'
+        );
 
-            $locked->update(['status' => $status]);
-            event($status === CourseStatus::Published
-                ? new CoursePublished($locked->id)
-                : new CourseUnpublished($locked->id));
-
+        if ($locked->status === $status) {
             return $locked;
-        });
-    }
+        }
+
+        if ($status === CourseStatus::Published &&
+            ! $locked->sections()->whereHas('lessons')->exists()) {
+            throw ValidationException::withMessages([
+                'sections' => 'Add a lesson before publishing the course.',
+            ]);
+        }
+
+        $locked->update(['status' => $status]);
+
+        event($status === CourseStatus::Published
+            ? new CoursePublished($locked->id)
+            : new CourseUnpublished($locked->id));
+
+        return $locked;
+    });
+}
 
     public function thumbnail(Course $course, UploadedFile $file): Course
     {

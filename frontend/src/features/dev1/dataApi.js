@@ -1,16 +1,14 @@
 import { createApi } from '@reduxjs/toolkit/query/react'
 import { api } from '../../services/api'
-import { clearSession } from '../auth/authSlice'
 
 // Keep the shared Axios client and Sanctum session cookie. No tokens in localStorage.
 export const dev1Api = createApi({
   reducerPath: 'dev1Api',
-  baseQuery: async ({ url, method = 'GET', data, params }, { signal, dispatch }) => {
+  baseQuery: async ({ url, method = 'GET', data, params }, { signal }) => {
     try {
       const response = await api.request({ url, method, data, params, signal })
       return { data: response.data }
     } catch (error) {
-      if (error.status === 401) dispatch(clearSession())
       return { error: { status: error.status ?? 'NETWORK_ERROR', message: error.message, errors: error.errors || {} } }
     }
   },
@@ -22,7 +20,7 @@ export const dev1Api = createApi({
     }),
     write: builder.mutation({
       query: args => args,
-      invalidatesTags: (result, error, { url }) => error ? [] : [url.startsWith('/profile') ? 'Profile' : 'AdminData'],
+      invalidatesTags: (_result, error, { url }) => error && url !== '/admin/ai-insights/generate' ? [] : [url.startsWith('/profile') ? 'Profile' : 'AdminData'],
     }),
   }),
 })

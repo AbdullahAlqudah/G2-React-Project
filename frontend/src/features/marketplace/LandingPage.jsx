@@ -22,7 +22,7 @@ function Hero() {
         <p>{t("Explore courses, see which skills a role requires, and practice for your next interview.")}</p>
         <div className="cp-actions">
           <Link className="cp-button" to="/roadmap">{t("Build my learning plan")} <ArrowUpRight size={17} /></Link>
-          <a href="#paths">{t("View career paths")} <ArrowRight size={17} /></a>
+          <Link to="/career-paths">{t("View career paths")} <ArrowRight size={17} /></Link>
         </div>
       </div>
       <img src={illustration} alt="" width="520" height="380" />
@@ -59,6 +59,7 @@ function CareerPaths({ paths }) {
                 <ChevronDown className="cp-path-chevron" size={18} aria-hidden="true" />
               </summary>
               <p dir="auto">{path.description}</p>
+              <Link to={'/career-paths/' + path.id}>{t("View career paths")}</Link>
               {path.skills.length > 0 && <ul>{path.skills.map((name) => <li key={name}><bdi>{name}</bdi></li>)}</ul>}
             </details>
           )
@@ -123,8 +124,8 @@ function LearningTools() {
       <div className="cp-grid">
         <article><Sparkles /><h3><Link to="/recommendations">{t("Course recommendations")}</Link></h3><p>{t("Find free and paid courses that match your skills and career goal.")}</p><Link to="/recommendations">{t("Get recommendations")} <ArrowRight size={16} /></Link></article>
         <article><Route /><h3><Link to="/roadmap">{t("Personalized Roadmap")}</Link></h3><p>{t("See how the skills you need fit into a learning plan for your target role.")}</p><Link to="/roadmap">{t("View learning roadmap")} <ArrowRight size={16} /></Link></article>
-        <article><BookOpen /><h3>{t("AI Study Assistant")}</h3><p>{t("Ask for examples and explanations while you work through a lesson.")}</p></article>
-        <article><MessagesSquare /><h3>{t("AI Mock Interview")}</h3><p>{t("Practice answering job-specific questions and get feedback on your answers.")}</p></article>
+        <article><BookOpen /><h3><Link to="/student/courses">{t("AI Study Assistant")}</Link></h3><p>{t("Ask for examples and explanations while you work through a lesson.")}</p></article>
+        <article><MessagesSquare /><h3><Link to="/mock-interviews">{t("AI Mock Interview")}</Link></h3><p>{t("Practice answering job-specific questions and get feedback on your answers.")}</p></article>
       </div>
     </section>
   )

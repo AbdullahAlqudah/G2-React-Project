@@ -1,10 +1,4 @@
 import { uiLocale } from '../../components/common/displayFormats.js'
-import { api } from '../../services/api'
-
-export async function getStudentProfile() {
-  const response = await api.get('/user')
-  return response.data.data ?? response.data
-}
 
 export function errorMessage(error) {
   const message = error?.message || (typeof error === 'string' ? error : '')

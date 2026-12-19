@@ -17,7 +17,6 @@ export const studentApi = createApi({
   refetchOnMountOrArgChange: true,
   tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory', 'CourseCompletion', 'Certificates', 'CareerProgress', 'Roadmaps', 'StudyChat'],
   endpoints: (build) => ({
-    studentAccount: build.query({ query: () => ({ url: '/user' }) }),
     studentDashboard: build.query({
       query: () => ({ url: '/student/dashboard' }),
       providesTags: ['StudentDashboard'],
@@ -149,7 +148,7 @@ export const studentApi = createApi({
 })
 
 export const {
-  useStudentAccountQuery, useStudentDashboardQuery, useStudentCoursesQuery,
+  useStudentDashboardQuery, useStudentCoursesQuery,
   useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery, useSaveLessonProgressMutation,
   usePlacementOverviewQuery, usePlacementHistoryQuery, usePlacementAttemptQuery,
   useStartPlacementMutation, useSavePlacementAnswerMutation, useSubmitPlacementMutation,
@@ -159,9 +158,3 @@ export const {
   useStudentCertificatesQuery, useStudentCertificateQuery, useCareerProgressQuery, useStudentRoadmapsQuery, useUpdateRoadmapStepMutation,
   useStudyHistoryQuery, useSendStudyMessageMutation, useClearStudyHistoryMutation, useGradeCourseAttemptMutation, useGradePlacementAttemptMutation,
 } = studentApi
-
-export async function loginStudent(fields) {
-  const appUrl = api.defaults.baseURL.replace(/\/api\/?$/, '')
-  await api.get('/sanctum/csrf-cookie', { baseURL: appUrl })
-  return api.post('/auth/login', fields)
-}

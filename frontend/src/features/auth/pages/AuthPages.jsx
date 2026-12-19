@@ -1,11 +1,19 @@
 import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { Link, Navigate, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useNavigate,
+  useSearchParams,
+  useLocation,
+} from 'react-router-dom'
 import { Mail, UserRound, GraduationCap, Presentation, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react'
 import { authService } from '../authService'
 import { login, logout, selectAuthInitialized, selectAuthLoading, selectCurrentUser, updateAuthUser } from '../authSlice'
 import { homeForUser } from '../../../routes/homeForUser'
+import { loginDestination, verificationPath } from '../../../routes/loginDestination'
 import { Button, Field, LinkButton, Loading, Notice } from '../../dev1/ui'
 import { roleLabels } from '../../dev1/formatters'
 import careerMap from '../../../assets/dev1/career-map.png'
@@ -59,58 +67,170 @@ const loginPortals = {
 
 export function LoginChoicePage() {
   const { t: trUi } = useUiLocale()
-
-  return <GuestOnly><AuthFrame title={trUi("تسجيل الدخول")} subtitle={trUi("اختر بوابة تسجيل الدخول المناسبة لحسابك.")}>
+  const location = useLocation()
+  return <GuestOnly><AuthFrame title="تسجيل الدخول" subtitle="اختر بوابة تسجيل الدخول المناسبة لحسابك.">
     <div className="cp-stack">
       {Object.entries(loginPortals).filter(([role]) => role !== 'admin').map(([role, portal]) => {
         const Icon = portal.icon
-        return <LinkButton key={role} to={'/login/'+role} variant="secondary"><Icon size={20}/>{trUi(portal.title)}</LinkButton>
+        return <LinkButton key={role} to={'/login/'+role} state={location.state} variant="secondary"><Icon size={20}/>{trUi(portal.title)}</LinkButton>
       })}
       <LinkButton to="/register" variant="primary">{trUi("إنشاء حساب جديد")}</LinkButton>
     </div>
   </AuthFrame></GuestOnly>
 }
-
 export function LoginPage({ role = 'student' }) {
   const { t: trUi } = useUiLocale()
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const location = useLocation()
 
-  const dispatch = useDispatch(), navigate = useNavigate()
   const user = useSelector(selectCurrentUser)
   const initialized = useSelector(selectAuthInitialized)
-  const { values, onChange } = useFields({ email: '', password: '' })
-  const action = useAction()
   const loading = useSelector(selectAuthLoading)
+
+  const { values, onChange } = useFields({
+    email: '',
+    password: '',
+  })
+
+  const action = useAction()
   const portal = loginPortals[role]
+
+  function destinationFor(account) {
+    return loginDestination(account, location.state?.from)
+  }
+
   async function submit(e) {
     e.preventDefault()
+    if (loading || action.busy) return
+
     await action.run(async () => {
-      // Never send the selected portal as a claimed user role.
       const authenticated = await dispatch(login(values)).unwrap()
-      if (authenticated.role === role) navigate(homeForUser(authenticated), { replace:true })
+
+      if (authenticated.role === role) {
+        navigate(destinationFor(authenticated), {
+          replace: true,
+          state: location.state,
+        })
+      }
     })
   }
-  if (!initialized) return <Loading/>
-  if (user?.role === role) return <Navigate to={homeForUser(user)} replace/>
-  // The session is valid for the actual account, not for the selected portal.
-  // Do not clear a real server session locally or grant access to a different role.
-  if (user) return <AuthFrame title={trUi(portal.title)} subtitle={trUi("نوع الحساب لا يتطابق مع بوابة تسجيل الدخول.")}>
-    <div className="cp-stack">
-      <Notice error={trUi("أنت مسجّل دخول بحساب ")+(roleLabels[user.role]||user.role)+trUi(". لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.")}/>
-      <LinkButton to={homeForUser(user)} variant="primary">{trUi("متابعة إلى حسابي")}</LinkButton>
-      <Notice error={action.error}/>
-      <Button variant="secondary" disabled={action.busy||loading} onClick={()=>action.run(async()=>{await dispatch(logout()).unwrap();navigate('/login/'+role,{replace:true})})}>{trUi("تسجيل الخروج لتبديل الحساب")}</Button>
-    </div>
-  </AuthFrame>
-  return <AuthFrame title={trUi(portal.title)} subtitle={trUi(portal.subtitle)}>
-    <form onSubmit={submit} className="cp-stack">
-      <Field label={trUi("البريد الإلكتروني")} name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required autoComplete="email" error={action.error?.errors?.email} />
-      <Field label={trUi("كلمة المرور")} name="password" type="password" value={values.password} onChange={onChange} required autoComplete="current-password"/>
-      <Link className="cp-forgot" to={'/forgot-password?role='+role}>{trUi("نسيت كلمة المرور؟")}</Link><Notice error={action.error}/>
-      <Button disabled={loading || action.busy}>{trUi(portal.title)}</Button>
-      {role!=='admin'&&<LinkButton to={'/register?role='+role}>{trUi("إنشاء حساب جديد")}</LinkButton>}
-      <LinkButton to="/login">{trUi("اختيار بوابة دخول أخرى")}</LinkButton>
-    </form>
-  </AuthFrame>
+
+  async function handleLogout() {
+    await action.run(async () => {
+      await dispatch(logout()).unwrap()
+
+      navigate('/login/' + role, {
+        replace: true,
+        state: location.state,
+      })
+    })
+  }
+
+  if (!initialized) {
+    return <Loading />
+  }
+
+  if (user?.role === role) {
+    return <Navigate to={destinationFor(user)} state={location.state} replace />
+  }
+
+  if (user) {
+    return (
+      <AuthFrame
+        title={trUi(portal.title)}
+        subtitle="نوع الحساب لا يتطابق مع بوابة تسجيل الدخول."
+      >
+        <div className="cp-stack">
+          <Notice
+            error={
+              trUi('أنت مسجّل دخول بحساب ') +
+              trUi(roleLabels[user.role] || user.role) +
+              trUi('. لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.')
+            }
+          />
+
+          <LinkButton
+            to={homeForUser(user)}
+            variant="primary"
+          >
+            {trUi('متابعة إلى حسابي')}
+          </LinkButton>
+
+          <Notice error={action.error} />
+
+          <Button
+            variant="secondary"
+            disabled={action.busy || loading}
+            onClick={handleLogout}
+          >
+            {trUi('تسجيل الخروج لتبديل الحساب')}
+          </Button>
+        </div>
+      </AuthFrame>
+    )
+  }
+
+  return (
+    <AuthFrame
+      title={trUi(portal.title)}
+      subtitle={portal.subtitle}
+    >
+      <form onSubmit={submit} className="cp-stack">
+
+        <Field
+          label="البريد الإلكتروني"
+          name="email"
+          type="email"
+          icon={Mail}
+          value={values.email}
+          onChange={onChange}
+          required
+          autoComplete="email"
+          error={action.error?.errors?.email}
+        />
+
+        <Field
+          label="كلمة المرور"
+          name="password"
+          type="password"
+          value={values.password}
+          onChange={onChange}
+          required
+          autoComplete="current-password"
+        />
+
+        <Link
+          className="cp-forgot"
+          to={'/forgot-password?role=' + role}
+        >
+          {trUi('نسيت كلمة المرور؟')}
+        </Link>
+
+        <Notice error={action.error} />
+        {action.error?.errors?.email?.includes('Please verify your email address before signing in.') && (
+          <LinkButton to={verificationPath(values.email)} state={location.state}>
+            {trUi('تفعيل البريد الإلكتروني')}
+          </LinkButton>
+        )}
+
+        <Button disabled={loading || action.busy}>
+          {trUi(portal.title)}
+        </Button>
+
+        {role !== 'admin' && (
+          <LinkButton to={'/register?role=' + role}>
+            {trUi('إنشاء حساب جديد')}
+          </LinkButton>
+        )}
+
+        <LinkButton to="/login" state={location.state}>
+          {trUi('اختيار بوابة دخول أخرى')}
+        </LinkButton>
+
+      </form>
+    </AuthFrame>
+  )
 }
 
 export function RegisterPage() {
@@ -124,7 +244,7 @@ export function RegisterPage() {
     e.preventDefault()
 
     if (values.password !== values.password_confirmation) {
-      action.setError({ message: 'Passwords do not match.' })
+      action.setError({ message: 'كلمتا المرور غير متطابقتين.' })
       return
     }
 
@@ -190,8 +310,12 @@ export function VerifyEmailPage() {
   const { t: trUi } = useUiLocale()
 
   const [params] = useSearchParams()
-  const email = params.get('email') || ''
-  const { values, onChange } = useFields({ code: '' })
+  const location = useLocation()
+  const user = useSelector(selectCurrentUser)
+  const dispatch = useDispatch()
+  const initialized = useSelector(selectAuthInitialized)
+  const { values, onChange } = useFields({ email: params.get('email') || '', code: '' })
+  const email = user?.email || values.email.trim()
   const action = useAction()
   const [message, setMessage] = useState('')
   const [verified, setVerified] = useState(false)
@@ -199,87 +323,54 @@ export function VerifyEmailPage() {
   async function submit(e) {
     e.preventDefault()
     setMessage('')
-
     if (!/^\d{6}$/.test(values.code)) {
-      action.setError({ message: 'Enter the six-digit verification code.' })
+      action.setError({ message: 'أدخل رمز التحقق المكوّن من ستة أرقام.' })
       return
     }
-
     await action.run(async () => {
-      await authService.verifyEmailOtp({
-        email,
-        code: values.code
-      })
-
+      await authService.verifyEmailOtp({ email, code: values.code })
       setVerified(true)
-      setMessage('Your email has been verified successfully.')
+      if (user) dispatch(updateAuthUser(await authService.getCurrentUser()))
     })
   }
 
   async function resend() {
     setMessage('')
-
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) {
+      action.setError({ message: 'أدخل بريداً إلكترونياً صالحاً.' })
+      return
+    }
     await action.run(async () => {
-      const result = await authService.resendEmailOtp(email)
-      setMessage(result.message || 'A new verification code has been sent.')
+      await authService.resendEmailOtp(email)
+      setMessage('إذا كان الحساب بحاجة إلى التحقق فسيُرسل رمز جديد إلى بريدك.')
     })
   }
 
-  if (!email) {
-    return <AuthFrame centered title="Email verification"
-      subtitle="The verification email address is missing.">
-      <LinkButton to="/register" variant="primary">
-        {trUi("Back to registration")}
-      </LinkButton>
-    </AuthFrame>
-  }
-
+  if (!initialized) return <Loading />
+  if (user?.email_verified) return <Navigate to={loginDestination(user, location.state?.from)} replace />
   if (verified) {
-    return <AuthFrame centered centerIcon={CheckCircle2}
-      title="Email verified"
-      subtitle="Your account is ready. Sign in to continue.">
-      <Notice>{trUi(message)}</Notice>
-      <LinkButton to="/login" variant="primary">
-        {trUi("Go to login")}
+    return <AuthFrame centered centerIcon={CheckCircle2} title="تم تفعيل البريد الإلكتروني"
+      subtitle="يمكنك الآن تسجيل الدخول والمتابعة.">
+      <LinkButton to={user ? '/profile' : '/login'} state={location.state} variant="primary">
+        {trUi('المتابعة إلى حسابي')}
       </LinkButton>
+      {user && <Button variant="secondary" disabled={action.busy} onClick={() => action.run(async () => dispatch(updateAuthUser(await authService.getCurrentUser())))}>{trUi('تحديث حالة الحساب')}</Button>}
+      <Notice error={action.error} />
     </AuthFrame>
   }
 
-  return <AuthFrame centered title="Verify your email"
-    subtitle="Enter the six-digit code sent to your email address.">
+  return <AuthFrame centered title="تفعيل البريد الإلكتروني" subtitle="أدخل الرمز المكوّن من ستة أرقام المرسل إلى بريدك.">
     <form className="cp-stack" onSubmit={submit}>
-      <p>{email}</p>
-
-      <Field
-        label="Verification code"
-        name="code"
-        type="text"
-        value={values.code}
-        onChange={onChange}
-        required
-        maxLength={6}
-        autoComplete="one-time-code"
-      />
-
-      <Notice error={action.error}/>
-      {message && <Notice>{trUi(message)}</Notice>}
-
-      <Button disabled={action.busy}>
-        {trUi("Verify email")}
-      </Button>
-
-      <Button
-        type="button"
-        variant="secondary"
-        disabled={action.busy}
-        onClick={resend}
-      >
-        {trUi("Resend verification code")}
-      </Button>
-
-      <LinkButton to="/login">
-        {trUi("Back to login")}
-      </LinkButton>
+      <Field label="البريد الإلكتروني" name="email" type="email" value={email} onChange={onChange} readOnly={!!user} required autoComplete="email" />
+      <Field label="رمز التحقق" name="code" type="text" value={values.code} onChange={onChange}
+        required maxLength={6} inputMode="numeric" autoComplete="one-time-code" dir="ltr" />
+      <Notice error={action.error} success={message} />
+      <Button disabled={action.busy}>{trUi('تفعيل البريد الإلكتروني')}</Button>
+      <Button type="button" variant="secondary" disabled={action.busy} onClick={resend}>{trUi('إعادة إرسال الرمز')}</Button>
+      {user ? <>
+        <Button type="button" variant="secondary" disabled={action.busy} onClick={() => action.run(async () => dispatch(updateAuthUser(await authService.getCurrentUser())))}>{trUi('تحديث حالة التفعيل')}</Button>
+        <Button type="button" variant="secondary" disabled={action.busy} onClick={() => action.run(() => dispatch(logout()).unwrap())}>{trUi('تسجيل الخروج')}</Button>
+      </> : <LinkButton to="/login" state={location.state}>{trUi('العودة لتسجيل الدخول')}</LinkButton>}
     </form>
   </AuthFrame>
 }
@@ -299,4 +390,16 @@ export function InstructorStatusPage() {
 }
 export function AccountUnavailablePage() {
   const { t: trUi } = useUiLocale()
- return <AuthFrame title={trUi("الحساب غير متاح")} subtitle={trUi("تواصل مع إدارة المنصة.")}><ShieldCheck className="cp-big-icon"/><LinkButton to="/login">{trUi("تسجيل الدخول")}</LinkButton></AuthFrame> }
+  const user = useSelector(selectCurrentUser)
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const action = useAction()
+  return <AuthFrame title="الحساب غير متاح" subtitle="تواصل مع إدارة المنصة.">
+    <ShieldCheck className="cp-big-icon" />
+    <Notice error={action.error} />
+    {user ? <Button disabled={action.busy} onClick={() => action.run(async () => {
+      await dispatch(logout()).unwrap()
+      navigate('/login', { replace: true })
+    })}>{trUi('تسجيل الخروج')}</Button> : <LinkButton to="/login">{trUi('تسجيل الدخول')}</LinkButton>}
+  </AuthFrame>
+}

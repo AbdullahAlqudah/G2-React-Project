@@ -9,7 +9,7 @@ export function Heading({title,subtitle,action}) {
   const { t: trUi } = useUiLocale()
 return <div className="cp-page-heading"><div><h1>{trUi(title)}</h1>{subtitle&&<p className="cp-subtitle">{trUi(subtitle)}</p>}</div>{action}</div>}
 export function TextLink({to,children}){return <Link className="cp-text-link" to={to}>{children}</Link>}
-export function QueryContent({query,children}){if(query.isLoading)return <Loading/>;if(query.error)return <Failure error={query.error} retry={query.refetch}/>;return children(query.data?.data,query.data)}
+export function QueryContent({query,children}){if(query.error)return <Failure error={query.error} retry={query.refetch}/>;if(!query.currentData)return <Loading/>;return children(query.currentData.data,query.currentData)}
 export function ListPage({title,subtitle,url,columns,action,filters=[],clientSearch=false,extra}) {
   const { t: trUi } = useUiLocale()
 
@@ -26,7 +26,7 @@ export function ListPage({title,subtitle,url,columns,action,filters=[],clientSea
 }
 export function EditFrame({title,subtitle='راجع البيانات قبل الحفظ. يمكنك الرجوع دون تسجيل أي تعديل.',children,side}){
   const { t: trUi } = useUiLocale()
-return <><Heading title={trUi(title)} subtitle={trUi(subtitle)}/><div className="cp-edit-grid"><div className="cp-panel cp-edit-panel">{children}</div><aside className="cp-edit-side"><h3>{trUi("خيارات إضافية")}</h3>{side}</aside></div></>}
+return <><Heading title={trUi(title)} subtitle={trUi(subtitle)}/><div className="cp-edit-grid"><div className="cp-panel cp-edit-panel">{children}</div>{side&&<aside className="cp-edit-side"><h3>{trUi("خيارات إضافية")}</h3>{side}</aside>}</div></>}
 export function Confirm({title,detail,onCancel,onConfirm,busy,error,positive=false,blocked=false}){
   const { t: trUi } = useUiLocale()
 const Icon=positive?CheckCircle2:AlertTriangle;return <><Heading title={trUi(title)} subtitle={trUi("تأكيد القرار")}/><section className="cp-center-card cp-admin-confirm"><div className={'cp-confirm-icon '+(positive?'cp-positive':'')}><Icon/></div><h2>{trUi(title)}</h2><p>{trUi(detail)}</p><Notice error={error}/><div className="cp-form-actions"><Button variant={positive?'primary':'danger'} disabled={busy||blocked} onClick={onConfirm}>{trUi("تأكيد")}</Button><Button variant="secondary" disabled={busy} onClick={onCancel}>{trUi("عودة")}</Button></div></section></>}

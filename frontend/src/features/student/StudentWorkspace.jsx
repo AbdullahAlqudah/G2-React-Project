@@ -5,7 +5,7 @@ import { useWorkspaceMenu } from '../../components/common/useWorkspaceMenu'
 import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search, ClipboardList, Home, UserRound, LogOut } from 'lucide-react'
+import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search, ClipboardList, Home, UserRound, LogOut, Route as RouteIcon, Sparkles, Mic, Compass, Map, Receipt } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '@fontsource-variable/noto-sans-arabic'
 import '@fontsource-variable/noto-kufi-arabic'
@@ -182,6 +182,12 @@ export default function StudentWorkspace() {
           <NavLink to="/student/quizzes"><ClipboardList size={19} />{trUi("اختبارات الدورات")}</NavLink>
           <NavLink to="/student/progress"><ChartNoAxesColumnIncreasing size={19} />{trUi("تقدّمي المهني")}</NavLink>
           <NavLink to="/student/certificates"><GraduationCap size={19} />{trUi("شهاداتي")}</NavLink>
+        <NavLink to="/career-paths"><RouteIcon size={19}/>{trUi("المسارات المهنية")}</NavLink>
+          <NavLink to="/career-analysis"><Sparkles size={19}/>{trUi("تحليل المهارات")}</NavLink>
+          <NavLink to="/mock-interviews"><Mic size={19}/>{trUi("المقابلات التدريبية")}</NavLink>
+          <NavLink to="/recommendations"><Compass size={19}/>{trUi("توصيات الدورات")}</NavLink>
+          <NavLink to="/roadmap"><Map size={19}/>{trUi("الخطة التعليمية")}</NavLink>
+          <NavLink to="/purchase-history"><Receipt size={19}/>{trUi("سجل المشتريات")}</NavLink>
       </WorkspaceSidebar>
       <div className="sl-stage workspace-stage" tabIndex={0}>
         <header className="sl-top"><div className="workspace-header-start"><WorkspaceMenuButton menu={menu}/><span>{trUi("مساحة الطالب")}</span></div><div className="sl-user"><bdi>{user.name}</bdi><span>{Array.from(user.name || 'S')[0]}</span></div></header>

@@ -13,9 +13,8 @@ const baseQuery = async (config, { signal }) => {
 export const instructorApi = createApi({
   reducerPath: 'instructorApi',
   baseQuery,
-  tagTypes: ['Session', 'Courses', 'Curriculum', 'Quizzes', 'QuestionBank', 'Reports'],
+  tagTypes: ['Courses', 'Curriculum', 'Quizzes', 'QuestionBank', 'Reports'],
   endpoints: (build) => ({
-    account: build.query({ query: () => ({ url: '/user' }), providesTags: ['Session'] }),
     options: build.query({ query: (name) => ({ url: '/instructor/options/' + name }) }),
     courses: build.query({ query: (params) => ({ url: '/instructor/courses', params }), providesTags: ['Courses'] }),
     course: build.query({ query: (id) => ({ url: '/instructor/courses/' + id }), providesTags: ['Courses'] }),
@@ -38,11 +37,6 @@ export const instructorApi = createApi({
 })
 
 export const {
-  useAccountQuery, useOptionsQuery, useCoursesQuery, useCourseQuery, useCurriculumQuery,
+  useOptionsQuery, useCoursesQuery, useCourseQuery, useCurriculumQuery,
   useQuizzesQuery, useQuizQuery, useBankQuery, useReportsQuery, useActionMutation,
 } = instructorApi
-
-export function beginSession() {
-  const appUrl = api.defaults.baseURL.replace(/\/api\/?$/, '')
-  return api.get('/sanctum/csrf-cookie', { baseURL: appUrl })
-}

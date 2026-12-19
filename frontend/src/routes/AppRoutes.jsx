@@ -2,6 +2,8 @@ import { useMarketplaceLocale as useUiLocale } from '../features/marketplace/the
 
 import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
+import { useSelector } from 'react-redux'
+import { selectAuthInitialized, selectCurrentUser } from '../features/auth/authSlice'
 
 import AppShell from '../layouts/AppShell'
 import ProtectedRoute from './ProtectedRoute'
@@ -112,9 +114,12 @@ function NotFoundPage() {
 }
 
 export default function AppRoutes() {
+  const initialized = useSelector(selectAuthInitialized)
+  const user = useSelector(selectCurrentUser)
+  if (!initialized) return <div className="cp1"><Loading /></div>
   return (
     <Suspense fallback={<div className="cp1"><Loading /></div>}>
-      <Routes>
+      <Routes key={user?.id ?? "guest"}>
 
         {/* DEV2 - Marketplace */}
 
@@ -124,17 +129,19 @@ export default function AppRoutes() {
           <Route path="courses/:courseId" element={<CourseDetails />} />
           <Route path="instructors/:instructorId" element={<InstructorProfile />} />
 
-          <Route path="wishlist" element={<Wishlist />} />
-          <Route path="cart" element={<Cart />} />
+          <Route element={<ProtectedRoute roles={['student']} />}>
+            <Route path="wishlist" element={<Wishlist />} />
+            <Route path="cart" element={<Cart />} />
 
-          <Route path="recommendations" element={<Recommendations />} />
-          <Route path="roadmap" element={<Roadmap />} />
+            <Route path="recommendations" element={<Recommendations />} />
+            <Route path="roadmap" element={<Roadmap />} />
 
-          <Route path="purchase-history" element={<PurchaseHistory />} />
+            <Route path="purchase-history" element={<PurchaseHistory />} />
 
-          <Route path="checkout/success" element={<CheckoutResult />} />
-          <Route path="checkout/failed" element={<CheckoutResult />} />
-          <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+            <Route path="checkout/success" element={<CheckoutResult />} />
+            <Route path="checkout/failed" element={<CheckoutResult />} />
+            <Route path="checkout/cancel" element={<CheckoutResult cancelled />} />
+          </Route>
 
         {/* DEV1 - Authentication & Profile */}
 
@@ -218,14 +225,15 @@ export default function AppRoutes() {
           <Route path="career-paths" element={<CareerPathsPage />} />
           <Route path="career-paths/:id" element={<CareerPathDetailsPage />} />
 
-          <Route path="career-analysis" element={<CareerAnalysisPage />} />
-          <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
-          <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
+          <Route element={<ProtectedRoute roles={['student']} />}>
+            <Route path="career-analysis" element={<CareerAnalysisPage />} />
+            <Route path="career-analysis/history" element={<AnalysisHistoryPage />} />
+            <Route path="career-analysis/:id" element={<AnalysisDetailsPage />} />
 
-          <Route path="mock-interviews" element={<MockInterviewPage />} />
-          <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
-          <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
-
+            <Route path="mock-interviews" element={<MockInterviewPage />} />
+            <Route path="mock-interviews/history" element={<InterviewHistoryPage />} />
+            <Route path="mock-interviews/:id" element={<InterviewSessionPage />} />
+          </Route>
         </Route>
 
         {/* DEV3 - Instructor */}

@@ -42,6 +42,7 @@ export const saveCareerGoal = createAsyncThunk(
 const initialState = {
   paths: [],
   selectedPath: null,
+  pathRequestId: null,
   currentGoal: null,
   loading: false,
   saving: false,
@@ -85,20 +86,25 @@ const careerSlice = createSlice({
       })
 
       // Get career path details
-      .addCase(fetchCareerPath.pending, (state) => {
+      .addCase(fetchCareerPath.pending, (state, action) => {
+        state.pathRequestId = action.meta.requestId
         state.loading = true
         state.error = null
         state.selectedPath = null
       })
 
       .addCase(fetchCareerPath.fulfilled, (state, action) => {
+        if (state.pathRequestId !== action.meta.requestId) return
+        state.pathRequestId = null
         state.loading = false
         state.selectedPath = action.payload
       })
 
       .addCase(fetchCareerPath.rejected, (state, action) => {
+        if (state.pathRequestId !== action.meta.requestId) return
+        state.pathRequestId = null
         state.loading = false
-        state.error = action.error.message
+        state.error = action.meta.aborted ? null : action.error.message
       })
 
       // Get current career goal

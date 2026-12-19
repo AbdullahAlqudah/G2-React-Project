@@ -6,7 +6,7 @@ export function homeForUser(user) {
   }
 
   if (!user.email_verified) {
-    return '/verify-email'
+    return '/verify-email' + (user.email ? '?email=' + encodeURIComponent(user.email) : '')
   }
 
   if (user.role === 'admin') {
