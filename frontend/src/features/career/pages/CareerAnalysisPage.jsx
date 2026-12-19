@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
+import { updateAuthUser } from '../../auth/authSlice'
+import { dev1Api } from '../../dev1/dataApi'
 import { History, Sparkles } from 'lucide-react'
 import CvUpload from '../components/CvUpload'
 import CareerPicker from '../components/CareerPicker'
@@ -58,7 +60,11 @@ function AnalysisForm({ profile }) {
   return (
     <div className="cpai-grid-layout">
       <aside className="cpai-stack">
-        <CvUpload hasCv={hasCv} onUploaded={() => { setHasCv(true); setConsent(false) }} disabled={analyzing} onBusyChange={setUploading} />
+        <CvUpload hasCv={hasCv} onUploaded={() => {
+          dispatch(updateAuthUser({ id: profile.id, has_cv: true }))
+          dispatch(dev1Api.util.invalidateTags(['Profile']))
+          setHasCv(true); setConsent(false)
+        }} disabled={analyzing} onBusyChange={setUploading} />
         <div className="cpai-card cpai-stack">
           <h3>كيف يعمل التحليل؟</h3>
           <ol className="cpai-steps">

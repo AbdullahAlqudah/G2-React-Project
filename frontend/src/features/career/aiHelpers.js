@@ -1,10 +1,3 @@
-import { api } from '../../services/api'
-
-export async function getStudentProfile() {
-  const response = await api.get('/user')
-  return response.data.data ?? response.data
-}
-
 export function errorMessage(error) {
   const message = error?.message || (typeof error === 'string' ? error : '')
   if (error?.status === 401) return 'سجّل دخولك بحساب طالب أولاً.'

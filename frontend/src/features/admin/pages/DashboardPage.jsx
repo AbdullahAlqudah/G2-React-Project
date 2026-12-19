@@ -6,7 +6,7 @@ import { LinkButton, Empty } from '../../dev1/ui'
 import { Heading, QueryContent } from '../components/AdminUI'
 export function DashboardPage(){
   const query=useReadQuery({url:'/admin/dashboard'})
-  return <><Heading title="إدارة المنصة" subtitle="راجع طلبات الانضمام والمحتوى قبل نشره." action={<LinkButton to="/admin/ai-insights" variant="primary"><Sparkles size={20}/>تحليل الأداء</LinkButton>}/>
+  return <><Heading title="إدارة المنصة" subtitle="تابع إحصائيات المنصة وطلبات الانضمام وحالة الدورات." action={<LinkButton to="/admin/ai-insights" variant="primary"><Sparkles size={20}/>تحليل الأداء</LinkButton>}/>
     <QueryContent query={query}>{data=>{
       const stats=data?.statistics||{},growth=(data?.user_growth||[]).slice(-6).reverse()
       return <><div className="cp-stat-grid">{[['المستخدمون','total_users',Users],['المدرّبون','total_instructors',UserRoundCheck],['دورات منشورة','published_courses',LibraryBig],['طلبات معلقة','pending_instructors',Clock]].map(([label,key,Icon])=><div className="cp-panel cp-stat" key={key}><div><span>{label}</span><b>{stats[key]??'—'}</b></div><div className="cp-icon-tile"><Icon size={20}/></div></div>)}</div>

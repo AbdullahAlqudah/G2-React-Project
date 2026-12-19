@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom'
+import { selectCurrentUser } from '../../auth/authSlice'
+import { homeForUser } from '../../../routes/homeForUser'
 import { ArrowRight, CheckCircle } from 'lucide-react'
 
 import {
@@ -13,20 +15,32 @@ import '../career.css'
 export default function CareerPathDetailsPage() {
   const { id } = useParams()
   const dispatch = useDispatch()
+  const user = useSelector(selectCurrentUser)
+  const location = useLocation()
+  const navigate = useNavigate()
 
   const {
     selectedPath,
-    currentGoal,
     loading,
     saving,
     error,
   } = useSelector((state) => state.career)
 
   useEffect(() => {
-    dispatch(fetchCareerPath(id))
+    const request = dispatch(fetchCareerPath(id))
+    return () => request.abort()
   }, [dispatch, id])
 
   function handleSelectCareer() {
+    if (!user) {
+      navigate('/login/student', { state: { from: location.pathname + location.search } })
+      return
+    }
+    if (user.role !== 'student') return
+    if (user.status !== 'active' || !user.email_verified) {
+      navigate(homeForUser(user), { state: { from: location.pathname + location.search } })
+      return
+    }
     dispatch(saveCareerGoal(Number(id)))
   }
 
@@ -46,7 +60,7 @@ export default function CareerPathDetailsPage() {
     return level
   }
 
-  const isSelected = currentGoal?.id === Number(id)
+  const isSelected = user?.career_path_id === Number(id)
 
   return (
     <section className="career-page" dir="rtl">
@@ -84,13 +98,15 @@ export default function CareerPathDetailsPage() {
               <button
                 className="career-button"
                 onClick={handleSelectCareer}
-                disabled={saving || isSelected}
+                disabled={saving || isSelected || (!!user && user.role !== 'student')}
               >
                 {saving
                   ? 'جاري الحفظ...'
                   : isSelected
                     ? 'تم اختيار المسار'
-                    : 'اختر هذا المسار'}
+                    : user && user.role !== 'student'
+                      ? 'تحديد المسار متاح للطلاب فقط'
+                      : 'اختر هذا المسار'}
               </button>
 
               {isSelected && (

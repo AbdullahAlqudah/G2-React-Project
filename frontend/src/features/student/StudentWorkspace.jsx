@@ -162,6 +162,12 @@ export default function StudentWorkspace() {
           <NavLink to="/student/quizzes"><ClipboardList size={19} />اختبارات الدورات</NavLink>
           <NavLink to="/student/progress"><ChartNoAxesColumnIncreasing size={19} />تقدّمي المهني</NavLink>
           <NavLink to="/student/certificates"><GraduationCap size={19} />شهاداتي</NavLink>
+          <NavLink to="/career-paths">المسارات المهنية</NavLink>
+          <NavLink to="/career-analysis">تحليل المهارات</NavLink>
+          <NavLink to="/mock-interviews">المقابلات التدريبية</NavLink>
+          <NavLink to="/recommendations">توصيات الدورات</NavLink>
+          <NavLink to="/roadmap">الخطة التعليمية</NavLink>
+          <NavLink to="/purchase-history">سجل المشتريات</NavLink>
         </nav>
         <Link className="sl-home" to="/">الصفحة الرئيسية</Link>
         <Link className="sl-home" to="/profile">

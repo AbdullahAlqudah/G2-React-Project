@@ -41,6 +41,7 @@ export const authService = {
   },
 
   async logout() {
+    await this.initializeCsrf()
     await api.post('/auth/logout')
   },
 
@@ -69,16 +70,19 @@ export const authService = {
   },
 
   async verifyEmailOtp(data) {
+    await this.initializeCsrf()
     const response = await api.post('/auth/email/otp/verify', data)
     return response.data
   },
 
   async resendEmailOtp(email) {
+    await this.initializeCsrf()
     const response = await api.post('/auth/email/otp/resend', { email })
     return response.data
   },
 
   async resendVerification() {
+    await this.initializeCsrf()
     const response = await api.post('/auth/email/resend')
 
     return response.data
