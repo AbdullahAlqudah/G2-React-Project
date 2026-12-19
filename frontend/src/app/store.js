@@ -1,6 +1,6 @@
-
 import {
   configureStore,
+  combineReducers,
   createListenerMiddleware,
   isAnyOf,
 } from '@reduxjs/toolkit'
@@ -38,15 +38,86 @@ import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations from '../features/recommendations/recommendationsSlice'
 import roadmap from '../features/roadmap/roadmapSlice'
 
-// Clear API cache when the authenticated identity changes
+// Authentication events
+const sessionChanged = isAnyOf(
+  clearSession,
+  login.fulfilled,
+  logout.fulfilled
+)
+
+// Combine all reducers
+const appReducer = combineReducers({
+  auth: authReducer,
+
+  career: careerReducer,
+  analysis: analysisReducer,
+
+  landing,
+  catalog,
+  courseDetails,
+  instructorProfile,
+  wishlist,
+  cart,
+  checkout,
+  enrollment,
+  purchaseHistory,
+  studentReview,
+  recommendations,
+  roadmap,
+
+  [dev1Api.reducerPath]: dev1Api.reducer,
+  [instructorApi.reducerPath]: instructorApi.reducer,
+  [studentApi.reducerPath]: studentApi.reducer,
+})
+
+// Reset Redux data when the session changes
+const activeRequests = new Set()
+
+function rootReducer(state, action) {
+  if (state && sessionChanged(action)) {
+    activeRequests.clear()
+
+    state = {
+      auth: state.auth,
+    }
+  }
+
+  const requestId = action.meta?.requestId
+  const requestStatus = action.meta?.requestStatus
+
+  const isAuthAction = action.type.startsWith('auth/')
+
+  const isApiAction = [
+    dev1Api.reducerPath,
+    instructorApi.reducerPath,
+    studentApi.reducerPath,
+  ].some(path => action.type.startsWith(path + '/'))
+
+  if (requestId && !isAuthAction && !isApiAction) {
+    if (requestStatus === 'pending') {
+      activeRequests.add(requestId)
+    }
+
+    if (
+      requestStatus === 'fulfilled' ||
+      requestStatus === 'rejected'
+    ) {
+      if (!activeRequests.has(requestId)) {
+        return state
+      }
+
+      activeRequests.delete(requestId)
+    }
+  }
+
+  return appReducer(state, action)
+}
+
+// Clear RTK Query cache
 const sessionListener = createListenerMiddleware()
 
 sessionListener.startListening({
-  matcher: isAnyOf(
-    clearSession,
-    login.fulfilled,
-    logout.fulfilled
-  ),
+  matcher: sessionChanged,
 
   effect: (_, listener) => {
     listener.dispatch(dev1Api.util.resetApiState())
@@ -56,29 +127,7 @@ sessionListener.startListening({
 })
 
 export const store = configureStore({
-  reducer: {
-    auth: authReducer,
-
-    career: careerReducer,
-    analysis: analysisReducer,
-
-    landing,
-    catalog,
-    courseDetails,
-    instructorProfile,
-    wishlist,
-    cart,
-    checkout,
-    enrollment,
-    purchaseHistory,
-    studentReview,
-    recommendations,
-    roadmap,
-
-    [dev1Api.reducerPath]: dev1Api.reducer,
-    [instructorApi.reducerPath]: instructorApi.reducer,
-    [studentApi.reducerPath]: studentApi.reducer,
-  },
+  reducer: rootReducer,
 
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()

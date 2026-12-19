@@ -42,7 +42,3 @@ export const {
   useQuizzesQuery, useQuizQuery, useBankQuery, useReportsQuery, useActionMutation,
 } = instructorApi
 
-export function beginSession() {
-  const appUrl = api.defaults.baseURL.replace(/\/api\/?$/, '')
-  return api.get('/sanctum/csrf-cookie', { baseURL: appUrl })
-}

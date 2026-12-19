@@ -160,8 +160,3 @@ export const {
   useStudyHistoryQuery, useSendStudyMessageMutation, useClearStudyHistoryMutation, useGradeCourseAttemptMutation, useGradePlacementAttemptMutation,
 } = studentApi
 
-export async function loginStudent(fields) {
-  const appUrl = api.defaults.baseURL.replace(/\/api\/?$/, '')
-  await api.get('/sanctum/csrf-cookie', { baseURL: appUrl })
-  return api.post('/auth/login', fields)
-}

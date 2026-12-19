@@ -61,7 +61,7 @@ export default function Wishlist() {
       setMoveError(error?.message || 'Unable to move course.')
     }
   }
-  const courseId = params.get(t('course'))
+  const courseId = params.get('course')
   const returnCourse = courseId && /^[1-9][0-9]{0,18}$/.test(courseId) ? courseId : null
   return (
     <div className="market-landing wishlist-page">

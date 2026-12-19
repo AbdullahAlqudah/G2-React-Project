@@ -1,6 +1,13 @@
 import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
-import { Link, Navigate, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useNavigate,
+  useSearchParams,
+  useLocation,
+} from 'react-router-dom'
 import { Mail, UserRound, GraduationCap, Presentation, Clock, ShieldCheck, CheckCircle2, Heart, ShoppingCart, Menu } from 'lucide-react'
 import { authService } from '../authService'
 import { login, logout, selectAuthInitialized, selectAuthLoading, selectCurrentUser, updateAuthUser } from '../authSlice'
@@ -77,45 +84,174 @@ export function LoginChoicePage() {
     </div>
   </AuthFrame></GuestOnly>
 }
-
 export function LoginPage({ role = 'student' }) {
-  const dispatch = useDispatch(), navigate = useNavigate()
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const location = useLocation()
+
   const user = useSelector(selectCurrentUser)
   const initialized = useSelector(selectAuthInitialized)
-  const { values, onChange } = useFields({ email: '', password: '' })
-  const action = useAction()
   const loading = useSelector(selectAuthLoading)
+
+  const { values, onChange } = useFields({
+    email: '',
+    password: '',
+  })
+
+  const action = useAction()
   const portal = loginPortals[role]
+
+  const allowedReturnPaths = [
+    '/cart',
+    '/wishlist',
+    '/recommendations',
+    '/roadmap',
+    '/purchase-history',
+  ]
+
+  function destinationFor(account) {
+    const home = homeForUser(account)
+    const from = location.state?.from
+
+    if (account.role !== 'student' || home !== '/student') {
+      return home
+    }
+
+    if (typeof from !== 'string') {
+      return home
+    }
+
+    const pathname = from.split('?')[0]
+
+    return allowedReturnPaths.includes(pathname)
+      ? from
+      : home
+  }
+
   async function submit(e) {
     e.preventDefault()
+
     await action.run(async () => {
-      // Never send the selected portal as a claimed user role.
       const authenticated = await dispatch(login(values)).unwrap()
-      if (authenticated.role === role) navigate(homeForUser(authenticated), { replace:true })
+
+      if (authenticated.role === role) {
+        navigate(destinationFor(authenticated), {
+          replace: true,
+        })
+      }
     })
   }
-  if (!initialized) return <Loading/>
-  if (user?.role === role) return <Navigate to={homeForUser(user)} replace/>
-  // The session is valid for the actual account, not for the selected portal.
-  // Do not clear a real server session locally or grant access to a different role.
-  if (user) return <AuthFrame title={portal.title} subtitle="نوع الحساب لا يتطابق مع بوابة تسجيل الدخول.">
-    <div className="cp-stack">
-      <Notice error={'أنت مسجّل دخول بحساب '+(roleLabels[user.role]||user.role)+'. لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.'}/>
-      <LinkButton to={homeForUser(user)} variant="primary">متابعة إلى حسابي</LinkButton>
-      <Notice error={action.error}/>
-      <Button variant="secondary" disabled={action.busy||loading} onClick={()=>action.run(async()=>{await dispatch(logout()).unwrap();navigate('/login/'+role,{replace:true})})}>تسجيل الخروج لتبديل الحساب</Button>
-    </div>
-  </AuthFrame>
-  return <AuthFrame title={portal.title} subtitle={portal.subtitle}>
-    <form onSubmit={submit} className="cp-stack">
-      <Field label="البريد الإلكتروني" name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required autoComplete="email" error={action.error?.errors?.email} />
-      <Field label="كلمة المرور" name="password" type="password" value={values.password} onChange={onChange} required autoComplete="current-password"/>
-      <Link className="cp-forgot" to={'/forgot-password?role='+role}>نسيت كلمة المرور؟</Link><Notice error={action.error}/>
-      <Button disabled={loading || action.busy}>{portal.title}</Button>
-      {role!=='admin'&&<LinkButton to={'/register?role='+role}>إنشاء حساب جديد</LinkButton>}
-      <LinkButton to="/login">اختيار بوابة دخول أخرى</LinkButton>
-    </form>
-  </AuthFrame>
+
+  async function handleLogout() {
+    await action.run(async () => {
+      await dispatch(logout()).unwrap()
+
+      navigate('/login/' + role, {
+        replace: true,
+        state: location.state,
+      })
+    })
+  }
+
+  if (!initialized) {
+    return <Loading />
+  }
+
+  if (user?.role === role) {
+    return <Navigate to={destinationFor(user)} replace />
+  }
+
+  if (user) {
+    return (
+      <AuthFrame
+        title={portal.title}
+        subtitle="نوع الحساب لا يتطابق مع بوابة تسجيل الدخول."
+      >
+        <div className="cp-stack">
+          <Notice
+            error={
+              'أنت مسجّل دخول بحساب ' +
+              (roleLabels[user.role] || user.role) +
+              '. لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.'
+            }
+          />
+
+          <LinkButton
+            to={homeForUser(user)}
+            variant="primary"
+          >
+            متابعة إلى حسابي
+          </LinkButton>
+
+          <Notice error={action.error} />
+
+          <Button
+            variant="secondary"
+            disabled={action.busy || loading}
+            onClick={handleLogout}
+          >
+            تسجيل الخروج لتبديل الحساب
+          </Button>
+        </div>
+      </AuthFrame>
+    )
+  }
+
+  return (
+    <AuthFrame
+      title={portal.title}
+      subtitle={portal.subtitle}
+    >
+      <form onSubmit={submit} className="cp-stack">
+
+        <Field
+          label="البريد الإلكتروني"
+          name="email"
+          type="email"
+          icon={Mail}
+          value={values.email}
+          onChange={onChange}
+          required
+          autoComplete="email"
+          error={action.error?.errors?.email}
+        />
+
+        <Field
+          label="كلمة المرور"
+          name="password"
+          type="password"
+          value={values.password}
+          onChange={onChange}
+          required
+          autoComplete="current-password"
+        />
+
+        <Link
+          className="cp-forgot"
+          to={'/forgot-password?role=' + role}
+        >
+          نسيت كلمة المرور؟
+        </Link>
+
+        <Notice error={action.error} />
+
+        <Button disabled={loading || action.busy}>
+          {portal.title}
+        </Button>
+
+        {role !== 'admin' && (
+          <LinkButton to={'/register?role=' + role}>
+            إنشاء حساب جديد
+          </LinkButton>
+        )}
+
+        <LinkButton to="/login">
+          اختيار بوابة دخول أخرى
+        </LinkButton>
+
+      </form>
+    </AuthFrame>
+  )
 }
 
 export function RegisterPage() {
