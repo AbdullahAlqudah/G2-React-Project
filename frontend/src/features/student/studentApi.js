@@ -34,12 +34,21 @@ export const studentApi = createApi({
     studentLesson: build.query({
       query: ({ courseId, lessonId }) => ({ url: '/learning/courses/' + courseId + '/lessons/' + lessonId }),
     }),
+    studentProgress: build.query({
+      query: ({ courseId }) => ({ url: '/student/courses/' + courseId + '/progress' }),
+    }),
+    saveLessonProgress: build.mutation({
+      query: ({ courseId, lessonId, data }) => ({
+        method: 'PATCH', url: '/student/courses/' + courseId + '/lessons/' + lessonId + '/progress', data,
+      }),
+      invalidatesTags: (_data, error) => error ? [] : ['StudentDashboard', 'StudentCourses'],
+    }),
   }),
 })
 
 export const {
   useStudentAccountQuery, useStudentDashboardQuery, useStudentCoursesQuery,
-  useStudentCurriculumQuery, useStudentLessonQuery,
+  useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery, useSaveLessonProgressMutation,
 } = studentApi
 
 export async function loginStudent(fields) {
