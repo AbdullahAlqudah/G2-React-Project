@@ -2,18 +2,6 @@
 
 return [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Third Party Services
-    |--------------------------------------------------------------------------
-    |
-    | This file is for storing the credentials for third party services such
-    | as Resend, Postmark, AWS, and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
-    |
-    */
-
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],
@@ -35,20 +23,24 @@ return [
         ],
     ],
     'gemini' => [
-        'key' => env('GEMINI_API_KEY'),
+    'key' => env('GEMINI_API_KEY'),
 
-        'models' => [
-            env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
-            env('GEMINI_FALLBACK_MODEL_1', 'gemini-3.5-flash'),
-            env('GEMINI_FALLBACK_MODEL_2', 'gemini-2.5-flash'),
-        ],
+    'model' => env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
 
-        'base_url' => env(
-            'GEMINI_BASE_URL',
-            'https://generativelanguage.googleapis.com/v1beta'
-        ),
-
-        'timeout' => (int) env('GEMINI_TIMEOUT', 60),
+    'models' => [
+        env('GEMINI_MODEL', 'gemini-3.5-flash-lite'),
+        env('GEMINI_FALLBACK_MODEL_1', 'gemini-3.5-flash'),
+        env('GEMINI_FALLBACK_MODEL_2', 'gemini-2.5-flash'),
     ],
+
+    'base_url' => env(
+        'GEMINI_BASE_URL',
+        'https://generativelanguage.googleapis.com/v1beta'
+    ),
+
+    'timeout' => (int) env('GEMINI_TIMEOUT', 60),
+],
+
+    
 
 ];

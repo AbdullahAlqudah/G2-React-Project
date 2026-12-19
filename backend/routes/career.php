@@ -1,4 +1,5 @@
 
+
 <?php
 
 use App\Http\Controllers\Api\Student\CareerAnalysisController;
@@ -13,7 +14,12 @@ Route::get('/career-paths/{careerPath}', [
     CareerGoalController::class, 'show',
 ]);
 
-Route::middleware('auth:sanctum')
+Route::middleware([
+    'auth:sanctum',
+    'active',
+    'verified',
+    'role:student',
+])
     ->prefix('student')
     ->group(function () {
 
@@ -26,7 +32,12 @@ Route::middleware('auth:sanctum')
         ]);
     });
 
-Route::middleware('auth:sanctum')
+Route::middleware([
+    'auth:sanctum',
+    'active',
+    'verified',
+    'role:student',
+])
     ->prefix('student/career-analysis')
     ->group(function () {
 

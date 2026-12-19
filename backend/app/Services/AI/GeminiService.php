@@ -39,7 +39,8 @@ class GeminiService
     public function generate(
         string $prompt,
         bool $json = false,
-        array $attachments = []
+        array $attachments = [],
+        array $schema = []
     ): string {
         $this->usedModel = null;
 
@@ -62,12 +63,22 @@ class GeminiService
             ],
         ];
 
-        if ($json) {
+        if ($json || !empty($schema)) {
             $payload['generationConfig']['responseMimeType']
                 = 'application/json';
         }
 
+        if (!empty($schema)) {
+            $payload['generationConfig']['responseSchema'] = $schema;
+        }
+
         foreach ($this->models as $model) {
+
+            if (!preg_match('/^[a-zA-Z0-9._-]+$/', $model)) {
+                Log::warning('Invalid Gemini model configuration.');
+                continue;
+            }
+
             try {
                 $response = Http::acceptJson()
                     ->withHeaders([
@@ -94,7 +105,6 @@ class GeminiService
                     'status' => $response->status(),
                 ]);
 
-                // Shared authentication or invalid request errors
                 if (in_array($response->status(), [401, 403], true)) {
                     throw new RuntimeException(
                         'Gemini request rejected. HTTP status: '
@@ -106,7 +116,6 @@ class GeminiService
                     usleep(500000);
                 }
 
-                // Try the next model
                 continue;
             }
 
@@ -148,7 +157,7 @@ class GeminiService
                 continue;
             }
 
-            if ($json) {
+            if ($json || !empty($schema)) {
                 try {
                     $decoded = json_decode(
                         $text,
@@ -157,9 +166,10 @@ class GeminiService
                         JSON_THROW_ON_ERROR
                     );
 
-                    if (! is_array($decoded)) {
+                    if (!is_array($decoded)) {
                         continue;
                     }
+
                 } catch (JsonException $e) {
                     Log::warning('Gemini returned invalid JSON.', [
                         'model' => $model,
@@ -185,10 +195,16 @@ class GeminiService
 
     public function generateJson(
         string $prompt,
-        array $attachments = []
+        array $attachments = [],
+        array $schema = []
     ): array {
         return json_decode(
-            $this->generate($prompt, true, $attachments),
+            $this->generate(
+                $prompt,
+                true,
+                $attachments,
+                $schema
+            ),
             true,
             512,
             JSON_THROW_ON_ERROR

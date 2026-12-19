@@ -3,7 +3,12 @@
 use App\Http\Controllers\Api\Student\MockInterviewController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')
+Route::middleware([
+    'auth:sanctum',
+    'active',
+    'verified',
+    'role:student',
+])
     ->prefix('student/mock-interviews')
     ->group(function () {
 
