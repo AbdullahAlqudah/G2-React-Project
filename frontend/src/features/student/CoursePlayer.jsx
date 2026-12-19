@@ -4,6 +4,7 @@ import { BookOpen, CheckCircle, ChevronLeft, ChevronRight, Circle, Download, Fil
 import { api } from '../../services/api'
 import { useSaveLessonProgressMutation, useStudentCurriculumQuery, useStudentLessonQuery, useStudentProgressQuery } from './studentApi'
 import { allowedAssetUrl, initialLessonId, accumulatePlayback } from './playerRules'
+import { CourseCompletion } from './StudentProgress'
 import './course-player.css'
 
 function Problem({ error, retry }) {
@@ -214,6 +215,7 @@ function PlayerContent({ courseId, userId, curriculum, initialProgress }) {
   return <>
     <header className="sl-heading"><div><h1 dir="auto">{curriculum.data.title}</h1><p>مشغّل الدورة</p></div><Link className="sl-button" to={'/student/quizzes?course_id=' + courseId}>اختبارات الدورة</Link></header>
     <PlayerProgress summary={summary} />
+    <CourseCompletion courseId={courseId} userId={userId} />
     <div className="sl-columns sl-player sl-player-full">
       <aside className="sl-panel sl-player-sidebar">
         <h2><BookOpen size={20} /> محتوى الدورة</h2>

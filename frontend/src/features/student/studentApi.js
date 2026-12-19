@@ -15,7 +15,7 @@ export const studentApi = createApi({
   baseQuery,
   keepUnusedDataFor: 0,
   refetchOnMountOrArgChange: true,
-  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory'],
+  tagTypes: ['StudentDashboard', 'StudentCourses', 'PlacementHistory', 'CourseQuizHistory', 'CourseCompletion', 'Certificates', 'CareerProgress', 'Roadmaps'],
   endpoints: (build) => ({
     studentAccount: build.query({ query: () => ({ url: '/user' }) }),
     studentDashboard: build.query({
@@ -41,7 +41,7 @@ export const studentApi = createApi({
       query: ({ courseId, lessonId, data }) => ({
         method: 'PATCH', url: '/student/courses/' + courseId + '/lessons/' + lessonId + '/progress', data,
       }),
-      invalidatesTags: (_data, error) => error ? [] : ['StudentDashboard', 'StudentCourses'],
+      invalidatesTags: (_data, error) => error ? [] : ['StudentDashboard', 'StudentCourses', 'CourseCompletion'],
     }),
     placementOverview: build.query({
       query: ({ pathId }) => ({ url: '/student/placement', params: { career_path_id: pathId || undefined } }),
@@ -55,18 +55,18 @@ export const studentApi = createApi({
     }),
     startPlacement: build.mutation({
       query: ({ quizId }) => ({ method: 'POST', url: '/student/placement/quizzes/' + quizId + '/start' }),
-      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard'],
+      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard', 'CareerProgress'],
     }),
     savePlacementAnswer: build.mutation({
       query: ({ attemptId, questionId, answer }) => ({
         method: 'PATCH', url: '/student/placement/attempts/' + attemptId + '/answer',
         data: { question_id: questionId, answer },
       }),
-      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['PlacementHistory', 'StudentDashboard'] : [],
+      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['PlacementHistory', 'StudentDashboard', 'CareerProgress'] : [],
     }),
     submitPlacement: build.mutation({
       query: ({ attemptId }) => ({ method: 'POST', url: '/student/placement/attempts/' + attemptId + '/submit' }),
-      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard'],
+      invalidatesTags: (_data, error) => error ? [] : ['PlacementHistory', 'StudentDashboard', 'CareerProgress'],
     }),
     courseQuizzes: build.query({
       query: ({ courseId, page }) => ({ url: '/student/quizzes', params: { course_id: courseId || undefined, page } }),
@@ -80,18 +80,50 @@ export const studentApi = createApi({
     }),
     startCourseQuiz: build.mutation({
       query: ({ quizId }) => ({ method: 'POST', url: '/student/quizzes/' + quizId + '/start' }),
-      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard'],
+      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard', 'CourseCompletion'],
     }),
     saveCourseQuizAnswer: build.mutation({
       query: ({ attemptId, questionId, answer }) => ({
         method: 'PATCH', url: '/student/quizzes/attempts/' + attemptId + '/answer',
         data: { question_id: questionId, answer },
       }),
-      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['CourseQuizHistory', 'StudentDashboard'] : [],
+      invalidatesTags: (result, error) => !error && result?.data?.status !== 'started' ? ['CourseQuizHistory', 'StudentDashboard', 'CourseCompletion'] : [],
     }),
     submitCourseQuiz: build.mutation({
       query: ({ attemptId }) => ({ method: 'POST', url: '/student/quizzes/attempts/' + attemptId + '/submit' }),
-      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard'],
+      invalidatesTags: (_data, error) => error ? [] : ['CourseQuizHistory', 'StudentDashboard', 'CourseCompletion'],
+    }),
+    courseCompletion: build.query({
+      query: ({ courseId }) => ({ url: '/student/courses/' + courseId + '/completion' }),
+      providesTags: ['CourseCompletion'],
+    }),
+    completeCourse: build.mutation({
+      query: ({ courseId }) => ({ method: 'POST', url: '/student/courses/' + courseId + '/complete' }),
+      invalidatesTags: (_data, error) => error ? [] : ['CourseCompletion', 'StudentDashboard', 'StudentCourses', 'CareerProgress', 'Roadmaps'],
+    }),
+    issueCertificate: build.mutation({
+      query: ({ courseId }) => ({ method: 'POST', url: '/student/courses/' + courseId + '/certificate' }),
+      invalidatesTags: (_data, error) => error ? [] : ['CourseCompletion', 'Certificates'],
+    }),
+    studentCertificates: build.query({
+      query: ({ page }) => ({ url: '/student/certificates', params: { page } }),
+      providesTags: ['Certificates'],
+    }),
+    studentCertificate: build.query({
+      query: ({ code }) => ({ url: '/student/certificates/' + encodeURIComponent(code) }),
+      providesTags: ['Certificates'],
+    }),
+    careerProgress: build.query({
+      query: () => ({ url: '/student/progress' }),
+      providesTags: ['CareerProgress'],
+    }),
+    studentRoadmaps: build.query({
+      query: ({ page }) => ({ url: '/student/roadmaps', params: { page } }),
+      providesTags: ['Roadmaps'],
+    }),
+    updateRoadmapStep: build.mutation({
+      query: ({ id, index, data }) => ({ method: 'PATCH', url: '/student/roadmaps/' + id + '/steps/' + index, data }),
+      invalidatesTags: (_data, error) => error ? [] : ['Roadmaps', 'CareerProgress', 'StudentDashboard'],
     }),
   }),
 })
@@ -103,6 +135,8 @@ export const {
   useStartPlacementMutation, useSavePlacementAnswerMutation, useSubmitPlacementMutation,
   useCourseQuizzesQuery, useCourseQuizHistoryQuery, useCourseQuizAttemptQuery,
   useStartCourseQuizMutation, useSaveCourseQuizAnswerMutation, useSubmitCourseQuizMutation,
+  useCourseCompletionQuery, useCompleteCourseMutation, useIssueCertificateMutation,
+  useStudentCertificatesQuery, useStudentCertificateQuery, useCareerProgressQuery, useStudentRoadmapsQuery, useUpdateRoadmapStepMutation,
 } = studentApi
 
 export async function loginStudent(fields) {

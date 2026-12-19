@@ -8,6 +8,7 @@ import { loginStudent, useStudentAccountQuery, useStudentCoursesQuery, useStuden
 import CoursePlayer from './CoursePlayer'
 import { PlacementHome, PlacementAttempt } from './Placement'
 import { CourseQuizzes, CourseQuizAttempt } from './CourseQuizzes'
+import { CareerProgress, Certificates, CertificateView } from './StudentProgress'
 import './student.css'
 
 const statusLabels = { not_started: 'لم تبدأ', in_progress: 'قيد التعلّم', completed: 'مكتملة' }
@@ -97,8 +98,8 @@ function Dashboard({ user }) {
           <section className="sl-panel"><h2>آخر نتائج الاختبارات</h2>{data.recent_quiz_results.length ? <ul className="sl-list">{data.recent_quiz_results.map((item) => <li key={item.id}><div><strong dir="auto">{item.title || 'اختبار'}</strong><small>{item.passed === true ? 'اجتاز' : item.passed === false ? 'لم يجتز' : 'غير محدد'}</small></div><strong dir="ltr">{item.percentage}%</strong></li>)}</ul> : <p className="sl-empty">لا توجد نتائج اختبارات بعد.</p>}</section>
         </div>
         <div className="sl-columns">
-          <section className="sl-panel"><h2>تقدّم المسار المهني</h2><p className="sl-muted">قيد الربط مع المسار المهني الخاص بك.</p></section>
-          <section className="sl-panel"><h2>الجاهزية المهنية</h2><p className="sl-muted">غير متاحة حتى اكتمال التقييمات واعتماد آلية الحساب.</p></section>
+          <section className="sl-panel"><h2>تقدّم المسار المهني</h2>{data.roadmap_progress === null ? <p className="sl-muted">لا توجد خطة متاحة للحساب.</p> : <Progress value={data.roadmap_progress} label="الخطوات المكتملة" />}<Link to="/student/progress">عرض المسار</Link></section>
+          <section className="sl-panel"><h2>الجاهزية المهنية</h2>{data.career_readiness_score === null ? <p className="sl-muted">لا توجد أدلة تقييم كافية.</p> : <><Progress value={data.career_readiness_score} label="تقدير مبدئي غير معتمد" /><p className="sl-muted">المهارات المقاسة: {data.career_readiness.assessed_skills} من {data.career_readiness.required_skills}</p></>}<Link to="/student/progress">تفاصيل الجاهزية</Link></section>
         </div>
       </div>
     }}</Result>
@@ -164,6 +165,8 @@ export default function StudentWorkspace() {
           <NavLink to="/student/courses"><BookOpen size={19} />دوراتي</NavLink>
           <NavLink to="/student/placement"><ClipboardList size={19} />اختبار تحديد المستوى</NavLink>
           <NavLink to="/student/quizzes"><ClipboardList size={19} />اختبارات الدورات</NavLink>
+          <NavLink to="/student/progress"><ChartNoAxesColumnIncreasing size={19} />تقدّمي المهني</NavLink>
+          <NavLink to="/student/certificates"><GraduationCap size={19} />شهاداتي</NavLink>
         </nav>
         <Link className="sl-home" to="/">الصفحة الرئيسية</Link>
       </aside>
@@ -178,6 +181,9 @@ export default function StudentWorkspace() {
             <Route path="placement/attempts/:attemptId" element={<PlacementAttempt user={user} />} />
             <Route path="quizzes" element={<CourseQuizzes user={user} />} />
             <Route path="quizzes/attempts/:attemptId" element={<CourseQuizAttempt user={user} />} />
+            <Route path="progress" element={<CareerProgress user={user} />} />
+            <Route path="certificates" element={<Certificates user={user} />} />
+            <Route path="certificates/:code" element={<CertificateView user={user} />} />
             <Route path="*" element={<Navigate to="/student" replace />} />
           </Routes>
         </main>
