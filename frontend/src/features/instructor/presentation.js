@@ -10,7 +10,7 @@ export const levelLabels = { beginner: 'مبتدئ', intermediate: 'متوسط',
 export const difficulties = Object.keys(levelLabels)
 
 const statusLabels = {
-  published: 'منشورة', draft: 'مسودة', suspended: 'موقوفة', active: 'يتعلّم',
+  published: 'منشورة', draft: 'مسودة', suspended: 'موقوفة', pending_approval: 'Pending approval', active: 'يتعلّم',
   completed: 'مكتمل', revoked: 'ملغى', started: 'قيد الحل', submitted: 'تم التسليم', graded: 'تم التصحيح',
 }
 

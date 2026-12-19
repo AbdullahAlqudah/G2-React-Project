@@ -1,11 +1,14 @@
+import { notifyRequest } from '../../components/notifications/notifyRequest'
 import { api } from '../../services/api'
 
 const endpoint = '/student/mock-interviews'
 const aiOptions = { timeout: 240000 }
 
 export async function startInterview(settings) {
-  const response = await api.post(endpoint, settings, aiOptions)
-  return response.data.data
+  return notifyRequest(async () => {
+    const response = await api.post(endpoint, settings, aiOptions)
+    return response.data.data
+  }, 'interviewStart')
 }
 
 export async function getInterview(id) {
@@ -14,16 +17,20 @@ export async function getInterview(id) {
 }
 
 export async function submitAnswer(id, questionId, answer) {
-  const response = await api.post(endpoint + '/' + id + '/answer', {
-    question_id: questionId,
-    answer,
-  })
-  return response.data.data
+  return notifyRequest(async () => {
+    const response = await api.post(endpoint + '/' + id + '/answer', {
+      question_id: questionId,
+      answer,
+    })
+    return response.data.data
+  }, 'interviewAnswer')
 }
 
 export async function finishInterview(id, consent) {
-  const response = await api.post(endpoint + '/' + id + '/finish', { consent }, aiOptions)
-  return response.data.data
+  return notifyRequest(async () => {
+    const response = await api.post(endpoint + '/' + id + '/finish', { consent }, aiOptions)
+    return response.data.data
+  }, 'interviewFinish')
 }
 
 export async function getInterviews(page = 1) {

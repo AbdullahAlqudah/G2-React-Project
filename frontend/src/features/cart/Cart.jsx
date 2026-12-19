@@ -48,18 +48,10 @@ export default function Cart() {
   const { data, status, error, changingId, dispatch } = useCart()
   const { startStatus, startError } = useSelector(state => state.checkout)
   const dialog = useRef(null)
-  const [notice, setNotice] = useState('')
-  useEffect(() => {
-    if (!notice) return
-    const timer = setTimeout(() => setNotice(''), 5000)
-    return () => clearTimeout(timer)
-  }, [notice])
   const clear = async () => {
     dialog.current?.close()
-    setNotice('')
     try {
       await dispatch(changeCart({ action: 'clear' })).unwrap()
-      setNotice('Cart cleared.')
     } catch { /* Redux provides the error state. */ }
   }
   const checkout = async () => {
@@ -124,7 +116,6 @@ export default function Cart() {
         <p>{t("Remove all saved cart items? This will not cancel an existing Stripe checkout or order.")}</p>
         <div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{t("Keep items")}</button><button type="button" className="cp-button" onClick={clear}>{t("Clear cart")}</button></div>
       </dialog>
-      {notice && status === 'success' && <div className="cart-toast" role="status">{t(notice)}<button type="button" aria-label={t("Dismiss notification")} onClick={() => setNotice('')}>×</button></div>}
     </div>
   )
 }
