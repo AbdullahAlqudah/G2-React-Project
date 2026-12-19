@@ -20,6 +20,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
+use App\Models\AiSession;
 
 class StudentProgressTest extends TestCase
 {
@@ -180,12 +181,68 @@ class StudentProgressTest extends TestCase
             ['skill_id' => $b->id, 'evidence_status' => 'assessed', 'percentage' => 100],
         ]]);
         $this->getJson('/api/student/progress')->assertOk()->assertJsonPath('data.assessment_score', 80)
-            ->assertJsonPath('data.score', 71)->assertJsonPath('data.coverage_percentage', 50)
+            ->assertJsonPath('data.score', 68.8)->assertJsonPath('data.coverage_percentage', 50)
             ->assertJsonPath('data.skills.1.percentage', null)->assertJsonPath('data.provisional', true)
             ->assertJsonPath('data.interview_score', null);
-        $this->getJson('/api/student/dashboard')->assertOk()->assertJsonPath('data.career_readiness_score', 71);
+        $this->getJson('/api/student/dashboard')->assertOk()->assertJsonPath('data.career_readiness_score', 68.8);
+        AiSession::create([
+    'user_id' => $student->id,
+    'career_path_id' => $path->id,
+    'type' => 'mock_interview',
+    'status' => 'completed',
+    'input' => [],
+    'result' => [
+        'evaluation' => [
+            'final_score' => 90,
+        ],
+        
+    ],
+]);
+// Another student's interview.
+AiSession::create([
+    'user_id' => User::factory()->create()->id,
+    'career_path_id' => $path->id,
+    'type' => 'mock_interview',
+    'status' => 'completed',
+    'input' => [],
+    'result' => [
+        'evaluation' => ['final_score' => 100],
+    ],
+]);
+
+// Interview for another career path.
+AiSession::create([
+    'user_id' => $student->id,
+    'career_path_id' => CareerPath::factory()->create()->id,
+    'type' => 'mock_interview',
+    'status' => 'completed',
+    'input' => [],
+    'result' => [
+        'evaluation' => ['final_score' => 100],
+    ],
+]);
+
+// Unfinished interview.
+AiSession::create([
+    'user_id' => $student->id,
+    'career_path_id' => $path->id,
+    'type' => 'mock_interview',
+    'status' => 'in_progress',
+    'input' => [],
+    'result' => [],
+]);
+$this->getJson('/api/student/progress')
+    ->assertOk()
+    ->assertJsonPath('data.interview_score', 90)
+    ->assertJsonPath('data.interview_status', 'completed')
+    ->assertJsonPath('data.score', 73);
+
+$this->getJson('/api/student/dashboard')
+    ->assertOk()
+    ->assertJsonPath('data.career_readiness_score', 73);
         $student->update(['career_path_id' => null]);
         Sanctum::actingAs($student->fresh());
         $this->getJson('/api/student/progress')->assertOk()->assertJsonPath('data.score', null);
     }
 }
+

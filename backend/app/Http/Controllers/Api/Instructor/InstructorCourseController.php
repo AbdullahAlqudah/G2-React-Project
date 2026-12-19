@@ -17,6 +17,15 @@ use Illuminate\Validation\Rule;
 
 class InstructorCourseController extends Controller
 {
+    public function requestApproval(Course $course, CourseService $service)
+    {
+        Gate::authorize('manage', $course);
+
+        return $this->resource(
+            $service->requestApproval($course)
+        );
+    }
+
     public function __construct(private readonly CourseService $courses) {}
 
     public function index(Request $request)

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Enums\CourseLevel;
 use App\Enums\CourseStatus;
+use App\Enums\OrderStatus;
 use App\Events\CoursePublished;
 use App\Events\CourseUnpublished;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
+use App\Models\OrderItem;
+use App\Services\Learning\InstructorContentAccess;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -38,7 +41,7 @@ class CourseModerationController extends Controller
             ]);
 
         // Search by title, description or instructor.
-        if (!empty($filters['search'])) {
+        if (! empty($filters['search'])) {
             $search = $filters['search'];
 
             $query->where(function ($query) use ($search) {
@@ -51,22 +54,22 @@ class CourseModerationController extends Controller
         }
 
         // Filter by course status.
-        if (!empty($filters['status'])) {
+        if (! empty($filters['status'])) {
             $query->where('status', $filters['status']);
         }
 
         // Filter by difficulty level.
-        if (!empty($filters['level'])) {
+        if (! empty($filters['level'])) {
             $query->where('level', $filters['level']);
         }
 
         // Filter by category.
-        if (!empty($filters['category_id'])) {
+        if (! empty($filters['category_id'])) {
             $query->where('category_id', $filters['category_id']);
         }
 
         // Filter by instructor.
-        if (!empty($filters['instructor_id'])) {
+        if (! empty($filters['instructor_id'])) {
             $query->where('instructor_id', $filters['instructor_id']);
         }
 
@@ -100,64 +103,131 @@ class CourseModerationController extends Controller
     }
 
     // Suspend a published course.
-    public function suspend(Course $course)
+    public function suspend(Request $request, Course $course)
     {
-        return $this->changeStatus(
-            $course,
-            CourseStatus::Published,
-            CourseStatus::Suspended,
-            'Course suspended successfully.'
-        );
-    }
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+            'block_existing_students' => ['required', 'boolean'],
+        ]);
 
-    // Restore a suspended course.
-    public function restore(Course $course)
-    {
-        return $this->changeStatus(
-            $course,
-            CourseStatus::Suspended,
-            CourseStatus::Published,
-            'Course restored successfully.'
-        );
-    }
-
-    // Safely change the course status.
-    private function changeStatus(
-        Course $course,
-        CourseStatus $expectedStatus,
-        CourseStatus $newStatus,
-        string $message
-    ) {
-        $updatedCourse = DB::transaction(function () use (
-            $course,
-            $expectedStatus,
-            $newStatus
-        ) {
-            $course = Course::query()
+        $course = DB::transaction(function () use ($course, $data) {
+            $locked = Course::query()
                 ->lockForUpdate()
                 ->findOrFail($course->id);
 
-            abort_if(
-                $course->status !== $expectedStatus,
+            abort_unless(
+                $locked->status === CourseStatus::Published,
                 409,
-                'Invalid course status transition.'
+                'Only published courses can be suspended.'
             );
 
-            $course->update([
-                'status' => $newStatus,
-            ]);
+            $locked->forceFill([
+                'status' => CourseStatus::Suspended,
+                'suspension_reason' => $data['reason'],
+                'block_existing_students' => $data['block_existing_students'],
+                'suspended_at' => now(),
+                'approval_requested_at' => null,
+                'approval_rejection_reason' => null,
+                'moderation_version' => $locked->moderation_version + 1,
+            ])->save();
+            OrderItem::query()
+                ->where('course_id', $locked->id)
+                ->whereNull('invalidated_at')
+                ->whereHas('order', function ($query) {
+                    $query->where('status', OrderStatus::Pending);
+                })
+                ->update([
+                    'invalidated_at' => $locked->suspended_at,
+                ]);
 
-            // DEV 2 invalidates catalog caches for DEV 1 suspension and restoration after the status commits.
-            event($newStatus === CourseStatus::Published
-                ? new CoursePublished($course->id)
-                : new CourseUnpublished($course->id));
+            event(new CourseUnpublished($locked->id));
 
-            return $course->refresh();
+            return $locked->refresh();
         });
 
         return response()->json([
-            'message' => $message,
-            'data' => $updatedCourse,
+            'message' => 'Course suspended successfully.',
+            'data' => $course,
+        ]);
+    }
+
+    public function approve(Course $course)
+    {
+        $course = DB::transaction(function () use ($course) {
+            $locked = Course::query()
+                ->lockForUpdate()
+                ->findOrFail($course->id);
+
+            abort_unless(
+                $locked->status === CourseStatus::PendingApproval,
+                409,
+                'This course has no pending approval request.'
+            );
+
+            abort_unless(
+                $locked->sections()->whereHas('lessons')->exists(),
+                422,
+                'The course must contain at least one lesson.'
+            );
+            abort_unless(
+                $locked->instructor()
+                    ->where(
+                        app(InstructorContentAccess::class)
+                            ->approvedInstructor(...)
+                    )
+                    ->exists(),
+                409,
+                'The instructor must be active and approved.'
+            );
+            $locked->forceFill([
+                'status' => CourseStatus::Published,
+                'suspension_reason' => null,
+                'block_existing_students' => false,
+                'suspended_at' => null,
+                'approval_requested_at' => null,
+                'approval_rejection_reason' => null,
+            ])->save();
+
+            event(new CoursePublished($locked->id));
+
+            return $locked->refresh();
+        });
+
+        return response()->json([
+            'message' => 'Course approved successfully.',
+            'data' => $course,
+        ]);
+    }
+
+    public function reject(Request $request, Course $course)
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $course = DB::transaction(function () use ($course, $data) {
+            $locked = Course::query()
+                ->lockForUpdate()
+                ->findOrFail($course->id);
+
+            abort_unless(
+                $locked->status === CourseStatus::PendingApproval,
+                409,
+                'This course has no pending approval request.'
+            );
+
+            $locked->forceFill([
+                'status' => CourseStatus::Suspended,
+                'approval_rejection_reason' => $data['reason'],
+                'approval_requested_at' => null,
+            ])->save();
+
+            return $locked->refresh();
+        });
+
+        return response()->json([
+            'message' => 'Course approval rejected.',
+            'data' => $course,
         ]);
     }
 }

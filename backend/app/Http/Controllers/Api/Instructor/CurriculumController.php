@@ -186,6 +186,11 @@ class CurriculumController extends Controller
         if ($ids === []) {
             return;
         }
+        abort_if(
+            $course->enrollments()->exists(),
+            409,
+            'Cannot delete lessons from a course with student enrollments.'
+        );
 
         $lessons = Lesson::query()->whereIn('id', $ids);
         abort_if((clone $lessons)->where(fn ($query) => $query->has('progress')->orWhereHas('quizzes.attempts'))->exists(),

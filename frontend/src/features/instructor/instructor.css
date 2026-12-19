@@ -120,7 +120,7 @@
 
 .iw-table-wrap { overflow-x: auto; }
 .iw-root table { border-collapse: collapse; text-align: start; width: 100%; }
-.iw-root th { background: var(--iw-table-head); padding: 13px clamp(12px, 1.4vw, 20px); color: var(--iw-muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
+.iw-root th { text-align: start; background: var(--iw-table-head); padding: 13px clamp(12px, 1.4vw, 20px); color: var(--iw-muted); font-weight: 700; font-size: 14px; white-space: nowrap; }
 .iw-root td { padding: clamp(13px, 1.75vw, 25px) clamp(12px, 1.4vw, 20px); border-bottom: 1px solid var(--iw-border); vertical-align: middle; }
 .iw-root td a { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .iw-root tbody tr:last-child td { border-bottom: 0; }

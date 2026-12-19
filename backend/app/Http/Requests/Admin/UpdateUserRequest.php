@@ -2,28 +2,30 @@
 
 namespace App\Http\Requests\Admin;
 
-use Illuminate\Contracts\Validation\ValidationRule;
+use App\Models\User;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateUserRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
-        return false;
+        $target = $this->route('user');
+
+        return $target instanceof User
+            && ($this->user()?->can('update', $target) ?? false);
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
     public function rules(): array
     {
         return [
-            //
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
+            'phone' => ['sometimes', 'nullable', 'string', 'max:20'],
+            'bio' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            'email' => ['prohibited'],
+            'role' => ['prohibited'],
+            'status' => ['prohibited'],
+            'password' => ['prohibited'],
+            'instructor_status' => ['prohibited'],
         ];
     }
 }

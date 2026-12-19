@@ -13,7 +13,7 @@ class UploadCvRequest extends FormRequest
             'cv' => [
                 'required',
                 'file',
-                'mimes:pdf,doc,docx',
+                'mimes:pdf',
                 'max:5120',
             ],
         ];

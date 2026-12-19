@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Instructor\SaveQuizRequest;
 use App\Http\Resources\Instructor\QuizResource;
 use App\Models\CareerPath;
+use App\Models\Course;
 use App\Models\Question;
 use App\Models\Quiz;
 use App\Services\Instructor\QuestionData;
@@ -54,6 +55,13 @@ class QuizController extends Controller
     {
         $this->quizzes->editDraft($request->user(), $quiz, function (Quiz $draft): void {
             abort_if($draft->attempts()->exists(), 409, 'A quiz with student attempts cannot be deleted.');
+            abort_if(
+                $draft->course_id &&
+                Course::findOrFail($draft->course_id)
+                    ->enrollments()->exists(),
+                409,
+                'Cannot delete quizzes from a course with student enrollments.'
+            );
             $draft->delete();
         });
 

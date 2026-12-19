@@ -107,7 +107,11 @@ class QuizService
 
         $course = Course::query()->lockForUpdate()->findOrFail($data['course_id']);
         Gate::authorize('manage', $course);
-        abort_if($course->status === CourseStatus::Suspended, 409, 'The course is suspended.');
+        abort_if(
+            $course->status === CourseStatus::PendingApproval,
+            409,
+            'This course is awaiting admin approval.'
+        );
         $lessonId = $data['lesson_id'] ?? null;
         if ($lessonId && ! Lesson::query()->whereHas('section', fn ($query) => $query->where('course_id', $course->id))->whereKey($lessonId)->exists()) {
             throw ValidationException::withMessages(['lesson_id' => 'Choose a lesson from the selected course.']);

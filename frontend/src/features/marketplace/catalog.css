@@ -1,0 +1,41 @@
+.catalog-page { margin-top: 0; margin-bottom: auto; min-height: 100vh; }
+.catalog-intro { background: #edf4ff; padding: 32px 38px; border-radius: 22px; margin-bottom: 34px; }
+.market-landing .catalog-intro h1 { font-size: clamp(36px, 5vw, 59px); margin: 0 0 12px; }
+.catalog-layout { display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 28px; align-items: start; }
+.catalog-form { border: 1px solid var(--edge); padding: 18px; border-radius: 16px; }
+.catalog-form-head, .catalog-results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.market-landing .catalog-form-head h2 { font-size: 21px; letter-spacing: -.03em; }
+.market-landing .catalog-form-head button { font-size: 13px; text-decoration: underline; color: var(--purple); }
+.catalog-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 14px; }
+.catalog-form fieldset:disabled, .catalog-pagination button:disabled { opacity: .55; }
+.catalog-field { display: grid; gap: 5px; font-size: 14px; font-weight: 600; min-width: 0; }
+.market-landing .catalog-field input, .market-landing .catalog-field select {
+  min-width: 0; width: 100%; padding: 10px 9px; border: 1px solid #cbdaf0;
+  border-radius: 9px; background: white; color: var(--ink); font: 14px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.market-landing .catalog-field select { appearance: auto; }
+.catalog-search { display: flex; align-items: center; gap: 5px; }
+.catalog-search svg { color: var(--muted); }
+.catalog-price { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.market-landing .catalog-error { color: #a22026; font-size: 13px; }
+.market-landing .catalog-apply { justify-content: center; width: 100%; text-align: center; }
+.catalog-results-head span { color: var(--muted); font-size: 14px; }
+.catalog-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.catalog-grid .cp-cover { height: 146px; }
+.catalog-grid .cp-card-info { padding: 15px; }
+.catalog-grid .cp-byline { flex-wrap: wrap; gap: 6px; }
+.catalog-pagination { display: flex; gap: 18px; align-items: center; justify-content: center; margin: 32px 0; font-size: 14px; }
+.market-landing .catalog-pagination button, .market-landing .catalog-toggle { padding: 10px; border: 1px solid var(--edge); border-radius: 9px; background: white; }
+.market-landing .catalog-toggle { display: none; margin-bottom: 18px; }
+@media(max-width:1000px) { .catalog-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media(max-width:720px) {
+  .catalog-intro { padding: 26px; }
+  .catalog-layout { grid-template-columns: 1fr; }
+  .catalog-form { display: none; }
+  .catalog-form.is-open, .market-landing .catalog-toggle { display: block; }
+  .catalog-grid { grid-template-columns: 1fr; }
+  .catalog-pagination { gap: 8px; }
+}
+
+.catalog-header-links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: flex-end; }
+@media(max-width:390px) { .catalog-page .cp-brand { font-size: 18px; } .catalog-header-links { gap: 8px; font-size: 13px; } }
