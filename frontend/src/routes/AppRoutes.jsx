@@ -1,5 +1,7 @@
 import { Route, Routes } from 'react-router-dom'
 import AppShell from '../layouts/AppShell'
+import CareerPathsPage from '../features/career/pages/CareerPathsPage'
+import CareerPathDetailsPage from '../features/career/pages/CareerPathDetailsPage'
 
 function Home() {
   return (
@@ -15,6 +17,15 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route index element={<Home />} />
+
+        <Route
+          path="career-paths"
+          element={<CareerPathsPage />}
+        />
+        <Route
+  path="career-paths/:id"
+  element={<CareerPathDetailsPage />}
+/>
       </Route>
     </Routes>
   )

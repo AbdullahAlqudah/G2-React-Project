@@ -5,11 +5,16 @@ export default function AppShell() {
     <div className="app-shell">
       <header>
         <strong>CareerPath AI</strong>
+
         <nav>
           <NavLink to="/">Home</NavLink>
+          <NavLink to="/career-paths">المسارات المهنية</NavLink>
         </nav>
       </header>
-      <main><Outlet /></main>
+
+      <main>
+        <Outlet />
+      </main>
     </div>
   )
 }
