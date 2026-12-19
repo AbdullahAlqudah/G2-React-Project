@@ -10,7 +10,8 @@ import enrollment from '../features/enrollment/enrollmentSlice'
 import purchaseHistory from '../features/payment/purchaseHistorySlice'
 import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations from '../features/recommendations/recommendationsSlice'
+import roadmap from '../features/roadmap/roadmapSlice'
 
 export const store = configureStore({
-  reducer: { landing, catalog, courseDetails, instructorProfile, wishlist, cart, checkout, enrollment, purchaseHistory, studentReview, recommendations },
+  reducer: { landing, catalog, courseDetails, instructorProfile, wishlist, cart, checkout, enrollment, purchaseHistory, studentReview, recommendations, roadmap },
 })

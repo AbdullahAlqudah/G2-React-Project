@@ -35,6 +35,7 @@ use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
 use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
 use App\Http\Controllers\Api\Marketplace\StudentReviewController;
 use App\Http\Controllers\Api\Marketplace\CourseRecommendationController;
+use App\Http\Controllers\Api\Marketplace\RoadmapController;
 
 // API resources.
 use App\Http\Resources\Auth\UserResource;
@@ -103,6 +104,12 @@ Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
         Route::get('/', [CourseRecommendationController::class, 'show'])->name('show');
         Route::put('/career-goal', [CourseRecommendationController::class, 'goal'])->name('goal');
         Route::post('/', [CourseRecommendationController::class, 'generate'])->middleware('throttle:3,1,marketplace-recommendations')->name('generate');
+    });
+
+Route::middleware(['auth:sanctum', 'active', 'verified', 'role:student'])
+    ->prefix('marketplace/roadmap')->name('marketplace.roadmap.')->group(function () {
+        Route::get('/', [RoadmapController::class, 'show'])->name('show');
+        Route::post('/', [RoadmapController::class, 'generate'])->middleware('throttle:3,1,marketplace-roadmap')->name('generate');
     });
 
 // Stripe authenticates this API endpoint with a verified signature, not user cookies.
