@@ -11,6 +11,7 @@ import SiteShell from "./components/common/SiteShell";
 import "./components/common/site.css";
 import "./theme/tokens.css";
 import "./theme/dark.css";
+import "./theme/responsive.css";
 import ThemeProvider from "./theme/ThemeProvider";
 
 createRoot(document.getElementById("root")).render(
