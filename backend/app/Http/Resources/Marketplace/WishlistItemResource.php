@@ -12,6 +12,9 @@ class WishlistItemResource extends JsonResource
         return [
             'course_id' => $this['course_id'],
             'course' => $this['course'] ? new CourseCardResource($this['course']) : null,
+            'status' => $this->resource['course']
+    ? 'available'
+    : 'unavailable',
         ];
     }
 }

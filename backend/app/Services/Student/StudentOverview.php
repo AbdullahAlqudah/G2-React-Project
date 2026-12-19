@@ -18,17 +18,36 @@ class StudentOverview
 {
     // Batch equivalent of DEV 3's eligibleEnrollment() for listings. No payment
     // or enrollment creation here; DEV 2 owns confirmed enrollments.
-    public function eligible(User $student): Builder
-    {
+    public function eligible(
+        User $student,
+        bool $includeBlocked = false
+    ): Builder {
         return Enrollment::query()
             ->where('enrollments.user_id', $student->id)
-            ->whereIn('enrollments.status', [EnrollmentStatus::Active->value, EnrollmentStatus::Completed->value])
-            ->whereHas('course', fn (Builder $course) => $course->where('status', '!=', CourseStatus::Suspended->value))
+            ->whereIn('enrollments.status', [
+                EnrollmentStatus::Active->value,
+                EnrollmentStatus::Completed->value,
+            ])
+            ->when(! $includeBlocked, function (Builder $query) {
+                $query->whereHas('course', function (Builder $course) {
+                    $course->where(function (Builder $query) {
+                        $query->whereNotIn('status', [
+                            CourseStatus::Suspended->value,
+                            CourseStatus::PendingApproval->value,
+                        ])->orWhere('block_existing_students', false);
+                    });
+                });
+            })
             ->where(fn (Builder $enrollment) => $enrollment->whereNull('order_item_id')
-                ->orWhereHas('orderItem', fn (Builder $item) => $item
-                    ->whereColumn('order_items.course_id', 'enrollments.course_id')
-                    ->whereHas('order', fn (Builder $order) => $order->where('user_id', $student->id)
-                        ->where('status', OrderStatus::Paid->value)->whereNotNull('paid_at'))));
+                ->orWhereHas('orderItem', fn (Builder $item) => $item->whereColumn(
+                    'order_items.course_id',
+                    'enrollments.course_id'
+                )->whereHas('order', fn (Builder $order) => $order->where('user_id', $student->id)
+                    ->where('status', OrderStatus::Paid->value)
+                    ->whereNotNull('paid_at')
+                )
+                )
+            );
     }
 
     private function validProgress(Builder $progress): Builder

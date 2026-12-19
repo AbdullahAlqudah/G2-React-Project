@@ -36,8 +36,20 @@ class InstructorContentAccess
 
     public function eligibleEnrollment(?User $user, Course $course): ?Enrollment
     {
-        if (! $user || $user->role !== UserRole::Student || $user->status !== UserStatus::Active
-            || ! $user->hasVerifiedEmail() || $course->status === CourseStatus::Suspended) {
+        if (! $user
+    || $user->role !== UserRole::Student
+    || $user->status !== UserStatus::Active
+    || ! $user->hasVerifiedEmail()) {
+            return null;
+        }
+
+        if (
+            in_array($course->status, [
+                CourseStatus::Suspended,
+                CourseStatus::PendingApproval,
+            ], true)
+            && $course->block_existing_students
+        ) {
             return null;
         }
 

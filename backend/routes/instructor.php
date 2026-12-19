@@ -30,6 +30,10 @@ Route::prefix('instructor')->name('instructor.')->middleware([
         Route::post('categories', [InstructorCourseController::class, 'category']);
         Route::match(['POST', 'DELETE'], 'skills', [InstructorCourseController::class, 'skills']);
         Route::post('{action}', [InstructorCourseController::class, 'status'])->whereIn('action', ['draft', 'publish', 'unpublish']);
+        Route::post('request-approval', [
+            InstructorCourseController::class,
+            'requestApproval',
+        ]);
         Route::get('sections', [CurriculumController::class, 'index']);
         Route::post('sections', [CurriculumController::class, 'storeSection']);
         Route::put('sections/reorder', [CurriculumController::class, 'reorder']);

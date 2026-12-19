@@ -1,46 +1,41 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\Admin\AiInsightsController;
+use App\Http\Controllers\Api\Admin\CareerPathController;
 // Authentication controllers.
-use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\Admin\CategoryController;
+use App\Http\Controllers\Api\Admin\CourseModerationController;
+use App\Http\Controllers\Api\Admin\DashboardController;
+use App\Http\Controllers\Api\Admin\InstructorController;
+use App\Http\Controllers\Api\Admin\ReviewController;
+use App\Http\Controllers\Api\Admin\SkillController;
+use App\Http\Controllers\Api\Admin\TransactionController;
+// Admin controllers.
+use App\Http\Controllers\Api\Admin\UserController;
+use App\Http\Controllers\Api\Auth\EmailOtpController;
+use App\Http\Controllers\Api\Auth\EmailVerificationController;
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
-use App\Http\Controllers\Api\Auth\EmailVerificationController;
-use App\Http\Controllers\Api\Auth\EmailOtpController;
 use App\Http\Controllers\Api\Auth\PasswordResetController;
 use App\Http\Controllers\Api\Auth\ProfileController;
-
-// Admin controllers.
-use App\Http\Controllers\Api\Admin\DashboardController;
-use App\Http\Controllers\Api\Admin\UserController;
-use App\Http\Controllers\Api\Admin\InstructorController;
-use App\Http\Controllers\Api\Admin\CategoryController;
-use App\Http\Controllers\Api\Admin\SkillController;
-use App\Http\Controllers\Api\Admin\CareerPathController;
-use App\Http\Controllers\Api\Admin\TransactionController;
-use App\Http\Controllers\Api\Admin\ReviewController;
-use App\Http\Controllers\Api\Admin\CourseModerationController;
-use App\Http\Controllers\Api\Admin\AiInsightsController;
-
-use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
-use App\Http\Controllers\Api\Marketplace\CourseListingController;
-use App\Http\Controllers\Api\Marketplace\LandingPageController;
-use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
-use App\Http\Controllers\Api\Marketplace\WishlistController;
+use App\Http\Controllers\Api\Auth\RegisterController;
 use App\Http\Controllers\Api\Marketplace\CartController;
 use App\Http\Controllers\Api\Marketplace\CheckoutController;
-use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
-use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
-use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
-use App\Http\Controllers\Api\Marketplace\StudentReviewController;
+use App\Http\Controllers\Api\Marketplace\CourseDetailsController;
+use App\Http\Controllers\Api\Marketplace\CourseListingController;
 use App\Http\Controllers\Api\Marketplace\CourseRecommendationController;
+use App\Http\Controllers\Api\Marketplace\FreeEnrollmentController;
+use App\Http\Controllers\Api\Marketplace\InstructorProfileController;
+use App\Http\Controllers\Api\Marketplace\LandingPageController;
+use App\Http\Controllers\Api\Marketplace\PurchaseHistoryController;
 use App\Http\Controllers\Api\Marketplace\RoadmapController;
-
-// API resources.
+use App\Http\Controllers\Api\Marketplace\StripeWebhookController;
+use App\Http\Controllers\Api\Marketplace\StudentReviewController;
+use App\Http\Controllers\Api\Marketplace\WishlistController;
 use App\Http\Resources\Auth\UserResource;
-
+use Illuminate\Http\Request;
+// API resources.
+use Illuminate\Support\Facades\Route;
 
 // Public marketplace routes.
 Route::get('/marketplace/landing', [LandingPageController::class, 'index'])
@@ -146,7 +141,6 @@ Route::prefix('auth')->group(function () {
         ->name('verification.verify');
 });
 
-
 // Authenticated routes.
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -211,7 +205,6 @@ Route::middleware('auth:sanctum')->group(function () {
                     'deleteCv',
                 ]);
             });
-
 
             // Admin Routes.
             Route::prefix('admin')
@@ -334,9 +327,14 @@ Route::middleware('auth:sanctum')->group(function () {
                             'suspend',
                         ]);
 
-                        Route::patch('/{course}/restore', [
+                        Route::patch('/{course}/approve', [
                             CourseModerationController::class,
-                            'restore',
+                            'approve',
+                        ]);
+
+                        Route::patch('/{course}/reject', [
+                            CourseModerationController::class,
+                            'reject',
                         ]);
                     });
 
@@ -397,7 +395,6 @@ Route::middleware('auth:sanctum')->group(function () {
                     });
                 });
 
-
             // Student Routes.
             Route::prefix('student')
                 ->middleware('role:student')
@@ -409,7 +406,6 @@ Route::middleware('auth:sanctum')->group(function () {
                         ]);
                     });
                 });
-
 
             // Approved Instructor Routes.
             Route::prefix('instructor')

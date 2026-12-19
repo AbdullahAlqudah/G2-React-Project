@@ -27,7 +27,11 @@ class QuizGenerationController extends Controller
     public function generate(Request $request, Course $course, GeminiService $gemini)
     {
         Gate::authorize('manage', $course);
-        abort_if($course->status === CourseStatus::Suspended, 409, 'The course is suspended.');
+        abort_if(
+            $course->status === CourseStatus::PendingApproval,
+            409,
+            'This course is awaiting admin approval.'
+        );
         $data = $request->validate([
             'lesson_id' => ['nullable', 'integer'],
             'count' => ['required', 'integer', 'between:1,10'],

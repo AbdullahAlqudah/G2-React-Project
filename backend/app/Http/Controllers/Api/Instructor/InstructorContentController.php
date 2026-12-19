@@ -21,14 +21,6 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 
 class InstructorContentController extends Controller
 {
-    public function requestApproval(Course $course): CourseResource
-{
-    Gate::authorize('manage', $course);
-
-    return $this->resource(
-        $this->courses->requestApproval($course)
-    );
-}
     public function __construct(private readonly InstructorContentAccess $access) {}
 
     public function catalog(Request $request)

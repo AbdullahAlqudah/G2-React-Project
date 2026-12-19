@@ -5,6 +5,8 @@ namespace App\Services\Payment;
 use Stripe\ApiRequestor;
 use Stripe\Checkout\Session;
 use Stripe\HttpClient\CurlClient;
+use Stripe\PaymentIntent;
+use Stripe\Refund;
 use Stripe\StripeClient;
 
 class StripeGateway
@@ -34,5 +36,36 @@ class StripeGateway
     public function retrieve(string $id): Session
     {
         return $this->client()->checkout->sessions->retrieve($id);
+
+    }
+
+    public function refund(
+        string $paymentIntentId,
+        string $key
+    ): Refund {
+        return $this->client()->refunds->create([
+            'payment_intent' => $paymentIntentId,
+        ], [
+            'idempotency_key' => $key,
+        ]);
+    }
+
+    public function retrieveRefund(string $id): Refund
+    {
+        return $this->client()->refunds->retrieve($id);
+    }
+
+    public function expire(string $id): Session
+    {
+        return $this->client()->checkout->sessions->expire($id);
+    }
+
+    public function retrievePaymentIntent(
+        string $id
+    ): PaymentIntent {
+        return $this->client()->paymentIntents->retrieve(
+            $id,
+            ['expand' => ['latest_charge']]
+        );
     }
 }

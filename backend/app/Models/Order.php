@@ -13,11 +13,27 @@ class Order extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['user_id', 'total', 'currency', 'status', 'stripe_session_id', 'stripe_payment_intent_id', 'paid_at'];
+    protected $fillable = [
+        'user_id',
+        'total',
+        'currency',
+        'status',
+        'stripe_session_id',
+        'stripe_payment_intent_id',
+        'paid_at',
+        'stripe_refund_id',
+        'refund_reason',
+        'refunded_at',
+    ];
 
     protected function casts(): array
     {
-        return ['total' => 'decimal:2', 'status' => OrderStatus::class, 'paid_at' => 'datetime'];
+        return [
+            'total' => 'decimal:2',
+            'status' => OrderStatus::class,
+            'paid_at' => 'datetime',
+            'refunded_at' => 'datetime',
+        ];
     }
 
     public function scopePaid(Builder $query): Builder

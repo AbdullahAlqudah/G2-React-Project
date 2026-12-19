@@ -37,7 +37,10 @@ class FreeEnrollmentService
             abort_unless($course->price === '0.00', 409, 'Paid courses require verified checkout.');
             // A previously paid course can become free while checkout is pending.
             // Do not create competing access; wait for verified payment or expiration.
-            abort_if($student->orders()->where('status', OrderStatus::Pending)
+            abort_if($student->orders()->whereIn('status', [
+                OrderStatus::Pending,
+                OrderStatus::RefundPending,
+            ])
                 ->whereHas('items', fn ($items) => $items->where('course_id', $course->id))->exists(),
                 409, 'Previous checkout requires confirmation or expiration.');
 

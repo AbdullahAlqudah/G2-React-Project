@@ -44,8 +44,7 @@ class StudentCourseCompletion
 
     private function requirements(Enrollment $enrollment): array
     {
-        $lessons = Lesson::query()->whereHas('section', fn (Builder $section) =>
-            $section->where('course_id', $enrollment->course_id));
+        $lessons = Lesson::query()->whereHas('section', fn (Builder $section) => $section->where('course_id', $enrollment->course_id));
         $total = (clone $lessons)->count();
         $completed = $enrollment->lessonProgress()->whereNotNull('completed_at')
             ->whereIn('lesson_id', $lessons->select('id'))->count();
@@ -82,6 +81,7 @@ class StudentCourseCompletion
     {
         $enrollment = $this->access->eligibleEnrollment($student, $course);
         abort_unless($enrollment, 403);
+
         return $this->requirements($enrollment);
     }
 
@@ -103,6 +103,7 @@ class StudentCourseCompletion
     private function certificate(Enrollment $enrollment, User $student): array
     {
         $enrollment->loadMissing('course:id,title');
+
         return [
             'code' => $enrollment->certificate_code,
             'student_name' => $student->name,
@@ -133,14 +134,24 @@ class StudentCourseCompletion
 
     private function issued(User $student): Builder
     {
-        return $this->overview->eligible($student)->where('enrollments.status', EnrollmentStatus::Completed->value)
-            ->whereNotNull('completed_at')->whereNotNull('certificate_code')->whereNotNull('certificate_issued_at');
+        return $this->overview->eligible(
+            $student,
+            includeBlocked: true
+        )
+            ->where(
+                'enrollments.status',
+                EnrollmentStatus::Completed->value
+            )
+            ->whereNotNull('completed_at')
+            ->whereNotNull('certificate_code')
+            ->whereNotNull('certificate_issued_at');
     }
 
     public function certificates(User $student): array
     {
         $page = $this->issued($student)->with('course:id,title')
             ->orderByDesc('certificate_issued_at')->orderByDesc('id')->paginate(12);
+
         return [
             'data' => $page->getCollection()->map(fn (Enrollment $enrollment) => $this->certificate($enrollment, $student))->values(),
             'meta' => ['current_page' => $page->currentPage(), 'last_page' => $page->lastPage(), 'total' => $page->total()],
