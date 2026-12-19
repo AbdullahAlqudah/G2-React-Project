@@ -1,0 +1,139 @@
+{
+  "info": {
+    "name": "CareerPath DEV 5 - AI",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Use authorized test account and real owned IDs. AI POST requests call configured Gemini; coordinate before sending real data. Delete clears selected lesson history. Repeat grade per batch if pending."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "course_id",
+      "value": ""
+    },
+    {
+      "key": "lesson_id",
+      "value": ""
+    },
+    {
+      "key": "course_attempt_id",
+      "value": ""
+    },
+    {
+      "key": "placement_attempt_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Study history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/study-chat?page=1"
+      }
+    },
+    {
+      "name": "Ask tutor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/study-chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"{{$guid}}\",\n  \"action\": \"ask\",\n  \"message\": \"Explain this concept.\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Summarize lesson",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/study-chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"{{$guid}}\",\n  \"action\": \"summarize\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Clear selected lesson history",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/courses/{{course_id}}/lessons/{{lesson_id}}/study-chat"
+      }
+    },
+    {
+      "name": "Grade submitted course attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/quizzes/attempts/{{course_attempt_id}}/grade"
+      }
+    },
+    {
+      "name": "Grade submitted placement attempt",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/student/placement/attempts/{{placement_attempt_id}}/grade"
+      }
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
+
 import landing from '../features/marketplace/landingSlice'
 import catalog from '../features/marketplace/catalogSlice'
 import courseDetails from '../features/marketplace/courseDetailsSlice'
@@ -12,6 +13,31 @@ import studentReview from '../features/reviews/studentReviewSlice'
 import recommendations from '../features/recommendations/recommendationsSlice'
 import roadmap from '../features/roadmap/roadmapSlice'
 
+import { instructorApi } from '../features/instructor/instructorApi'
+import { studentApi } from '../features/student/studentApi'
+
 export const store = configureStore({
-  reducer: { landing, catalog, courseDetails, instructorProfile, wishlist, cart, checkout, enrollment, purchaseHistory, studentReview, recommendations, roadmap },
+  reducer: {
+    landing,
+    catalog,
+    courseDetails,
+    instructorProfile,
+    wishlist,
+    cart,
+    checkout,
+    enrollment,
+    purchaseHistory,
+    studentReview,
+    recommendations,
+    roadmap,
+
+    [instructorApi.reducerPath]: instructorApi.reducer,
+    [studentApi.reducerPath]: studentApi.reducer,
+  },
+
+  middleware: (getDefaultMiddleware) =>
+    getDefaultMiddleware().concat(
+      instructorApi.middleware,
+      studentApi.middleware
+    ),
 })
