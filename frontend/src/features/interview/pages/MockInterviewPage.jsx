@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { History, MessageSquareText, Sparkles } from 'lucide-react'
@@ -8,6 +9,8 @@ import { errorMessage } from '../../career/aiHelpers'
 import { startInterview } from '../interviewApi'
 
 function Setup({ profile }) {
+  const { t: trUi } = useUiLocale()
+
   const navigate = useNavigate()
   const [careerId, setCareerId] = useState(String(profile.career_path_id ?? ''))
   const [level, setLevel] = useState('junior')
@@ -44,51 +47,51 @@ function Setup({ profile }) {
     <div className="cpai-grid-layout">
       <aside className="cpai-card cpai-stack">
         <div className="cpai-feature-icon"><MessageSquareText size={30} /></div>
-        <h2>مقابلة تدريبية نصية</h2>
+        <h2>{trUi("مقابلة تدريبية نصية")}</h2>
         <ol className="cpai-steps">
-          <li>اضبط مستوى المقابلة وعدد الأسئلة.</li>
-          <li>أجب عن الأسئلة واحداً تلو الآخر.</li>
-          <li>احصل على تقييم وتعليقات واقتراحات من Gemini.</li>
+          <li>{trUi("اضبط مستوى المقابلة وعدد الأسئلة.")}</li>
+          <li>{trUi("أجب عن الأسئلة واحداً تلو الآخر.")}</li>
+          <li>{trUi("احصل على تقييم وتعليقات واقتراحات من Gemini.")}</li>
         </ol>
-        <p className="cpai-muted">المقابلة نصية لأغراض التدريب ولا تمثل قرار توظيف.</p>
+        <p className="cpai-muted">{trUi("المقابلة نصية لأغراض التدريب ولا تمثل قرار توظيف.")}</p>
       </aside>
       <form onSubmit={handleStart} className="cpai-card cpai-stack">
-        <h2><Sparkles size={22} /> إعداد المقابلة</h2>
+        <h2><Sparkles size={22} />{trUi(" إعداد المقابلة")}</h2>
         <CareerPicker value={careerId} onChange={setCareerId} disabled={loading} />
         <div className="cpai-grid-two">
           <div className="cpai-field">
-            <label htmlFor="interview-level">المستوى</label>
+            <label htmlFor="interview-level">{trUi("المستوى")}</label>
             <select id="interview-level" value={level} onChange={(event) => setLevel(event.target.value)} disabled={loading}>
               <option value="junior">Junior</option><option value="mid">Mid-level</option><option value="senior">Senior</option>
             </select>
           </div>
           <div className="cpai-field">
-            <label htmlFor="interview-type">نوع المقابلة</label>
+            <label htmlFor="interview-type">{trUi("نوع المقابلة")}</label>
             <select id="interview-type" value={type} onChange={(event) => setType(event.target.value)} disabled={loading}>
               <option value="technical">Technical</option><option value="hr">HR</option><option value="mixed">Mixed</option>
             </select>
           </div>
         </div>
         <div className="cpai-field">
-          <label htmlFor="interview-count">عدد الأسئلة</label>
+          <label htmlFor="interview-count">{trUi("عدد الأسئلة")}</label>
           <select id="interview-count" value={count} onChange={(event) => setCount(Number(event.target.value))} disabled={loading}>
-            <option value={5}>5 أسئلة</option><option value={10}>10 أسئلة</option><option value={15}>15 سؤالاً</option>
+            <option value={5}>{trUi("5 أسئلة")}</option><option value={10}>{trUi("10 أسئلة")}</option><option value={15}>{trUi("15 سؤالاً")}</option>
           </select>
         </div>
-        <ConsentField checked={consent} onChange={setConsent} disabled={loading}>
-          أوافق على إرسال إعدادات المقابلة إلى Google Gemini لتوليد الأسئلة. سيُطلب إذني مجدداً قبل إرسال إجاباتي للتقييم.
-        </ConsentField>
-        {loading && <Loading>جاري توليد أسئلة المقابلة...</Loading>}
+        <ConsentField checked={consent} onChange={setConsent} disabled={loading}>{trUi("أوافق على إرسال إعدادات المقابلة إلى Google Gemini لتوليد الأسئلة. سيُطلب إذني مجدداً قبل إرسال إجاباتي للتقييم.")}</ConsentField>
+        {loading && <Loading>{trUi("جاري توليد أسئلة المقابلة...")}</Loading>}
         <ErrorNotice message={error} />
-        <button className="cpai-button cpai-primary-wide" type="submit" disabled={loading || !careerId || !consent}>{loading ? 'جاري إنشاء المقابلة...' : 'ابدأ المقابلة'}</button>
+        <button className="cpai-button cpai-primary-wide" type="submit" disabled={loading || !careerId || !consent}>{loading ? trUi("جاري إنشاء المقابلة...") : trUi("ابدأ المقابلة")}</button>
       </form>
     </div>
   )
 }
 
 export default function MockInterviewPage() {
+  const { t: trUi } = useUiLocale()
+
   return (
-    <AiPage title="AI Mock Interview" description="تدرّب على مقابلات العمل باستخدام أسئلة مخصصة لمسارك المهني." action={<Link className="cpai-button cpai-secondary" to="/mock-interviews/history"><History size={18} /> سجل المقابلات</Link>}>
+    <AiPage title="AI Mock Interview" description={trUi("تدرّب على مقابلات العمل باستخدام أسئلة مخصصة لمسارك المهني.")} action={<Link className="cpai-button cpai-secondary" to="/mock-interviews/history"><History size={18} />{trUi(" سجل المقابلات")}</Link>}>
       <StudentGate>{(profile) => <Setup key={profile.id} profile={profile} />}</StudentGate>
     </AiPage>
   )

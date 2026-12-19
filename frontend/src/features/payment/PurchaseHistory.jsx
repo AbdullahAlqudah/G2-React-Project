@@ -1,4 +1,3 @@
-import MarketplaceHeader from '../marketplace/theme/MarketplaceHeader'
 import { useMarketplaceLocale } from '../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -49,7 +48,6 @@ export default function PurchaseHistory() {
   }, [dispatch, filter, page])
   return <div className="market-landing history-page">
     <title>{t("Purchase History | CareerPath AI")}</title>
-    <MarketplaceHeader />
     <main>
       <div className="wishlist-hero"><h1>{t("Purchase history")}</h1><p>{t("Review your orders and payment status.")}</p></div>
       {!ready || status === 'idle' || status === 'loading' ? <p className="cp-notice" role="status">{t("Loading purchase history\u2026")}</p> :
@@ -65,6 +63,5 @@ export default function PurchaseHistory() {
           {data.meta.last_page > 1 && <div className="history-pagination"><button disabled={page <= 1} onClick={() => setPage(p => p - 1)}>{t("Previous")}</button><span>{t("Page")} {page} {t("of")} {data.meta.last_page}</span><button disabled={page >= data.meta.last_page} onClick={() => setPage(p => p + 1)}>{t("Next")}</button></div>}
         </>}
     </main>
-    <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link><Link to="/courses">{t("Browse courses")}</Link></footer>
   </div>
 }

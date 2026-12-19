@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useParams, Link } from 'react-router-dom'
@@ -11,6 +12,8 @@ import {
 import '../career.css'
 
 export default function CareerPathDetailsPage() {
+  const { t: trUi } = useUiLocale()
+
   const { id } = useParams()
   const dispatch = useDispatch()
 
@@ -49,18 +52,14 @@ export default function CareerPathDetailsPage() {
   const isSelected = currentGoal?.id === Number(id)
 
   return (
-    <section className="career-page" dir="rtl">
+    <section className="career-page">
       <div className="career-container">
 
         <Link to="/career-paths" className="career-link">
-          <ArrowRight size={18} />
-          العودة إلى المسارات المهنية
-        </Link>
+          <ArrowRight size={18} />{trUi("العودة إلى المسارات المهنية")}</Link>
 
         {loading && (
-          <div className="career-message">
-            جاري تحميل تفاصيل المسار...
-          </div>
+          <div className="career-message">{trUi("جاري تحميل تفاصيل المسار...")}</div>
         )}
 
         {error && (
@@ -73,9 +72,7 @@ export default function CareerPathDetailsPage() {
           selectedPath.id === Number(id) && (
           <>
             <div className="career-details-header">
-              <span className="career-label">
-                المسار المهني
-              </span>
+              <span className="career-label">{trUi("المسار المهني")}</span>
 
               <h1>{selectedPath.title}</h1>
 
@@ -87,26 +84,22 @@ export default function CareerPathDetailsPage() {
                 disabled={saving || isSelected}
               >
                 {saving
-                  ? 'جاري الحفظ...'
+                  ? trUi("جاري الحفظ...")
                   : isSelected
-                    ? 'تم اختيار المسار'
-                    : 'اختر هذا المسار'}
+                    ? trUi("تم اختيار المسار")
+                    : trUi("اختر هذا المسار")}
               </button>
 
               {isSelected && (
-                <p className="career-success">
-                  تم تحديد هدفك المهني.
-                </p>
+                <p className="career-success">{trUi("تم تحديد هدفك المهني.")}</p>
               )}
             </div>
 
             <div className="career-heading">
-              <h2>المهارات المطلوبة</h2>
+              <h2>{trUi("المهارات المطلوبة")}</h2>
 
               <p>
-                {selectedPath.skills_count} مهارات
-                تحتاجها لهذا المسار المهني.
-              </p>
+                {selectedPath.skills_count}{trUi(" مهارات تحتاجها لهذا المسار المهني.")}</p>
             </div>
 
             <div className="career-skills-grid">

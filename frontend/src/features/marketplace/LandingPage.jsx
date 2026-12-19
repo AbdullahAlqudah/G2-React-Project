@@ -1,58 +1,16 @@
 import { useMarketplaceLocale } from './theme/languageContext'
-import { LanguageSwitch } from './theme/locale'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import {
-  ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, BookOpen, ChevronDown,
-  Heart, Menu, MessagesSquare, Route, ShoppingCart, Sparkles, X,
+  ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, ChevronDown,
+  MessagesSquare, Route, Sparkles,
   CodeXml, Server, ChartNoAxesCombined, ShieldCheck, Layers, BrainCircuit, BriefcaseBusiness,
 } from 'lucide-react'
 import { fetchLanding } from './landingSlice'
 import FeaturedCourses from './FeaturedCourses'
 import illustration from './career-map.png'
 import './landing.css'
-
-const navigation = [
-  ['courses', 'Courses'], ['paths', 'Career paths'], ['instructors', 'Instructors'], ['tools', 'AI tools'],
-]
-
-function Brand() {
-  const { t } = useMarketplaceLocale()
-  return (
-    <a className="cp-brand" href="#top" aria-label={t("CareerPath AI home")}>
-      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-        <rect width="36" height="36" rx="6" fill="currentColor" />
-        <path d="M8 24h6v-6h6v-6h7M21 8l6 4-4 6" stroke="white" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/>
-      </svg>
-      <span dir="ltr">CareerPath <b>AI</b></span>
-    </a>
-  )
-}
-
-function Navbar() {
-  const { t } = useMarketplaceLocale()
-  const [open, setOpen] = useState(false)
-  return (
-    <header className="cp-header" onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false) }}>
-      <Brand />
-      <nav id="landing-menu" aria-label={t("Main navigation")} className={open ? 'is-open' : ''}>
-        {navigation.map(([id, label]) => (
-          id === 'courses' ? <Link key={id} to="/courses" onClick={() => setOpen(false)}>{t(label)}</Link> : <a key={id} href={'#' + id} onClick={() => setOpen(false)}>{t(label)}</a>
-        ))}
-        <Link to="/wishlist" onClick={() => setOpen(false)}><Heart size={17} /> {t("Wishlist")}</Link>
-        <Link to="/cart" onClick={() => setOpen(false)}><ShoppingCart size={17} /> {t("Cart")}</Link>
-      </nav>
-      <Link className="cp-button cp-dark" to="/courses" onClick={() => setOpen(false)}>
-        {t("Browse courses")} <ArrowUpRight size={17} />
-      </Link>
-      <button className="cp-menu" aria-controls="landing-menu" aria-expanded={open}
-        aria-label={open ? t('Close navigation') : t('Open navigation')} onClick={() => setOpen(!open)}>
-        {open ? <X /> : <Menu />}
-      </button>
-    <LanguageSwitch /></header>
-  )
-}
 
 function Hero() {
   const { t } = useMarketplaceLocale()
@@ -179,11 +137,14 @@ export default function LandingPage() {
   useEffect(() => {
     if (status === 'idle') dispatch(fetchLanding())
   }, [dispatch, status])
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' })
+  }, [hash, status])
 
   return (
     <div id="top" className="market-landing">
       <title>{t("CareerPath AI | Courses and career paths")}</title>
-      <Navbar />
       <main>
         <Hero />
         {data ? (
@@ -207,7 +168,6 @@ export default function LandingPage() {
           <Link className="cp-button" to="/courses">{t("Explore courses")} <ArrowUpRight size={18} /></Link>
         </div>
       </main>
-      <footer><Brand /><Link to="/purchase-history">{t("Purchase history")}</Link><a href="#top">{t("Back to top")} <ArrowUp size={16} /></a></footer>
     </div>
   )
 }

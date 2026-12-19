@@ -1,3 +1,4 @@
+import { uiLocale } from '../../components/common/displayFormats.js'
 import { api } from '../../services/api'
 
 export async function getStudentProfile() {
@@ -27,10 +28,10 @@ export const statusNames = {
 export const levelNames = { junior: 'Junior', mid: 'Mid-level', senior: 'Senior' }
 export const interviewTypeNames = { technical: 'Technical', hr: 'HR', mixed: 'Mixed' }
 
-export function dateLabel(value) {
+export function dateLabel(value, language = 'ar') {
   if (!value) return '—'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('ar-JO')
+  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString(uiLocale(language))
 }
 
 export function percentage(value) {

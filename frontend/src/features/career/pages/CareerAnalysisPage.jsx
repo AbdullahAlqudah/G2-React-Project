@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -9,6 +10,8 @@ import { AiPage, ConsentField, ErrorNotice, Loading } from '../components/AiUi'
 import { runCareerAnalysis, runJobAnalysis, clearAnalysisError, resetAnalysisState } from '../analysisSlice'
 
 function AnalysisForm({ profile }) {
+  const { t: trUi } = useUiLocale()
+
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const { analyzing, error } = useSelector((state) => state.analysis)
@@ -60,18 +63,18 @@ function AnalysisForm({ profile }) {
       <aside className="cpai-stack">
         <CvUpload hasCv={hasCv} onUploaded={() => { setHasCv(true); setConsent(false) }} disabled={analyzing} onBusyChange={setUploading} />
         <div className="cpai-card cpai-stack">
-          <h3>كيف يعمل التحليل؟</h3>
+          <h3>{trUi("كيف يعمل التحليل؟")}</h3>
           <ol className="cpai-steps">
-            <li>ارفع ملف PDF يحتوي على مهاراتك.</li>
-            <li>اختر مساراً مهنياً أو أدخل وصف وظيفة.</li>
-            <li>اعرف المهارات المتطابقة والناقصة لتحدد ما ستتعلمه.</li>
+            <li>{trUi("ارفع ملف PDF يحتوي على مهاراتك.")}</li>
+            <li>{trUi("اختر مساراً مهنياً أو أدخل وصف وظيفة.")}</li>
+            <li>{trUi("اعرف المهارات المتطابقة والناقصة لتحدد ما ستتعلمه.")}</li>
           </ol>
         </div>
       </aside>
 
       <form className="cpai-card cpai-stack" onSubmit={handleSubmit}>
-        <h2><Sparkles size={23} /> تحليل الفجوة المهارية</h2>
-        <div className="cpai-choice" role="group" aria-label="نوع التحليل">
+        <h2><Sparkles size={23} />{trUi(" تحليل الفجوة المهارية")}</h2>
+        <div className="cpai-choice" role="group" aria-label={trUi("نوع التحليل")}>
           <button type="button" aria-pressed={mode === 'career'} disabled={busy} onClick={() => changeMode('career')}>Career Path</button>
           <button type="button" aria-pressed={mode === 'job'} disabled={busy} onClick={() => changeMode('job')}>Job Description</button>
         </div>
@@ -79,19 +82,17 @@ function AnalysisForm({ profile }) {
           <CareerPicker value={careerId} onChange={(value) => { setCareerId(value); setConsent(false) }} disabled={busy} />
         ) : (
           <div className="cpai-field">
-            <label htmlFor="cpai-job">وصف الوظيفة</label>
-            <textarea id="cpai-job" value={jobDescription} onChange={(event) => { setJobDescription(event.target.value); setConsent(false) }} placeholder="الصق إعلان الوظيفة ومتطلبات المهارات هنا..." rows={8} dir="auto" minLength={30} maxLength={15000} required disabled={busy} />
-            <span className="cpai-muted">{jobDescription.length} / 15000 حرف (30 على الأقل)</span>
+            <label htmlFor="cpai-job">{trUi("وصف الوظيفة")}</label>
+            <textarea id="cpai-job" value={jobDescription} onChange={(event) => { setJobDescription(event.target.value); setConsent(false) }} placeholder={trUi("الصق إعلان الوظيفة ومتطلبات المهارات هنا...")} rows={8} dir="auto" minLength={30} maxLength={15000} required disabled={busy} />
+            <span className="cpai-muted">{jobDescription.length}{trUi(" / 15000 حرف (30 على الأقل)")}</span>
           </div>
         )}
-        {!hasCv && <p className="cpai-notice">ارفع سيرتك الذاتية قبل بدء التحليل.</p>}
-        <ConsentField checked={consent} onChange={setConsent} disabled={busy}>
-          أوافق على إرسال ملف سيرتي الذاتية المحفوظ، وبيانات المسار أو وصف الوظيفة المحدد، إلى Google Gemini لتحليل المهارات. لا تضف معلومات شخصية غير ضرورية.
-        </ConsentField>
-        {analyzing && <Loading>جاري تحليل المهارات باستخدام Gemini. قد يستغرق ذلك بعض الوقت...</Loading>}
+        {!hasCv && <p className="cpai-notice">{trUi("ارفع سيرتك الذاتية قبل بدء التحليل.")}</p>}
+        <ConsentField checked={consent} onChange={setConsent} disabled={busy}>{trUi("أوافق على إرسال ملف سيرتي الذاتية المحفوظ، وبيانات المسار أو وصف الوظيفة المحدد، إلى Google Gemini لتحليل المهارات. لا تضف معلومات شخصية غير ضرورية.")}</ConsentField>
+        {analyzing && <Loading>{trUi("جاري تحليل المهارات باستخدام Gemini. قد يستغرق ذلك بعض الوقت...")}</Loading>}
         <ErrorNotice message={error} />
         <button className="cpai-button cpai-primary-wide" type="submit" disabled={busy || !hasCv || !validTarget || !consent}>
-          {analyzing ? 'جاري التحليل...' : 'ابدأ التحليل'}
+          {analyzing ? trUi("جاري التحليل...") : trUi("ابدأ التحليل")}
         </button>
       </form>
     </div>
@@ -99,8 +100,10 @@ function AnalysisForm({ profile }) {
 }
 
 export default function CareerAnalysisPage() {
+  const { t: trUi } = useUiLocale()
+
   return (
-    <AiPage title="تحليل الفجوة المهارية" description="قارن مهاراتك الحالية مع متطلبات الوظيفة، وحدد ما تحتاج لتعلمه." action={<Link className="cpai-button cpai-secondary" to="/career-analysis/history"><History size={18} /> سجل التحليلات</Link>}>
+    <AiPage title={trUi("تحليل الفجوة المهارية")} description={trUi("قارن مهاراتك الحالية مع متطلبات الوظيفة، وحدد ما تحتاج لتعلمه.")} action={<Link className="cpai-button cpai-secondary" to="/career-analysis/history"><History size={18} />{trUi(" سجل التحليلات")}</Link>}>
       <StudentGate>{(profile) => <AnalysisForm key={profile.id} profile={profile} />}</StudentGate>
     </AiPage>
   )

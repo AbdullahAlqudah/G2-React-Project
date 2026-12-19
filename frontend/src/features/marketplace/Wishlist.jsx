@@ -1,4 +1,3 @@
-import MarketplaceHeader from './theme/MarketplaceHeader'
 import { useMarketplaceLocale } from './theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -66,7 +65,6 @@ export default function Wishlist() {
   return (
     <div className="market-landing wishlist-page">
       <title>{t("Wishlist | CareerPath AI")}</title>
-      <MarketplaceHeader />
       <main>
         <div className="wishlist-hero"><h1>{t("Wishlist")}</h1><p>{t("Keep track of courses you want to learn next.")}</p></div>
         {status === 'guest' ? <StudentSignIn onSuccess={() => dispatch(fetchWishlist())} /> :
@@ -95,7 +93,6 @@ export default function Wishlist() {
               ))}</div>}
           </>}
       </main>
-      <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link></footer>
     </div>
   )
 }

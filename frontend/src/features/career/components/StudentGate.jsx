@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getStudentProfile, errorMessage } from '../aiHelpers'
@@ -5,6 +6,8 @@ import { ErrorNotice, Loading } from './AiUi'
 
 // Check the real Laravel session; do not store passwords or tokens.
 export default function StudentGate({ children }) {
+  const { t: trUi } = useUiLocale()
+
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -23,12 +26,12 @@ export default function StudentGate({ children }) {
   if (error) return (
     <div className="cpai-card cpai-stack">
       <ErrorNotice message={error} onRetry={() => { setError(''); setLoading(true); setAttempt((value) => value + 1) }} />
-      <Link className="cpai-link" to="/recommendations">تسجيل الدخول بحساب طالب</Link>
+      <Link className="cpai-link" to="/recommendations">{trUi("تسجيل الدخول بحساب طالب")}</Link>
     </div>
   )
   if (profile?.role !== 'student' || profile.status !== 'active') {
-    return <ErrorNotice message="هذه الميزة متاحة لحسابات الطلاب النشطة فقط." />
+    return <ErrorNotice message={trUi("هذه الميزة متاحة لحسابات الطلاب النشطة فقط.")} />
   }
-  if (!profile.email_verified) return <ErrorNotice message="يرجى تفعيل بريدك الإلكتروني أولاً." />
+  if (!profile.email_verified) return <ErrorNotice message={trUi("يرجى تفعيل بريدك الإلكتروني أولاً.")} />
   return children(profile)
 }

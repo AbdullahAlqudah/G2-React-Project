@@ -1,37 +1,28 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { useSelector, useDispatch } from 'react-redux'
 import { Link, Navigate, Outlet, useNavigate, useSearchParams } from 'react-router-dom'
-import { Mail, UserRound, GraduationCap, Presentation, Clock, ShieldCheck, CheckCircle2, Heart, ShoppingCart, Menu } from 'lucide-react'
+import { Mail, UserRound, GraduationCap, Presentation, Clock, ShieldCheck, CheckCircle2 } from 'lucide-react'
 import { authService } from '../authService'
 import { login, logout, selectAuthInitialized, selectAuthLoading, selectCurrentUser, updateAuthUser } from '../authSlice'
 import { homeForUser } from '../../../routes/homeForUser'
-import { Brand, Button, Field, LinkButton, Loading, Notice } from '../../dev1/ui'
+import { Button, Field, LinkButton, Loading, Notice } from '../../dev1/ui'
 import { roleLabels } from '../../dev1/formatters'
 import careerMap from '../../../assets/dev1/career-map.png'
 import '../../dev1/dev1.css'
 
-// The public header is a local fallback until DEV 2 supplies the shared layout.
+// Account forms retain their existing routes and authentication handlers.
 export function PublicAccountLayout() {
-  const user = useSelector(selectCurrentUser)
-  const [open, setOpen] = useState(false)
-  return <div className="cp1 cp-public" dir="rtl">
-    <header className="cp-public-header">
-      <Brand /><button className="cp-mobile-menu" aria-label="القائمة" onClick={() => setOpen(!open)}><Menu /></button>
-      <nav className={open ? 'cp-public-nav cp-open' : 'cp-public-nav'}>
-        <Link to="/courses">الدورات</Link><Link to="/career-paths">المسارات المهنية</Link><Link to="/mock-interview">مقابلة تدريبية</Link><Link to="/register?role=instructor">درّب معنا</Link>
-      </nav>
-      <div className="cp-public-actions">{user ? <><Link to="/wishlist" aria-label="المفضلة"><Heart /></Link><Link to="/cart" aria-label="السلة"><ShoppingCart /></Link><LinkButton to="/profile"><UserRound size={18}/>حسابي</LinkButton></> : <><Link to="/login">تسجيل الدخول</Link><LinkButton to="/register" variant="primary">ابدأ مجاناً</LinkButton></>}</div>
-    </header>
-    <main className="cp-public-main"><Outlet /></main>
-    <footer className="cp-footer"><span>CareerPath AI / الحساب</span><Link to="/">الرئيسية</Link></footer>
-  </div>
+  return <div className="cp1 cp-public"><main className="cp-public-main"><Outlet /></main></div>
 }
 
 function AuthFrame({ title, subtitle, children, centered = false, centerIcon: Icon = Mail }) {
-  if (centered) return <div className="cp-center-card"><Icon className="cp-big-icon"/><h1>{title}</h1><p className="cp-subtitle">{subtitle}</p>{children}</div>
+  const { t: trUi } = useUiLocale()
+
+  if (centered) return <div className="cp-center-card"><Icon className="cp-big-icon"/><h1>{trUi(title)}</h1><p className="cp-subtitle">{trUi(subtitle)}</p>{children}</div>
   return <div className="cp-auth-grid">
-    <section className="cp-auth-form"><h1>{title}</h1><p className="cp-subtitle">{subtitle}</p>{children}</section>
-    <aside className="cp-auth-art"><img src={careerMap} alt="خريطة المسار المهني" /><h2>كل مهارة تقرّبك من هدفك</h2><p>احفظ تقدّمك وتابع من حيث توقّفت.</p></aside>
+    <section className="cp-auth-form"><h1>{trUi(title)}</h1><p className="cp-subtitle">{trUi(subtitle)}</p>{children}</section>
+    <aside className="cp-auth-art"><img src={careerMap} alt={trUi("خريطة المسار المهني")} /><h2>{trUi("كل مهارة تقرّبك من هدفك")}</h2><p>{trUi("احفظ تقدّمك وتابع من حيث توقّفت.")}</p></aside>
   </div>
 }
 
@@ -67,18 +58,22 @@ const loginPortals = {
 }
 
 export function LoginChoicePage() {
-  return <GuestOnly><AuthFrame title="تسجيل الدخول" subtitle="اختر بوابة تسجيل الدخول المناسبة لحسابك.">
+  const { t: trUi } = useUiLocale()
+
+  return <GuestOnly><AuthFrame title={trUi("تسجيل الدخول")} subtitle={trUi("اختر بوابة تسجيل الدخول المناسبة لحسابك.")}>
     <div className="cp-stack">
       {Object.entries(loginPortals).filter(([role]) => role !== 'admin').map(([role, portal]) => {
         const Icon = portal.icon
-        return <LinkButton key={role} to={'/login/'+role} variant="secondary"><Icon size={20}/>{portal.title}</LinkButton>
+        return <LinkButton key={role} to={'/login/'+role} variant="secondary"><Icon size={20}/>{trUi(portal.title)}</LinkButton>
       })}
-      <LinkButton to="/register" variant="primary">إنشاء حساب جديد</LinkButton>
+      <LinkButton to="/register" variant="primary">{trUi("إنشاء حساب جديد")}</LinkButton>
     </div>
   </AuthFrame></GuestOnly>
 }
 
 export function LoginPage({ role = 'student' }) {
+  const { t: trUi } = useUiLocale()
+
   const dispatch = useDispatch(), navigate = useNavigate()
   const user = useSelector(selectCurrentUser)
   const initialized = useSelector(selectAuthInitialized)
@@ -98,27 +93,29 @@ export function LoginPage({ role = 'student' }) {
   if (user?.role === role) return <Navigate to={homeForUser(user)} replace/>
   // The session is valid for the actual account, not for the selected portal.
   // Do not clear a real server session locally or grant access to a different role.
-  if (user) return <AuthFrame title={portal.title} subtitle="نوع الحساب لا يتطابق مع بوابة تسجيل الدخول.">
+  if (user) return <AuthFrame title={trUi(portal.title)} subtitle={trUi("نوع الحساب لا يتطابق مع بوابة تسجيل الدخول.")}>
     <div className="cp-stack">
-      <Notice error={'أنت مسجّل دخول بحساب '+(roleLabels[user.role]||user.role)+'. لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.'}/>
-      <LinkButton to={homeForUser(user)} variant="primary">متابعة إلى حسابي</LinkButton>
+      <Notice error={trUi("أنت مسجّل دخول بحساب ")+(roleLabels[user.role]||user.role)+trUi(". لا يمكنك استخدام هذه البوابة بصلاحيات مختلفة.")}/>
+      <LinkButton to={homeForUser(user)} variant="primary">{trUi("متابعة إلى حسابي")}</LinkButton>
       <Notice error={action.error}/>
-      <Button variant="secondary" disabled={action.busy||loading} onClick={()=>action.run(async()=>{await dispatch(logout()).unwrap();navigate('/login/'+role,{replace:true})})}>تسجيل الخروج لتبديل الحساب</Button>
+      <Button variant="secondary" disabled={action.busy||loading} onClick={()=>action.run(async()=>{await dispatch(logout()).unwrap();navigate('/login/'+role,{replace:true})})}>{trUi("تسجيل الخروج لتبديل الحساب")}</Button>
     </div>
   </AuthFrame>
-  return <AuthFrame title={portal.title} subtitle={portal.subtitle}>
+  return <AuthFrame title={trUi(portal.title)} subtitle={trUi(portal.subtitle)}>
     <form onSubmit={submit} className="cp-stack">
-      <Field label="البريد الإلكتروني" name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required autoComplete="email" error={action.error?.errors?.email} />
-      <Field label="كلمة المرور" name="password" type="password" value={values.password} onChange={onChange} required autoComplete="current-password"/>
-      <Link className="cp-forgot" to={'/forgot-password?role='+role}>نسيت كلمة المرور؟</Link><Notice error={action.error}/>
-      <Button disabled={loading || action.busy}>{portal.title}</Button>
-      {role!=='admin'&&<LinkButton to={'/register?role='+role}>إنشاء حساب جديد</LinkButton>}
-      <LinkButton to="/login">اختيار بوابة دخول أخرى</LinkButton>
+      <Field label={trUi("البريد الإلكتروني")} name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required autoComplete="email" error={action.error?.errors?.email} />
+      <Field label={trUi("كلمة المرور")} name="password" type="password" value={values.password} onChange={onChange} required autoComplete="current-password"/>
+      <Link className="cp-forgot" to={'/forgot-password?role='+role}>{trUi("نسيت كلمة المرور؟")}</Link><Notice error={action.error}/>
+      <Button disabled={loading || action.busy}>{trUi(portal.title)}</Button>
+      {role!=='admin'&&<LinkButton to={'/register?role='+role}>{trUi("إنشاء حساب جديد")}</LinkButton>}
+      <LinkButton to="/login">{trUi("اختيار بوابة دخول أخرى")}</LinkButton>
     </form>
   </AuthFrame>
 }
 
 export function RegisterPage() {
+  const { t: trUi } = useUiLocale()
+
   const [params] = useSearchParams()
   const [role, setRole] = useState(params.get('role') === 'instructor' ? 'instructor' : 'student')
   const { values, onChange } = useFields({ name:'', email:'', password:'', password_confirmation:'' })
@@ -140,35 +137,39 @@ export function RegisterPage() {
       )
     })
   }
-  return <GuestOnly><AuthFrame title={role === 'instructor' ? 'انضم كمدرّب' : 'أنشئ حسابك'} subtitle={role === 'instructor' ? 'يراجع فريق المنصة طلبك قبل بدء التدريس.' : 'اختر نوع الحساب ثم أدخل بياناتك.'}>
+  return <GuestOnly><AuthFrame title={role === 'instructor' ? trUi("انضم كمدرّب") : trUi("أنشئ حسابك")} subtitle={role === 'instructor' ? trUi("يراجع فريق المنصة طلبك قبل بدء التدريس.") : trUi("اختر نوع الحساب ثم أدخل بياناتك.")}>
     <form className="cp-stack" onSubmit={submit}>
-      <div className="cp-role-tabs"><Button type="button" variant={role === 'student' ? 'primary' : 'secondary'} onClick={() => setRole('student')}><GraduationCap size={18}/>طالب</Button><Button type="button" variant={role === 'instructor' ? 'primary' : 'secondary'} onClick={() => setRole('instructor')}><Presentation size={18}/>مدرّب</Button></div>
-      <Field label="الاسم الكامل" name="name" icon={UserRound} value={values.name} onChange={onChange} required maxLength={255} autoComplete="name"/>
-      <Field label="البريد الإلكتروني" name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required maxLength={255} autoComplete="email"/>
-      <Field label="كلمة المرور" name="password" type="password" value={values.password} onChange={onChange} minLength={8} required autoComplete="new-password"/>
-      <Field label="تأكيد كلمة المرور" name="password_confirmation" type="password" value={values.password_confirmation} onChange={onChange} minLength={8} required autoComplete="new-password"/>
-      {role === 'instructor' && <Notice>يحتاج حساب المدرّب إلى موافقة مدير المنصة.</Notice>}
-      <Notice error={action.error}/><Button disabled={action.busy}>{role === 'student' ? 'إنشاء حساب طالب' : 'إرسال طلب الانضمام'}</Button><LinkButton to={'/login/'+role}>لديّ حساب بالفعل</LinkButton>
+      <div className="cp-role-tabs"><Button type="button" variant={role === 'student' ? 'primary' : 'secondary'} onClick={() => setRole('student')}><GraduationCap size={18}/>{trUi("طالب")}</Button><Button type="button" variant={role === 'instructor' ? 'primary' : 'secondary'} onClick={() => setRole('instructor')}><Presentation size={18}/>{trUi("مدرّب")}</Button></div>
+      <Field label={trUi("الاسم الكامل")} name="name" icon={UserRound} value={values.name} onChange={onChange} required maxLength={255} autoComplete="name"/>
+      <Field label={trUi("البريد الإلكتروني")} name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required maxLength={255} autoComplete="email"/>
+      <Field label={trUi("كلمة المرور")} name="password" type="password" value={values.password} onChange={onChange} minLength={8} required autoComplete="new-password"/>
+      <Field label={trUi("تأكيد كلمة المرور")} name="password_confirmation" type="password" value={values.password_confirmation} onChange={onChange} minLength={8} required autoComplete="new-password"/>
+      {role === 'instructor' && <Notice>{trUi("يحتاج حساب المدرّب إلى موافقة مدير المنصة.")}</Notice>}
+      <Notice error={action.error}/><Button disabled={action.busy}>{role === 'student' ? trUi("إنشاء حساب طالب") : trUi("إرسال طلب الانضمام")}</Button><LinkButton to={'/login/'+role}>{trUi("لديّ حساب بالفعل")}</LinkButton>
     </form>
   </AuthFrame></GuestOnly>
 }
 
 export function ForgotPasswordPage() {
+  const { t: trUi } = useUiLocale()
+
   const [params] = useSearchParams()
   const role = params.get('role')
   const loginPath = Object.hasOwn(loginPortals, role) ? '/login/'+role : '/login'
   const { values, onChange } = useFields({ email:'' })
   const action = useAction(), [sent,setSent] = useState(false)
   async function submit(e) { e.preventDefault(); await action.run(async () => { await authService.forgotPassword(values.email); setSent(true) }) }
-  return <AuthFrame centered={sent} centerIcon={CheckCircle2} title={sent ? 'أرسلنا رابط الاسترجاع' : 'استرجاع كلمة المرور'} subtitle={sent ? 'تحقّق من صندوق بريدك إذا كان الحساب موجوداً.' : 'أدخل البريد الإلكتروني المرتبط بحسابك.'}>
-    {sent ? <div className="cp-stack"><LinkButton to={loginPath} variant="primary">العودة لتسجيل الدخول</LinkButton><Button variant="secondary" disabled={action.busy} onClick={() => setSent(false)}>إعادة المحاولة</Button></div> : <form className="cp-stack" onSubmit={submit}>
-      <Field label="البريد الإلكتروني" name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required/><Notice error={action.error}/>
-      <Button disabled={action.busy}>إرسال رابط الاسترجاع</Button><LinkButton to={loginPath}>العودة لتسجيل الدخول</LinkButton>
+  return <AuthFrame centered={sent} centerIcon={CheckCircle2} title={sent ? trUi("أرسلنا رابط الاسترجاع") : trUi("استرجاع كلمة المرور")} subtitle={sent ? trUi("تحقّق من صندوق بريدك إذا كان الحساب موجوداً.") : trUi("أدخل البريد الإلكتروني المرتبط بحسابك.")}>
+    {sent ? <div className="cp-stack"><LinkButton to={loginPath} variant="primary">{trUi("العودة لتسجيل الدخول")}</LinkButton><Button variant="secondary" disabled={action.busy} onClick={() => setSent(false)}>{trUi("إعادة المحاولة")}</Button></div> : <form className="cp-stack" onSubmit={submit}>
+      <Field label={trUi("البريد الإلكتروني")} name="email" type="email" icon={Mail} value={values.email} onChange={onChange} required/><Notice error={action.error}/>
+      <Button disabled={action.busy}>{trUi("إرسال رابط الاسترجاع")}</Button><LinkButton to={loginPath}>{trUi("العودة لتسجيل الدخول")}</LinkButton>
     </form>}
   </AuthFrame>
 }
 
 export function ResetPasswordPage() {
+  const { t: trUi } = useUiLocale()
+
   const [params] = useSearchParams(), navigate = useNavigate(), action = useAction()
   const { values, onChange } = useFields({ email:params.get('email') || '', password:'', password_confirmation:'' })
   async function submit(e) {
@@ -176,16 +177,18 @@ export function ResetPasswordPage() {
     if (values.password !== values.password_confirmation) { action.setError({ message:'كلمتا المرور غير متطابقتين.' }); return }
     await action.run(async () => { await authService.resetPassword({ ...values, token:params.get('token') }); navigate('/login', { replace:true }) })
   }
-  return <AuthFrame title="تعيين كلمة مرور جديدة" subtitle="استخدم كلمة مرور قوية لحماية حسابك.">
-    {!params.get('token') ? <><Notice error="رابط الاسترجاع غير صالح."/><LinkButton to="/forgot-password">طلب رابط جديد</LinkButton></> : <form className="cp-stack" onSubmit={submit}>
-      <Field label="البريد الإلكتروني" name="email" type="email" value={values.email} onChange={onChange} required/>
-      <Field label="كلمة المرور الجديدة" name="password" type="password" minLength={8} value={values.password} onChange={onChange} required/>
-      <Field label="تأكيد كلمة المرور" name="password_confirmation" type="password" minLength={8} value={values.password_confirmation} onChange={onChange} required/><Notice error={action.error}/><Button disabled={action.busy}>حفظ كلمة المرور</Button>
+  return <AuthFrame title={trUi("تعيين كلمة مرور جديدة")} subtitle={trUi("استخدم كلمة مرور قوية لحماية حسابك.")}>
+    {!params.get('token') ? <><Notice error={trUi("رابط الاسترجاع غير صالح.")}/><LinkButton to="/forgot-password">{trUi("طلب رابط جديد")}</LinkButton></> : <form className="cp-stack" onSubmit={submit}>
+      <Field label={trUi("البريد الإلكتروني")} name="email" type="email" value={values.email} onChange={onChange} required/>
+      <Field label={trUi("كلمة المرور الجديدة")} name="password" type="password" minLength={8} value={values.password} onChange={onChange} required/>
+      <Field label={trUi("تأكيد كلمة المرور")} name="password_confirmation" type="password" minLength={8} value={values.password_confirmation} onChange={onChange} required/><Notice error={action.error}/><Button disabled={action.busy}>{trUi("حفظ كلمة المرور")}</Button>
     </form>}
   </AuthFrame>
 }
 
 export function VerifyEmailPage() {
+  const { t: trUi } = useUiLocale()
+
   const [params] = useSearchParams()
   const email = params.get('email') || ''
   const { values, onChange } = useFields({ code: '' })
@@ -226,7 +229,7 @@ export function VerifyEmailPage() {
     return <AuthFrame centered title="Email verification"
       subtitle="The verification email address is missing.">
       <LinkButton to="/register" variant="primary">
-        Back to registration
+        {trUi("Back to registration")}
       </LinkButton>
     </AuthFrame>
   }
@@ -235,9 +238,9 @@ export function VerifyEmailPage() {
     return <AuthFrame centered centerIcon={CheckCircle2}
       title="Email verified"
       subtitle="Your account is ready. Sign in to continue.">
-      <Notice>{message}</Notice>
+      <Notice>{trUi(message)}</Notice>
       <LinkButton to="/login" variant="primary">
-        Go to login
+        {trUi("Go to login")}
       </LinkButton>
     </AuthFrame>
   }
@@ -259,10 +262,10 @@ export function VerifyEmailPage() {
       />
 
       <Notice error={action.error}/>
-      {message && <Notice>{message}</Notice>}
+      {message && <Notice>{trUi(message)}</Notice>}
 
       <Button disabled={action.busy}>
-        Verify email
+        {trUi("Verify email")}
       </Button>
 
       <Button
@@ -271,25 +274,29 @@ export function VerifyEmailPage() {
         disabled={action.busy}
         onClick={resend}
       >
-        Resend verification code
+        {trUi("Resend verification code")}
       </Button>
 
       <LinkButton to="/login">
-        Back to login
+        {trUi("Back to login")}
       </LinkButton>
     </form>
   </AuthFrame>
 }
 
 export function InstructorStatusPage() {
+  const { t: trUi } = useUiLocale()
+
   const user = useSelector(selectCurrentUser), dispatch = useDispatch(), navigate = useNavigate(), action = useAction()
   if (user?.role !== 'instructor' || user?.instructor_status === 'approved') return <Navigate to={homeForUser(user)} replace />
   const title = { pending:'طلبك قيد المراجعة', rejected:'لم تتم الموافقة على الطلب', suspended:'حساب المدرّب موقوف' }[user?.instructor_status] || 'طلب الانضمام'
-  return <AuthFrame centered centerIcon={Clock} title={title} subtitle="يراجع فريق المنصة طلبات المدرّبين.">
+  return <AuthFrame centered centerIcon={Clock} title={trUi(title)} subtitle={trUi("يراجع فريق المنصة طلبات المدرّبين.")}>
     <div className="cp-stack">{user?.rejection_reason && <Notice>{user.rejection_reason}</Notice>}<Notice error={action.error}/>
-      <Button disabled={action.busy} onClick={() => action.run(async () => { const updated = await authService.getCurrentUser(); dispatch(updateAuthUser(updated)); if (updated.instructor_status === 'approved') navigate(homeForUser(updated)) })}>تحديث حالة الطلب</Button>
-      <LinkButton to="/profile">حسابي</LinkButton><Button variant="secondary" disabled={action.busy} onClick={() => action.run(async () => { await dispatch(logout()).unwrap(); navigate('/login') })}>تسجيل الخروج</Button>
+      <Button disabled={action.busy} onClick={() => action.run(async () => { const updated = await authService.getCurrentUser(); dispatch(updateAuthUser(updated)); if (updated.instructor_status === 'approved') navigate(homeForUser(updated)) })}>{trUi("تحديث حالة الطلب")}</Button>
+      <LinkButton to="/profile">{trUi("حسابي")}</LinkButton><Button variant="secondary" disabled={action.busy} onClick={() => action.run(async () => { await dispatch(logout()).unwrap(); navigate('/login') })}>{trUi("تسجيل الخروج")}</Button>
     </div>
   </AuthFrame>
 }
-export function AccountUnavailablePage() { return <AuthFrame title="الحساب غير متاح" subtitle="تواصل مع إدارة المنصة."><ShieldCheck className="cp-big-icon"/><LinkButton to="/login">تسجيل الدخول</LinkButton></AuthFrame> }
+export function AccountUnavailablePage() {
+  const { t: trUi } = useUiLocale()
+ return <AuthFrame title={trUi("الحساب غير متاح")} subtitle={trUi("تواصل مع إدارة المنصة.")}><ShieldCheck className="cp-big-icon"/><LinkButton to="/login">{trUi("تسجيل الدخول")}</LinkButton></AuthFrame> }

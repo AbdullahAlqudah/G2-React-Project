@@ -1,4 +1,3 @@
-import MarketplaceHeader from './theme/MarketplaceHeader'
 import { useMarketplaceLocale } from './theme/languageContext'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
@@ -137,14 +136,12 @@ export default function CourseDetails() {
 
   return (
     <div className="market-landing details-page">
-      <MarketplaceHeader />
       <main>
         {id !== courseId || status === 'idle' || status === 'loading' ? <p className="cp-notice" role="status">{t("Loading course details\u2026")}</p>
           : status === 'error' ? <div className="cp-notice" role="alert">{t(error)}
             <button onClick={() => dispatch(fetchCourseDetails(courseId))}>{t("Try again")}</button>
           </div> : <CourseBody key={courseId} course={data} />}
       </main>
-      <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link></footer>
     </div>
   )
 }

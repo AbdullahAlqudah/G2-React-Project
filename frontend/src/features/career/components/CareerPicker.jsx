@@ -1,9 +1,12 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect, useState } from 'react'
 import { getCareerPaths } from '../careerApi'
 import { errorMessage } from '../aiHelpers'
 import { ErrorNotice } from './AiUi'
 
 export default function CareerPicker({ value, onChange, disabled }) {
+  const { t: trUi } = useUiLocale()
+
   const [paths, setPaths] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -20,9 +23,9 @@ export default function CareerPicker({ value, onChange, disabled }) {
 
   return (
     <div className="cpai-field">
-      <label htmlFor="cpai-career">المسار المهني</label>
+      <label htmlFor="cpai-career">{trUi("المسار المهني")}</label>
       <select id="cpai-career" value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled || loading || !!error} required>
-        <option value="">{loading ? 'جاري تحميل المسارات...' : 'اختر المسار المهني'}</option>
+        <option value="">{loading ? trUi("جاري تحميل المسارات...") : trUi("اختر المسار المهني")}</option>
         {paths.map((path) => <option key={path.id} value={path.id}>{path.title}</option>)}
       </select>
       <ErrorNotice message={error} onRetry={() => { setError(''); setLoading(true); setAttempt((previous) => previous + 1) }} />

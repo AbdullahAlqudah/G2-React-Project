@@ -1,8 +1,6 @@
-import MarketplaceHeader from './theme/MarketplaceHeader'
 import { useMarketplaceLocale } from './theme/languageContext'
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react'
 import { CourseCard } from './FeaturedCourses'
 import { fetchCourses } from './catalogSlice'
@@ -78,7 +76,6 @@ export default function CourseListing() {
   return (
     <div className="market-landing catalog-page">
       <title>{t("Browse courses | CareerPath AI")}</title>
-      <MarketplaceHeader />
       <main>
         <div className="catalog-intro">
           <h1>{t("Browse courses")}</h1>
@@ -131,7 +128,6 @@ export default function CourseListing() {
           </section>
         </div>
       </main>
-      <footer><Link className="cp-brand" to="/"><span dir="ltr">CareerPath <b>AI</b></span></Link></footer>
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Eye, EyeOff, AlertCircle, LoaderCircle, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -17,15 +18,17 @@ export function LinkButton({ children, variant = 'secondary', to, ...props }) {
 }
 
 export function Field({ label, name, value, onChange, type = 'text', icon: Icon, error, options, ...props }) {
+  const { t: trUi } = useUiLocale()
+
   const [show, setShow] = useState(false)
   const inputProps = { name, value: value ?? '', onChange, 'aria-invalid': !!error, ...props }
   return <label className="cp-field">
-    <span>{label}</span>
+    <span>{trUi(label)}</span>
     <div className="cp-input-wrap">
-      {options ? <select {...inputProps}>{options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}</select>
+      {options ? <select {...inputProps}>{options.map(o => <option key={o.value} value={o.value}>{trUi(o.label)}</option>)}</select>
         : type === 'textarea' ? <textarea {...inputProps} />
           : <input {...inputProps} type={type === 'password' && show ? 'text' : type} />}
-      {type === 'password' ? <button type="button" className="cp-input-icon" aria-label={show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور'} onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}</button>
+      {type === 'password' ? <button type="button" className="cp-input-icon" aria-label={show ? trUi("إخفاء كلمة المرور") : trUi("إظهار كلمة المرور")} onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}</button>
         : Icon && <span className="cp-input-icon" aria-hidden="true"><Icon /></span>}
     </div>
     {error && <small className="cp-error-text">{Array.isArray(error) ? error.join('، ') : error}</small>}
@@ -33,18 +36,23 @@ export function Field({ label, name, value, onChange, type = 'text', icon: Icon,
 }
 
 export function Notice({ error, success, children }) {
+  const { t: trUi } = useUiLocale()
   if (!error && !success && !children) return null
   const message = error?.message || (typeof error === 'string' ? error : '')
   return <div className={'cp-notice ' + (error ? 'cp-notice-error' : success ? 'cp-notice-success' : '')} role={error ? 'alert' : 'status'}>
-    {error && <AlertCircle size={20} />}<div>{message || success || children}
+    {error && <AlertCircle size={20} />}<div>{trUi(message || success || children)}
       {error?.errors && Object.entries(error.errors).map(([key, value]) => <div key={key}>{Array.isArray(value) ? value.join('، ') : value}</div>)}
     </div>
   </div>
 }
 
-export function Loading() { return <div className="cp-state" role="status"><LoaderCircle className="cp-spin" /> جارٍ التحميل...</div> }
-export function Empty({ children = 'لا توجد نتائج.' }) { return <div className="cp-state">{children}</div> }
-export function Failure({ error, retry }) { return <div className="cp-state"><Notice error={error} />{retry && <Button variant="secondary" onClick={retry}>إعادة المحاولة</Button>}</div> }
+export function Loading() {
+  const { t: trUi } = useUiLocale()
+ return <div className="cp-state" role="status"><LoaderCircle className="cp-spin" />{trUi(" جارٍ التحميل...")}</div> }
+export function Empty({ children = 'لا توجد نتائج.' }) { const { t: trUi } = useUiLocale(); return <div className="cp-state">{trUi(children)}</div> }
+export function Failure({ error, retry }) {
+  const { t: trUi } = useUiLocale()
+ return <div className="cp-state"><Notice error={error} />{retry && <Button variant="secondary" onClick={retry}>{trUi("إعادة المحاولة")}</Button>}</div> }
 
 const statuses = {
   active: ['نشط', 'success'], blocked: ['موقوف', 'danger'], pending: ['قيد المراجعة', 'warning'], approved: ['مقبول', 'success'],
@@ -53,19 +61,24 @@ const statuses = {
   visible: ['ظاهر', 'success'], hidden: ['مخفي', 'danger'], completed: ['مكتمل', 'success'], in_progress: ['قيد المعالجة', 'warning'],
 }
 export function Status({ value, text }) {
+  const { t: trUi } = useUiLocale()
   const [label, color] = statuses[value] || [value || '—', 'neutral']
-  return <span className={'cp-pill cp-pill-' + color}>{text || label}</span>
+  return <span className={'cp-pill cp-pill-' + color}>{trUi(text || label)}</span>
 }
 
 
 export function Table({ columns, rows }) {
-  return <div className="cp-table-wrap"><table className="cp-table"><thead><tr>{columns.map(c => <th key={c.label}>{c.label}</th>)}</tr></thead>
+  const { t: trUi } = useUiLocale()
+
+  return <div className="cp-table-wrap"><table className="cp-table"><thead><tr>{columns.map(c => <th key={c.label}>{trUi(c.label)}</th>)}</tr></thead>
     <tbody>{rows.map((row, index) => <tr key={row.id ?? index}>{columns.map(c => <td key={c.label}>{c.render(row)}</td>)}</tr>)}</tbody></table>
     {!rows.length && <Empty />}
   </div>
 }
 export function Pagination({ meta, onPage }) {
+  const { t: trUi } = useUiLocale()
+
   if (!meta || meta.last_page <= 1) return null
-  return <div className="cp-pagination"><Button variant="secondary" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}><ChevronRight size={17}/>السابق</Button>
-    <span>{meta.current_page} / {meta.last_page}</span><Button variant="secondary" disabled={meta.current_page >= meta.last_page} onClick={() => onPage(meta.current_page + 1)}>التالي<ChevronLeft size={17}/></Button></div>
+  return <div className="cp-pagination"><Button variant="secondary" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}><ChevronRight size={17}/>{trUi("السابق")}</Button>
+    <span>{meta.current_page} / {meta.last_page}</span><Button variant="secondary" disabled={meta.current_page >= meta.last_page} onClick={() => onPage(meta.current_page + 1)}>{trUi("التالي")}<ChevronLeft size={17}/></Button></div>
 }

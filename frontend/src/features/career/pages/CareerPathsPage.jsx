@@ -1,3 +1,4 @@
+import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
 import { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 
@@ -7,6 +8,8 @@ import CareerPathCard from '../components/CareerPathCard'
 import '../career.css'
 
 export default function CareerPathsPage() {
+  const { t: trUi } = useUiLocale()
+
   const dispatch = useDispatch()
 
   const { paths, loading, error } = useSelector(
@@ -18,24 +21,19 @@ export default function CareerPathsPage() {
   }, [dispatch])
 
   return (
-    <section className="career-page" dir="rtl">
+    <section className="career-page">
       <div className="career-container">
 
         <div className="career-heading">
-          <span className="career-label">مستقبلك المهني</span>
+          <span className="career-label">{trUi("مستقبلك المهني")}</span>
 
-          <h1>اختر مسارك المهني</h1>
+          <h1>{trUi("اختر مسارك المهني")}</h1>
 
-          <p>
-            اكتشف المسارات المهنية والمهارات التي تحتاجها
-            للوصول إلى وظيفتك القادمة.
-          </p>
+          <p>{trUi("اكتشف المسارات المهنية والمهارات التي تحتاجها للوصول إلى وظيفتك القادمة.")}</p>
         </div>
 
         {loading && (
-          <div className="career-message">
-            جاري تحميل المسارات المهنية...
-          </div>
+          <div className="career-message">{trUi("جاري تحميل المسارات المهنية...")}</div>
         )}
 
         {!loading && error && (
@@ -45,16 +43,12 @@ export default function CareerPathsPage() {
             <button
               className="career-button"
               onClick={() => dispatch(fetchCareerPaths())}
-            >
-              إعادة المحاولة
-            </button>
+            >{trUi("إعادة المحاولة")}</button>
           </div>
         )}
 
         {!loading && !error && paths.length === 0 && (
-          <div className="career-message">
-            لا توجد مسارات مهنية متاحة حالياً.
-          </div>
+          <div className="career-message">{trUi("لا توجد مسارات مهنية متاحة حالياً.")}</div>
         )}
 
         {!loading && !error && (
