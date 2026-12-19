@@ -44,9 +44,9 @@ class FreeEnrollmentTest extends TestCase
         SavedCourse::factory()->for($other)->for($course)->create(['type' => 'cart']);
         Sanctum::actingAs($student);
         $this->getJson($this->url($course))->assertOk()->assertExactJson(['data' => null]);
-        $id = $this->postJson($this->url($course))->assertCreated()->assertJsonPath('data.course_id', $course->id)->assertJsonPath('data.status', 'active')->json('data.id');
+        $id = $this->postJson($this->url($course))->assertCreated()->assertJsonPath('data.course_id', $course->id)->assertJsonPath('data.status', 'active')->assertJsonPath('data.can_learn', true)->json('data.id');
         $this->postJson($this->url($course))->assertOk()->assertJsonPath('data.id', $id);
-        $this->getJson($this->url($course))->assertOk()->assertExactJson(['data' => ['id' => $id, 'course_id' => $course->id, 'status' => 'active']]);
+        $this->getJson($this->url($course))->assertOk()->assertExactJson(['data' => ['id' => $id, 'course_id' => $course->id, 'status' => 'active', 'can_learn' => true]]);
         $this->assertDatabaseHas('enrollments', ['id' => $id, 'user_id' => $student->id, 'order_item_id' => null, 'status' => 'active']);
         $this->assertDatabaseCount('enrollments', 1);
         $this->assertDatabaseCount('orders', 0);
@@ -54,7 +54,9 @@ class FreeEnrollmentTest extends TestCase
         $this->assertDatabaseMissing('saved_courses', ['user_id' => $student->id, 'type' => 'cart']);
         $this->assertDatabaseHas('saved_courses', ['user_id' => $student->id, 'type' => 'wishlist']);
         $this->assertDatabaseHas('saved_courses', ['user_id' => $other->id, 'type' => 'cart']);
+        $this->getJson('/api/student/courses/'.$course->id.'/progress')->assertOk();
         Sanctum::actingAs($other);
+        $this->getJson('/api/student/courses/'.$course->id.'/progress')->assertForbidden();
         $this->getJson($this->url($course))->assertOk()->assertExactJson(['data' => null]);
     }
 
@@ -89,8 +91,8 @@ class FreeEnrollmentTest extends TestCase
         Enrollment::factory()->for($user)->for($revoked)->create(['status' => 'revoked']);
         Enrollment::factory()->for($user)->for($complete)->create(['status' => 'completed', 'completed_at' => now()]);
         $this->postJson($this->url($revoked))->assertConflict();
-        $this->getJson($this->url($revoked))->assertOk()->assertJsonPath('data.status', 'revoked');
-        $this->postJson($this->url($complete))->assertOk()->assertJsonPath('data.status', 'completed');
+        $this->getJson($this->url($revoked))->assertOk()->assertJsonPath('data.status', 'revoked')->assertJsonPath('data.can_learn', false);
+        $this->postJson($this->url($complete))->assertOk()->assertJsonPath('data.status', 'completed')->assertJsonPath('data.can_learn', true);
         $this->assertDatabaseCount('enrollments', 2);
     }
 

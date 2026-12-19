@@ -114,7 +114,7 @@ class CheckoutTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('order_items', 1);
         $this->assertDatabaseCount('enrollments', 0);
-        $this->getJson(self::URL . '/orders/' . $order->id)->assertOk()->assertJsonPath('data.status', 'pending');
+        $this->getJson(self::URL . '/orders/' . $order->id)->assertOk()->assertJsonPath('data.status', 'pending')->assertJsonCount(0, 'data.learning_courses');
         Sanctum::actingAs(User::factory()->student()->create());
         $this->getJson(self::URL . '/orders/' . $order->id)->assertNotFound();
     }
@@ -134,8 +134,14 @@ class CheckoutTest extends TestCase
         $this->signed($order, ['amount_total' => 1])->assertStatus(400);
         $this->signed($order, ['payment_status' => 'unpaid'])->assertOk();
         $this->assertDatabaseCount('enrollments', 0);
+        $this->getJson('/api/student/courses/'.$courseId.'/progress')->assertForbidden();
         $this->signed($order)->assertOk();
         $this->signed($order)->assertOk();
+        $this->getJson('/api/student/courses/'.$courseId.'/progress')->assertOk();
+        $this->getJson(self::URL.'/orders/'.$order->id)->assertOk()
+            ->assertJsonPath('data.learning_courses.0.id', $courseId);
+        $this->getJson('/api/marketplace/courses/'.$courseId.'/enrollment')->assertOk()
+            ->assertJsonPath('data.can_learn', true);
         $this->assertDatabaseCount('enrollments', 1);
         $this->assertDatabaseHas('enrollments', ['user_id' => $user->id, 'course_id' => $courseId, 'order_item_id' => $order->items()->first()->id, 'status' => 'active']);
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'paid', 'stripe_payment_intent_id' => 'pi_test_' . $order->id]);
@@ -155,6 +161,7 @@ class CheckoutTest extends TestCase
         $order = $user->orders()->firstOrFail();
         $this->signed($order, ['status' => 'expired', 'payment_status' => 'unpaid', 'payment_intent' => null], 'checkout.session.expired')->assertOk();
         $this->assertDatabaseHas('orders', ['id' => $order->id, 'status' => 'cancelled']);
+        $this->getJson(self::URL.'/orders/'.$order->id)->assertOk()->assertJsonCount(0, 'data.learning_courses');
         $this->assertDatabaseCount('enrollments', 0);
         $this->assertDatabaseCount('saved_courses', 1);
     }
@@ -200,7 +207,7 @@ class CheckoutTest extends TestCase
         $this->postJson(self::URL)->assertOk();
         $order = $user->orders()->firstOrFail();
         $this->signed($order, ['payment_status' => 'unpaid', 'payment_intent' => null], 'checkout.session.async_payment_failed')->assertOk();
-        $this->getJson(self::URL.'/orders/'.$order->id)->assertOk()->assertJsonPath('data.status', 'failed');
+        $this->getJson(self::URL.'/orders/'.$order->id)->assertOk()->assertJsonPath('data.status', 'failed')->assertJsonCount(0, 'data.learning_courses');
         $this->assertDatabaseCount('enrollments', 0);
         $this->assertDatabaseCount('saved_courses', 1);
     }
