@@ -85,7 +85,7 @@ class RoadmapService
             'assessment' => $context['assessment'],
             'skills' => array_map(fn ($skill) => [
                 'id' => $skill['id'], 'name' => $skill['name'], 'required_level' => $skill['required_level'],
-                'status' => $skill['status'], 'starting_level' => $skill['score'] === null ? 'unknown' : ($skill['score'] >= 75 ? 'intermediate' : 'beginner'),
+                'status' => $skill['status'], 'cv_evidence' => $skill['cv_evidence'] ?? null,'starting_level' => $skill['score'] === null ? 'unknown' : ($skill['score'] >= 75 ? 'intermediate' : 'beginner'),
                 'courses' => array_values($options[$skill['id']]),
             ], $skills),
         ];
@@ -106,6 +106,8 @@ class RoadmapService
             'If no suitable listed course, use [] and suggest an independent learning activity without inventing a course. '.
             'Use actionable English descriptions at most 220 characters, with integer estimated_days between 1 and 30. '.
             'Unknown is not failed; suggest fundamentals as appropriate. Estimates and prerequisite ordering are suggestions, not guarantees. '.
+            'Prioritize placement-confirmed missing skills, then CV-missing unassessed skills. '.
+'CV-reported skills are not verified. Placement evidence takes priority over CV evidence. '.
             'Do not add fake scores, user information, course content, URLs, prices, or progress statuses. '.
             "Data:\n".json_encode($input, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
 
