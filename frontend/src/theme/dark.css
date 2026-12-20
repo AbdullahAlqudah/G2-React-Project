@@ -1,0 +1,64 @@
+/* Shared dark-mode exceptions. Component colors live in their original CSS files
+   using light-dark() so lazy-loaded routes retain their normal cascade. */
+html[data-theme="dark"] body {
+    background: var(--theme-bg);
+    color: var(--theme-text);
+}
+
+.site-header .site-theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--theme-border);
+    border-radius: 10px;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+}
+.site-header .site-theme-toggle:hover { background: var(--theme-soft); }
+html[data-theme="dark"] .site-header .site-theme-toggle { color: #fbbf24; }
+
+/* The landing canvas spans the viewport, not just its content column. */
+html[data-theme="dark"] #root:has(.market-landing),
+html[data-theme="dark"] .cp-theme .market-landing#top {
+    background: var(--theme-bg);
+}
+html[data-theme="dark"] .cp-theme .market-landing #tools a {
+    color: var(--theme-accent);
+}
+
+/* Native controls and chart labels (Recharts SVG presentation attributes). */
+html[data-theme="dark"] :is(input, textarea)::placeholder {
+    color: var(--theme-muted);
+    opacity: 1;
+}
+html[data-theme="dark"] .recharts-cartesian-axis-tick-value {
+    fill: var(--theme-muted);
+}
+html[data-theme="dark"] .recharts-cartesian-grid :is(line,path),
+html[data-theme="dark"] .recharts-cartesian-axis :is(line,path) {
+    stroke: var(--theme-border);
+}
+html[data-theme="dark"] .recharts-default-tooltip {
+    background: var(--theme-surface) !important;
+    border-color: var(--theme-border) !important;
+    color: var(--theme-text);
+}
+html[data-theme="dark"] .recharts-tooltip-item,
+html[data-theme="dark"] .recharts-tooltip-label {
+    color: var(--theme-text) !important;
+}
+html[data-theme="dark"] .recharts-legend-item-text {
+    color: var(--theme-muted) !important;
+}
+html[data-theme="dark"] .recharts-tooltip-cursor { fill: #33415566; }
+
+/* A certificate is a print preview, not a normal dashboard card. */
+html[data-theme="dark"] .sl-certificate-preview :is(h2,h3) { color: #164d64; }
+
+/* Keep keyboard interaction obvious in either theme. */
+html[data-theme="dark"] :is(input,select,textarea,button,a):focus-visible {
+    outline-color: var(--theme-accent);
+}

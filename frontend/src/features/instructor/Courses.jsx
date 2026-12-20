@@ -4,7 +4,8 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { BookOpen, Eye, FileText, Image, Info, ListVideo, Plus, Search, Send, Trash2 } from 'lucide-react'
 import { useActionMutation, useCourseQuery, useCoursesQuery, useOptionsQuery } from './instructorApi'
 import { Confirm, Dialog, Empty, Field, Heading, LoadingButton, Notice, Pager, Problem, Result, Status } from './ui'
-import { levelLabels, money } from './presentation'
+import { instructorCourseAction, canEditCourse } from '../../components/common/courseModeration.js'
+import { levelLabels, money, dateLabel } from './presentation'
 import { Curriculum } from './Curriculum'
 
 const coursesUrl = '/instructor/courses'
@@ -15,7 +16,7 @@ export function CourseList() {
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState({ search: '', category: '', status: '', level: '' })
   const categories = useOptionsQuery('categories')
-  const courses = useCoursesQuery({ ...filters, page })
+  const courses = useCoursesQuery({ ...filters, page }, { refetchOnMountOrArgChange: true })
 
   function filter(event) {
     setFilters({ ...filters, [event.target.name]: event.target.value })
@@ -37,7 +38,7 @@ export function CourseList() {
           <option value="">{trUi("كل المستويات")}</option>{Object.entries(levelLabels).map(([id, label]) => <option key={id} value={id}>{trUi(label)}</option>)}
         </select>
         <select aria-label={trUi("الحالة")} name="status" value={filters.status} onChange={filter}>
-          <option value="">{trUi("كل الحالات")}</option><option value="draft">{trUi("مسودة")}</option><option value="published">{trUi("منشورة")}</option><option value="suspended">{trUi("موقوفة")}</option>
+          <option value="">{trUi("كل الحالات")}</option><option value="draft">{trUi("مسودة")}</option><option value="published">{trUi("منشورة")}</option><option value="suspended">{trUi("موقوفة")}</option><option value="pending_approval">{trUi("Pending approval")}</option>
         </select>
       </div>
       <Result query={courses}>{(payload) => <>
@@ -204,9 +205,10 @@ function CourseWorkspace({ course }) {
   const navigate = useNavigate()
   const url = coursesUrl + '/' + course.id
   const tab = params.get('view')
-  const preview = tab === 'preview'
+  const locked = !canEditCourse(course.status)
+  const preview = tab === 'preview' || locked
   const curriculum = tab === 'curriculum'
-  const statusAction = course.status === 'draft' ? 'publish' : course.status === 'published' ? 'unpublish' : null
+  const statusAction = instructorCourseAction(course.status)
 
   async function changeStatus() {
     await action({ url: url + (confirm === 'delete' ? '' : '/' + confirm), method: confirm === 'delete' ? 'DELETE' : 'POST',
@@ -215,10 +217,20 @@ function CourseWorkspace({ course }) {
   }
 
   return <>
-    <Heading title={preview ? trUi("معاينة الدورة") : curriculum ? trUi("محتوى الدورة") : trUi("تعديل الدورة")}
+    <Heading title={curriculum ? trUi("محتوى الدورة") : preview ? trUi("معاينة الدورة") : trUi("تعديل الدورة")}
       description={preview || curriculum ? course.title : trUi("راجع بيانات الدورة قبل الحفظ.")}>
       <Status value={course.status} />
     </Heading>
+    {['suspended', 'pending_approval'].includes(course.status) && <section className="iw-panel iw-stack" aria-label={trUi("Course moderation")}>
+      <Notice icon={Info} title={trUi(course.status === 'suspended' ? 'Course suspended' : 'Pending approval')}>
+        {trUi(locked ? 'Editing is locked while the administrator reviews your course.' : 'Review the suspension reason, save your corrections, then request re-approval.')}
+      </Notice>
+      {course.suspension_reason && <Field label={trUi("Suspension reason")}><div className="iw-readonly iw-preline" dir="auto">{course.suspension_reason}</div></Field>}
+      {course.approval_rejection_reason && <Field label={trUi("Rejection reason")}><div className="iw-readonly iw-preline" dir="auto">{course.approval_rejection_reason}</div></Field>}
+      {course.approval_requested_at && <Field label={trUi("Approval requested on")}><div className="iw-readonly">{dateLabel(course.approval_requested_at,language)}</div></Field>}
+      <Field label={trUi("Existing student access")}><div className="iw-readonly">{trUi(course.block_existing_students ? 'Blocked' : 'Allowed')}</div></Field>
+      {statusAction === 'request-approval' && <div className="iw-actions"><button className="iw-primary" onClick={() => setConfirm(statusAction)}><Send size={17}/>{trUi("Request re-approval")}</button></div>}
+    </section>}
     {curriculum ? <>
       <Curriculum course={course} />
       <div className="iw-actions"><Link className="iw-btn" to={url}>{trUi("بيانات الدورة")}</Link>
@@ -229,22 +241,23 @@ function CourseWorkspace({ course }) {
         <Field label={trUi("المستوى")}><div className="iw-readonly">{trUi(levelLabels[course.level])}</div></Field>
         <Field label={trUi("الوصف")}><div className="iw-readonly iw-preline" dir="auto">{course.description}</div></Field>
         <Field label={trUi("السعر")}><div className="iw-readonly">{course.is_free ? trUi("مجانية") : money(course.price, undefined, language)}</div></Field>
-        <div className="iw-form-actions"><button className="iw-primary" onClick={() => setParams({})}>{trUi("العودة إلى التحرير")}</button></div>
+        {!locked && <div className="iw-form-actions"><button className="iw-primary" onClick={() => setParams({})}>{trUi("العودة إلى التحرير")}</button></div>}
       </section> : <CourseForm course={course} {...{ descriptionOpen, setDescriptionOpen }} />}
       <aside className="iw-options">
         <h2>{trUi("خيارات إضافية")}</h2>
         {!preview && <button onClick={() => setParams({ view: 'preview' })}><Eye size={17} />{trUi("معاينة الدورة")}</button>}
         {!preview && <button onClick={() => setDescriptionOpen(true)}><FileText size={17} />{trUi("وصف الدورة")}</button>}
         <button onClick={() => setParams({ view: 'curriculum' })}><ListVideo size={17} />{trUi("محتوى الدورة")}</button>
-        {statusAction && <button onClick={() => setConfirm(statusAction)}><Send size={17} />{statusAction === 'publish' ? trUi("نشر الدورة") : trUi("إلغاء النشر")}</button>}
+        {statusAction && statusAction !== 'request-approval' && <button onClick={() => setConfirm(statusAction)}><Send size={17} />{statusAction === 'publish' ? trUi("نشر الدورة") : trUi("إلغاء النشر")}</button>}
         {course.status === 'draft' && <button className="iw-danger" onClick={() => setConfirm('delete')}><Trash2 size={17} />{trUi("حذف الدورة")}</button>}
         <Notice icon={BookOpen} title={trUi("النشر")}>{trUi("تظهر الدورات المنشورة في المتجر.")}</Notice>
       </aside>
     </div>}
-    {preview && <Curriculum course={course} preview />}
-    {confirm && <Confirm title={confirm === 'publish' ? trUi("نشر الدورة؟") : confirm === 'unpublish' ? trUi("إلغاء نشر الدورة؟") : trUi("حذف مسودة الدورة؟")}
+    {preview && !curriculum && <Curriculum course={course} preview />}
+    {confirm && <Confirm title={confirm === 'publish' ? trUi("نشر الدورة؟") : confirm === 'unpublish' ? trUi("إلغاء نشر الدورة؟") : confirm === 'request-approval' ? trUi("Request re-approval?") : trUi("حذف مسودة الدورة؟")}
       detail={confirm === 'publish' ? 'ستظهر الدورة في المتجر.'
         : confirm === 'unpublish' ? 'تعود الدورة إلى المسودة، ويظل الطلاب المسجّلون قادرين على الوصول إليها.'
+          : confirm === 'request-approval' ? 'Only saved changes will be submitted. Editing will be locked until review is complete.'
           : 'ستُزال الدورة من قائمة دوراتك.'}
       onClose={() => setConfirm(null)} onConfirm={changeStatus} danger={confirm === 'delete'} />}
   </>
@@ -255,7 +268,7 @@ export function CourseEditor() {
 
   const { id } = useParams()
   const [descriptionOpen, setDescriptionOpen] = useState(false)
-  const query = useCourseQuery(id, { skip: !id })
+  const query = useCourseQuery(id, { skip: !id, refetchOnMountOrArgChange: true })
   if (!id) return <>
     <Heading title={trUi("إنشاء دورة")} description={trUi("راجع البيانات قبل الحفظ. يمكنك الرجوع دون تسجيل أي تعديل.")} />
     <div className="iw-split">

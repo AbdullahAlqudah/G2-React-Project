@@ -1,21 +1,21 @@
 .details-page { min-height: 100vh; }
-.details-hero { background: #edf4ff; border-radius: 24px; padding: clamp(24px, 4vw, 48px); }
-.market-landing .details-breadcrumb { font-size: 14px; color: var(--purple); font-weight: 600; margin-bottom: 25px; }
-.market-landing .details-category { color: var(--purple); font-size: 14px; font-weight: 600; text-transform: capitalize; }
+.details-hero { background: light-dark(#edf4ff, var(--theme-soft)); border-radius: 24px; padding: clamp(24px, 4vw, 48px); }
+.market-landing .details-breadcrumb { font-size: 14px; color: light-dark(var(--purple), var(--theme-accent)); font-weight: 600; margin-bottom: 25px; }
+.market-landing .details-category { color: light-dark(var(--purple), var(--theme-accent)); font-size: 14px; font-weight: 600; text-transform: capitalize; }
 .market-landing .details-hero h1 { font-size: clamp(33px, 4.5vw, 58px); max-width: 900px; }
 .details-meta { display: flex; flex-wrap: wrap; gap: 16px 25px; margin-top: 24px; color: var(--muted); font-size: 14px; }
 .details-meta span, .details-rating, .details-side li, .details-reviews article > div span { display: flex; align-items: center; gap: 8px; }
-.details-meta svg, .details-rating svg, .details-reviews svg { color: #2054e8; }
+.details-meta svg, .details-rating svg, .details-reviews svg { color: light-dark(#2054e8, var(--theme-accent)); }
 .details-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 335px); gap: 42px; margin: 38px 0 60px; align-items: start; }
 .details-main { min-width: 0; }
 .details-section { margin: 0 0 35px; padding: 0 0 32px; border-bottom: 1px solid var(--edge); }
 .market-landing .details-section h2 { font-size: clamp(23px, 2.2vw, 29px); margin-bottom: 15px; }
 .details-description { white-space: pre-wrap; }
 .details-skills { display: flex; flex-wrap: wrap; gap: 10px; padding: 0; list-style: none; }
-.details-skills li { padding: 8px 14px; border: 1px solid #d5e0f4; background: #f2f6ff; color: #2054e8; border-radius: 9px; font-size: 14px; }
+.details-skills li { padding: 8px 14px; border: 1px solid light-dark(#d5e0f4, var(--theme-border)); background: light-dark(#f2f6ff, var(--theme-soft)); color: light-dark(#2054e8, var(--theme-accent)); border-radius: 9px; font-size: 14px; }
 .details-curriculum { margin-top: 18px; border: 1px solid var(--edge); border-radius: 14px; overflow: hidden; }
 .details-curriculum details + details { border-top: 1px solid var(--edge); }
-.details-curriculum summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f4f7fc; }
+.details-curriculum summary { list-style: none; cursor: pointer; padding: 16px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: light-dark(#f4f7fc, var(--theme-soft)); }
 .details-curriculum summary::-webkit-details-marker { display: none; }
 .details-curriculum summary span { display: grid; gap: 4px; }
 .market-landing .details-curriculum small { text-transform: none; letter-spacing: 0; color: var(--muted); font-weight: 400; }
@@ -25,10 +25,10 @@
 .details-curriculum li:last-child { border: 0; }
 .details-curriculum li > span:nth-child(2) { flex: 1; min-width: 0; }
 .details-duration { color: var(--muted); white-space: nowrap; font-size: 12px; }
-.details-preview { color: var(--purple); font-size: 12px; font-weight: 600; }
+.details-preview { color: light-dark(var(--purple), var(--theme-accent)); font-size: 12px; font-weight: 600; }
 .details-no-lessons { padding: 12px 18px; }
 .details-person { display: flex; align-items: flex-start; gap: 16px; }
-.details-person img, .details-avatar { width: 66px; height: 66px; flex: 0 0 66px; border-radius: 50%; object-fit: cover; background: #edf4ff; color: var(--purple); display: grid; place-items: center; }
+.details-person img, .details-avatar { width: 66px; height: 66px; flex: 0 0 66px; border-radius: 50%; object-fit: cover; background: light-dark(#edf4ff, var(--theme-soft)); color: light-dark(var(--purple), var(--theme-accent)); display: grid; place-items: center; }
 .details-person h3 { margin-bottom: 6px; }
 .details-rating { margin-bottom: 16px; flex-wrap: wrap; }
 .details-rating span { color: var(--muted); font-size: 14px; }
@@ -43,7 +43,7 @@
 .market-landing .details-enroll:disabled { opacity: .6; cursor: not-allowed; background: var(--purple); }
 .details-side p { margin-top: 12px; font-size: 13px; }
 .details-side ul { padding: 18px 0 0; margin: 18px 0 0; border-top: 1px solid var(--edge); display: grid; gap: 14px; font-size: 14px; color: var(--muted); }
-.details-side li svg { color: var(--purple); }
+.details-side li svg { color: light-dark(var(--purple), var(--theme-accent)); }
 @media(max-width: 780px) {
  .details-layout { grid-template-columns: 1fr; gap: 28px; }
  .details-side { position: static; grid-row: 1; }

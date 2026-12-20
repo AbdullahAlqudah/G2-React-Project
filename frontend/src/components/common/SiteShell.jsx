@@ -1,3 +1,4 @@
+import ThemeToggle from '../../theme/ThemeToggle'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUp, ChevronDown, Heart, Menu, ShoppingCart, UserRound, X } from 'lucide-react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
@@ -56,6 +57,7 @@ function SiteHeader() {
         </nav>
       </div>
       <LanguageSwitch />
+      <ThemeToggle />
     </div>
   </header>
 }

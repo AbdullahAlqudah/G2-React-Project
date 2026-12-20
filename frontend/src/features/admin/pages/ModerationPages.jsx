@@ -6,6 +6,7 @@ import { unknown, money, dateText } from '../../dev1/formatters'
 import { useReadQuery } from '../../dev1/dataApi'
 import { ListPage, EditFrame, QueryContent, Confirm, TextLink } from '../components/AdminUI'
 import { choices, useAdminAction } from '../components/adminHelpers'
+import { adminCourseActions, moderationRequest } from '../../../components/common/courseModeration.js'
 const instructorBase='/admin/instructors',courseBase='/admin/courses',reviewBase='/admin/reviews',transactionBase='/admin/transactions'
 export function InstructorsPage(){
   const { t: trUi } = useUiLocale()
@@ -23,16 +24,62 @@ function InstructorForm({user}){
 }
 export function CoursesPage(){
   const { t: trUi } = useUiLocale()
-return <ListPage title={trUi("مراجعة الدورات")} subtitle={trUi("تحقّق من الدروس والتصنيف والسعر وحالة النشر.")} url={courseBase} filters={[{name:'status',label:'الحالة',options:choices({draft:'مسودة',published:'منشورة',suspended:'موقوفة'})},{name:'level',label:'المستوى',options:choices({beginner:'مبتدئ',intermediate:'متوسط',advanced:'متقدم'})}]} columns={[{label:'الدورة',render:r=>r.title},{label:'المدرّب',render:r=>unknown(r.instructor?.name)},{label:'الحالة',render:r=><Status value={r.status}/>},{label:'الإجراء',render:r=><TextLink to={courseBase+'/'+r.id}>{trUi("مراجعة")}</TextLink>}]}/>}
-export function CourseDetail(){const {id}=useParams(),q=useReadQuery({url:courseBase+'/'+id});return <QueryContent query={q}>{data=><CourseForm course={data}/>}</QueryContent>}
+return <ListPage title={trUi("مراجعة الدورات")} subtitle={trUi("تحقّق من الدروس والتصنيف والسعر وحالة النشر.")} url={courseBase} filters={[{name:'status',label:'الحالة',options:choices({draft:'مسودة',published:'منشورة',suspended:'موقوفة',pending_approval:'Pending approval'})},{name:'level',label:'المستوى',options:choices({beginner:'مبتدئ',intermediate:'متوسط',advanced:'متقدم'})}]} columns={[{label:'الدورة',render:r=>r.title},{label:'المدرّب',render:r=>unknown(r.instructor?.name)},{label:'الحالة',render:r=><Status value={r.status}/>},{label:'الإجراء',render:r=><TextLink to={courseBase+'/'+r.id}>{trUi("مراجعة")}</TextLink>}]}/>}
+export function CourseDetail(){const {id}=useParams(),q=useReadQuery({url:courseBase+'/'+id},{refetchOnMountOrArgChange:true});return <QueryContent query={q}>{data=><CourseForm key={data.id} course={data}/>}</QueryContent>}
 function CourseForm({course}){
   const { language, t: trUi } = useUiLocale()
+  const action=useAdminAction(),navigate=useNavigate()
+  const [mode,setMode]=useState('')
+  const [reason,setReason]=useState('')
+  const [access,setAccess]=useState('')
+  const allowed=adminCourseActions(course.status)
+  const start=next=>{action.setError(null);setReason('');setAccess('');setMode(next)}
+  const cancel=()=>{action.setError(null);setMode('')}
+  const submit=()=>{
+    if(!allowed.includes(mode)||action.busy)return
+    const request=moderationRequest(course.id, mode, reason, access)
+    if(request)action.run(request,()=>navigate(courseBase))
+  }
 
-  const action=useAdminAction(),navigate=useNavigate(),[mode,setMode]=useState('')
-  if(mode)return <Confirm title={mode==='suspend'?'إيقاف الدورة؟' :'استعادة نشر الدورة؟'} detail={mode==='suspend'?'ستتغير حالة الدورة إلى موقوفة وتُخفى من قائمة الدورات المتاحة.':'سيتم استعادة حالة النشر.'} positive={mode==='restore'} busy={action.busy} error={action.error} onCancel={()=>setMode('')} onConfirm={()=>action.run({url:courseBase+'/'+course.id+'/'+mode,method:'PATCH'},()=>navigate(courseBase))}/>
+  if(mode==='approve'&&allowed.includes(mode))return <Confirm title="Approve and publish course?" detail="The course will be published again and access restrictions will be lifted." positive busy={action.busy} error={action.error} onCancel={cancel} onConfirm={submit}/>
+  if((mode==='suspend'||mode==='reject')&&allowed.includes(mode)){
+    const suspension=mode==='suspend'
+    return <EditFrame title={suspension?'Suspend course':'Reject approval request'} subtitle={suspension?'The course will be hidden from the marketplace.':'The course will remain suspended until a new request is approved.'}>
+      <form className="cp-stack" onSubmit={e=>{e.preventDefault();submit()}}>
+        <Field label="الدورة" value={course.title} readOnly/>
+        <Field label={suspension?'Suspension reason':'Rejection reason'} type="textarea" value={reason} onChange={e=>setReason(e.target.value)} required maxLength={2000} rows={5} disabled={action.busy}/>
+        {suspension&&<Field label="Existing student access" value={access} required disabled={action.busy} onChange={e=>setAccess(e.target.value)} options={[
+          {value:'',label:'Choose student access'},
+          {value:'allow',label:'Allow existing students to continue learning'},
+          {value:'block',label:'Block existing students from learning'},
+        ]}/>}
+        <Notice error={action.error}/>
+        <div className="cp-form-actions">
+          <Button variant="danger" disabled={action.busy||!moderationRequest(course.id,mode,reason,access)}>{trUi('تأكيد')}</Button>
+          <Button type="button" variant="secondary" disabled={action.busy} onClick={cancel}>{trUi('إلغاء')}</Button>
+        </div>
+      </form>
+    </EditFrame>
+  }
   return <EditFrame title="مراجعة دورة"><div className="cp-stack">
-    <Field label="الدورة" value={course.title} readOnly/><Field label="المدرّب" value={unknown(course.instructor?.name)} readOnly/><Field label="التصنيف" value={unknown(course.category?.name)} readOnly/><Field label="السعر" value={money(course.price,course.currency, language)} readOnly/><Field label="المحتوى" type="textarea" value={unknown(course.description)} readOnly/><p>{trUi("الأقسام: ")}{course.sections_count??'—'}{trUi(" · التسجيلات: ")}{course.enrollments_count??'—'}</p><ul>{(course.sections||[]).map(s=><li key={s.id}>{s.title}</li>)}</ul><div><Status value={course.status}/></div>
-    {course.status==='draft'&&<Notice>{trUi('ينشر المدرّب المسودة من مساحة المدرّب بعد إضافة المحتوى المطلوب.')}</Notice>}<Notice error={action.error}/><div className="cp-form-actions">{course.status==='published'&&<Button variant="danger" onClick={()=>setMode('suspend')}>{trUi('إيقاف الدورة')}</Button>}{course.status==='suspended'&&<Button onClick={()=>setMode('restore')}>{trUi('استعادة النشر')}</Button>}<LinkButton to={courseBase}>{trUi('عودة')}</LinkButton></div></div></EditFrame>
+    <Field label="الدورة" value={course.title} readOnly/><Field label="المدرّب" value={unknown(course.instructor?.name)} readOnly/><Field label="التصنيف" value={unknown(course.category?.name)} readOnly/><Field label="السعر" value={money(course.price,course.currency, language)} readOnly/><Field label="المحتوى" type="textarea" value={unknown(course.description)} readOnly/>
+    <p>{trUi("الأقسام: ")}{course.sections_count??'—'}{trUi(" · التسجيلات: ")}{course.enrollments_count??'—'}</p>
+    <ul>{(course.sections||[]).map(s=><li key={s.id}>{s.title}</li>)}</ul><div><Status value={course.status}/></div>
+    {course.suspension_reason&&<Field label="Suspension reason" type="textarea" value={course.suspension_reason} readOnly/>}
+    {course.approval_rejection_reason&&<Field label="Rejection reason" type="textarea" value={course.approval_rejection_reason} readOnly/>}
+    {course.suspended_at&&<Field label="Suspended on" value={dateText(course.suspended_at,language)} readOnly/>}
+    {course.approval_requested_at&&<Field label="Approval requested on" value={dateText(course.approval_requested_at,language)} readOnly/>}
+    {['suspended','pending_approval'].includes(course.status)&&<Field label="Existing student access" value={trUi(course.block_existing_students?'Blocked':'Allowed')} readOnly/>}
+    {course.status==='draft'&&<Notice>{trUi('ينشر المدرّب المسودة من مساحة المدرّب بعد إضافة المحتوى المطلوب.')}</Notice>}
+    {course.status==='suspended'&&<Notice>{trUi('Waiting for the instructor to request re-approval.')}</Notice>}
+    <Notice error={action.error}/>
+    <div className="cp-form-actions">
+      {allowed.includes('suspend')&&<Button variant="danger" onClick={()=>start('suspend')}>{trUi('Suspend course')}</Button>}
+      {allowed.includes('approve')&&<Button onClick={()=>start('approve')}>{trUi('Approve and publish')}</Button>}
+      {allowed.includes('reject')&&<Button variant="danger" onClick={()=>start('reject')}>{trUi('Reject approval request')}</Button>}
+      <LinkButton to={courseBase}>{trUi('عودة')}</LinkButton>
+    </div>
+  </div></EditFrame>
 }
 export function TransactionsPage(){
   const { language, t: trUi } = useUiLocale()

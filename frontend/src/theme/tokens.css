@@ -1,0 +1,35 @@
+:root {
+    --theme-bg: #f5f8fd;
+    --theme-surface: #ffffff;
+    --theme-soft: #eff5ff;
+    --theme-text: #102449;
+    --theme-muted: #465c79;
+    --theme-border: #d5e1f5;
+    --theme-accent: #2054e8;
+    --theme-success-bg: #e2f4ed;
+    --theme-success-text: #067656;
+    --theme-danger-bg: #ffedf0;
+    --theme-danger-text: #bb374a;
+    --theme-warning-bg: #fff0d8;
+    --theme-warning-text: #a45508;
+    --theme-primary: #2054e8;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --theme-bg: #0f172a;
+    --theme-surface: #1e293b;
+    --theme-soft: #25354d;
+    --theme-text: #f1f5f9;
+    --theme-muted: #a8b8ce;
+    --theme-border: #334155;
+    --theme-accent: #60a5fa;
+    --theme-success-bg: #143d34;
+    --theme-success-text: #6ee7b7;
+    --theme-danger-bg: #482532;
+    --theme-danger-text: #fda4af;
+    --theme-warning-bg: #422f1b;
+    --theme-warning-text: #fcd34d;
+    --theme-primary: #2054e8;
+    color-scheme: dark;
+}

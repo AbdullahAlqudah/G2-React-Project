@@ -41,7 +41,7 @@ export function Notice({ error, success, children }) {
   const message = error?.message || (typeof error === 'string' ? error : '')
   return <div className={'cp-notice ' + (error ? 'cp-notice-error' : success ? 'cp-notice-success' : '')} role={error ? 'alert' : 'status'}>
     {error && <AlertCircle size={20} />}<div>{trUi(message || success || children)}
-      {error?.errors && Object.entries(error.errors).map(([key, value]) => <div key={key}>{Array.isArray(value) ? value.join('، ') : value}</div>)}
+      {error?.errors && Object.entries(error.errors).map(([key, value]) => <div key={key}>{Array.isArray(value) ? value.map(trUi).join('، ') : trUi(value)}</div>)}
     </div>
   </div>
 }
@@ -57,6 +57,7 @@ export function Failure({ error, retry }) {
 const statuses = {
   active: ['نشط', 'success'], blocked: ['موقوف', 'danger'], pending: ['قيد المراجعة', 'warning'], approved: ['مقبول', 'success'],
   rejected: ['مرفوض', 'danger'], suspended: ['موقوف', 'danger'], published: ['منشورة', 'success'], draft: ['مسودة', 'neutral'],
+  pending_approval: ['Pending approval', 'warning'],
   paid: ['مؤكدة', 'success'], failed: ['فشلت', 'danger'], cancelled: ['ملغاة', 'neutral'], refunded: ['مستردة', 'neutral'],
   visible: ['ظاهر', 'success'], hidden: ['مخفي', 'danger'], completed: ['مكتمل', 'success'], in_progress: ['قيد المعالجة', 'warning'],
 }

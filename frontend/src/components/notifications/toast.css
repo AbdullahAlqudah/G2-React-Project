@@ -1,0 +1,48 @@
+.cp-global-toasts {
+    position: fixed;
+    z-index: 10000;
+    inset-inline-end: max(16px, env(safe-area-inset-right), env(safe-area-inset-left));
+    inset-block-end: max(20px, env(safe-area-inset-bottom));
+    width: min(380px, calc(100% - 32px));
+    display: grid;
+    gap: 10px;
+    pointer-events: none;
+}
+.cp-theme .cp-global-toast {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 40px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--theme-border);
+    border-inline-start: 4px solid var(--toast-accent);
+    border-radius: 12px;
+    box-shadow: 0 8px 24px #0003;
+    background: var(--theme-surface);
+    color: var(--theme-text);
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: auto;
+}
+.cp-global-toast--success { --toast-accent: var(--theme-success-text); }
+.cp-global-toast--error { --toast-accent: var(--theme-danger-text); }
+.cp-global-toast > svg { color: var(--toast-accent); }
+.cp-global-toast > span { overflow-wrap: anywhere; min-width: 0; }
+.cp-theme .cp-global-toast > button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--theme-muted);
+    cursor: pointer;
+}
+.cp-theme .cp-global-toast > button:hover { background: var(--theme-soft); }
+.cp-theme .cp-global-toast > button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+@media (max-width: 480px) {
+    .cp-global-toasts { width: auto; inset-inline: 12px; inset-block-end: max(12px, env(safe-area-inset-bottom)); }
+}

@@ -2,8 +2,8 @@
 .sl-review-item { border: 1px solid var(--sl-border); border-radius: 13px; padding: 16px; display: grid; gap: 13px; }
 .sl-review-item h3 { white-space: pre-wrap; }
 .sl-review-item .sl-status { display: inline-flex; align-items: center; gap: 6px; }
-.sl-review-wrong { color: #991b1b; background: #fee2e2; }
+.sl-review-wrong { color: light-dark(#991b1b, var(--theme-danger-text)); background: light-dark(#fee2e2, var(--theme-danger-bg)); }
 .sl-review-answers { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-.sl-review-answers > div { display: grid; gap: 5px; padding: 12px; background: #f5f8fd; border-radius: 10px; overflow-wrap: anywhere; }
-.sl-review-explanation { background: #eff5ff; border-radius: 10px; padding: 12px; display: grid; gap: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sl-review-answers > div { display: grid; gap: 5px; padding: 12px; background: light-dark(#f5f8fd, var(--theme-soft)); border-radius: 10px; overflow-wrap: anywhere; }
+.sl-review-explanation { background: light-dark(#eff5ff, var(--theme-soft)); border-radius: 10px; padding: 12px; display: grid; gap: 7px; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media(max-width:520px) { .sl-review-answers { grid-template-columns: 1fr; } }
