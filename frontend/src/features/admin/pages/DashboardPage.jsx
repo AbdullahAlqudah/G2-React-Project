@@ -1,4 +1,3 @@
-<<<<<<< Updated upstream
 import { useId, useState } from 'react'
 import { formatUiNumber, formatUiMonth, formatUiDate } from '../../../components/common/displayFormats'
 import { useMarketplaceLocale as useUiLocale } from '../../marketplace/theme/languageContext'
@@ -33,7 +32,7 @@ function MetricCards({ title, metrics, stats }) {
     <h2>{t(title)}</h2>
     <div className="cp-stat-grid cp-dashboard-metrics">
       {metrics.map(([label, key, Icon]) => <div className="cp-panel cp-stat" key={key}>
-        <div><span>{t(label)}</span><b>{stats[key] == null ? '—' : formatUiNumber(stats[key], language)}</b></div>
+        <div><span>{t(label)}</span><b>{stats[key] == null ? 'â€”' : formatUiNumber(stats[key], language)}</b></div>
         <div className="cp-icon-tile"><Icon size={20} aria-hidden="true"/></div>
       </div>)}
     </div>
@@ -49,7 +48,7 @@ function UserGrowth({ data }) {
     ? [['students', 'Students', '#2058e8'], ['instructors', 'Instructors', '#0d9488']]
     : [['total', 'Users', '#2058e8']]
   return <section className="cp-panel cp-chart cp-dashboard-chart">
-    <div className="cp-dashboard-chart-heading"><div><h2>{t('New users')}</h2><p className="cp-subtitle">{t('Monthly registrations · last 12 months')}</p></div>
+    <div className="cp-dashboard-chart-heading"><div><h2>{t('New users')}</h2><p className="cp-subtitle">{t('Monthly registrations Â· last 12 months')}</p></div>
       <div className="cp-dashboard-select"><label htmlFor={id}>{t('Show')}</label><select id={id} value={mode} onChange={e => setMode(e.target.value)}>
         <option value="total">{t('All users')}</option><option value="roles">{t('Students and instructors')}</option>
       </select></div>
@@ -81,7 +80,7 @@ function Revenue({ totals, months }) {
       {totalRows.map(row => <div key={row.currency}><span>{row.currency}</span><b>{money(row.total,row.currency,language)}</b></div>)}
       {!totalRows.length && <p className="cp-subtitle">{t(Array.isArray(totals) ? 'No paid orders yet.' : 'Revenue data unavailable.')}</p>}
     </div>
-    <div className="cp-dashboard-chart-heading"><h3>{t('Monthly revenue · last 12 months')}</h3>
+    <div className="cp-dashboard-chart-heading"><h3>{t('Monthly revenue Â· last 12 months')}</h3>
       {currencies.length > 0 && <div className="cp-dashboard-select"><label htmlFor={id}>{t('Currency')}</label><select id={id} value={currency} onChange={e => setSelected(e.target.value)}>{currencies.map(code => <option key={code}>{code}</option>)}</select></div>}
     </div>
     {chart.length && chart.some(row => row.total != null) ? <div dir="ltr" className="cp-dashboard-chart-body">
@@ -98,7 +97,7 @@ function Revenue({ totals, months }) {
 
 function Rankings({ courses, instructors }) {
   const { language, t } = useUiLocale()
-  const number = value => value == null ? '—' : formatUiNumber(value, language)
+  const number = value => value == null ? 'â€”' : formatUiNumber(value, language)
   return <div className="cp-dashboard-grid cp-dashboard-equal">
     <section className="cp-panel cp-chart cp-dashboard-chart">
       <h2>{t('Top courses by enrollments')}</h2>
@@ -139,17 +138,17 @@ function RecentActivities({ rows }) {
 
 function QuickTasks({ stats }) {
   const { language, t } = useUiLocale()
-  return <section className="cp-quick"><h2>{t('مهام سريعة')}</h2>
-    {[['/admin/instructors','طلبات المدرّبين',UserRoundCheck,stats.pending_instructors==null?'':formatUiNumber(stats.pending_instructors, language)+' '+t('Pending applications')],
-      ['/admin/courses','مراجعة الدورات',BookOpen,'عرض الدورات'],['/admin/reviews','مراجعة التقييمات',Flag,'مراجعة المحتوى'],
-      ['/admin/transactions','المدفوعات',Wallet,'View transactions']].map(([to,label,Icon,sub])=><Link key={to} to={to} className="cp-panel cp-quick-link"><div className="cp-icon-tile"><Icon size={22}/></div><div><b>{t(label)}</b><small>{t(sub)}</small></div><ChevronLeft size={18}/></Link>)}
+  return <section className="cp-quick"><h2>{t('Ù…Ù‡Ø§Ù… Ø³Ø±ÙŠØ¹Ø©')}</h2>
+    {[['/admin/instructors','Ø·Ù„Ø¨Ø§Øª Ø§Ù„Ù…Ø¯Ø±Ù‘Ø¨ÙŠÙ†',UserRoundCheck,stats.pending_instructors==null?'':formatUiNumber(stats.pending_instructors, language)+' '+t('Pending applications')],
+      ['/admin/courses','Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ø¯ÙˆØ±Ø§Øª',BookOpen,'Ø¹Ø±Ø¶ Ø§Ù„Ø¯ÙˆØ±Ø§Øª'],['/admin/reviews','Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„ØªÙ‚ÙŠÙŠÙ…Ø§Øª',Flag,'Ù…Ø±Ø§Ø¬Ø¹Ø© Ø§Ù„Ù…Ø­ØªÙˆÙ‰'],
+      ['/admin/transactions','Ø§Ù„Ù…Ø¯ÙÙˆØ¹Ø§Øª',Wallet,'View transactions']].map(([to,label,Icon,sub])=><Link key={to} to={to} className="cp-panel cp-quick-link"><div className="cp-icon-tile"><Icon size={22}/></div><div><b>{t(label)}</b><small>{t(sub)}</small></div><ChevronLeft size={18}/></Link>)}
   </section>
 }
 
 export function DashboardPage() {
   const { t } = useUiLocale()
   const query=useReadQuery({url:'/admin/dashboard'}, {refetchOnMountOrArgChange:true})
-  return <><Heading title="إدارة المنصة" subtitle="تابع إحصائيات المنصة وطلبات الانضمام وحالة الدورات." action={<LinkButton to="/admin/ai-insights" variant="primary"><Sparkles size={20}/>{t('تحليل الأداء')}</LinkButton>}/>
+  return <><Heading title="Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù…Ù†ØµØ©" subtitle="ØªØ§Ø¨Ø¹ Ø¥Ø­ØµØ§Ø¦ÙŠØ§Øª Ø§Ù„Ù…Ù†ØµØ© ÙˆØ·Ù„Ø¨Ø§Øª Ø§Ù„Ø§Ù†Ø¶Ù…Ø§Ù… ÙˆØ­Ø§Ù„Ø© Ø§Ù„Ø¯ÙˆØ±Ø§Øª." action={<LinkButton to="/admin/ai-insights" variant="primary"><Sparkles size={20}/>{t('ØªØ­Ù„ÙŠÙ„ Ø§Ù„Ø£Ø¯Ø§Ø¡')}</LinkButton>}/>
     <QueryContent query={query}>{data=>{
       const stats=data?.statistics||{}
       return <div className="cp-admin-dashboard">
@@ -161,184 +160,4 @@ export function DashboardPage() {
       </div>
     }}</QueryContent>
   </>
-=======
-import {
-  formatUiNumber,
-  formatUiMonth,
-} from "../../../components/common/displayFormats";
-import { useMarketplaceLocale as useUiLocale } from "../../marketplace/theme/languageContext";
-import {
-  Users,
-  UserRoundCheck,
-  LibraryBig,
-  Clock,
-  Sparkles,
-  BookOpenCheck,
-  Flag,
-  ChevronLeft,
-} from "lucide-react";
-import { Link } from "react-router-dom";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
-import { useReadQuery } from "../../dev1/dataApi";
-import { LinkButton, Empty } from "../../dev1/ui";
-import { Heading, QueryContent } from "../components/AdminUI";
-export function DashboardPage() {
-  const { language, t: trUi } = useUiLocale();
-
-  const query = useReadQuery({ url: "/admin/dashboard" });
-  return (
-    <>
-      <Heading
-        title={trUi("إدارة المنصة")}
-        subtitle={trUi("تابع إحصائيات المنصة وطلبات الانضمام وحالة الدورات.")}
-        action={
-          <LinkButton to="/admin/ai-insights" variant="primary">
-            <Sparkles size={20} />
-            {trUi("تحليل الأداء")}
-          </LinkButton>
-        }
-      />
-      <QueryContent query={query}>
-        {(data) => {
-          const stats = data?.statistics || {},
-            growth = (data?.user_growth || []).slice(-6);
-          return (
-            <>
-              <div className="cp-stat-grid">
-                {[
-                  ["المستخدمون", "total_users", Users],
-                  ["المدرّبون", "total_instructors", UserRoundCheck],
-                  ["دورات منشورة", "published_courses", LibraryBig],
-                  ["طلبات معلقة", "pending_instructors", Clock],
-                ].map(([label, key, Icon]) => (
-                  <div className="cp-panel cp-stat" key={key}>
-                    <div>
-                      <span>{trUi(label)}</span>
-                      <b>
-                        {stats[key] == null
-                          ? "—"
-                          : formatUiNumber(stats[key], language)}
-                      </b>
-                    </div>
-                    <div className="cp-icon-tile">
-                      <Icon size={20} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="cp-dashboard-grid">
-                <div className="cp-panel cp-chart">
-                  <h2>{trUi("مستخدمون جدد")}</h2>
-                  <p className="cp-subtitle">{trUi("آخر 6 أشهر")}</p>
-                  {growth.length ? (
-                    <div dir="ltr">
-                      <ResponsiveContainer width="100%" height={285}>
-                        <BarChart
-                          data={growth}
-                          margin={{ top: 20, right: 8, left: 0, bottom: 0 }}
-                        >
-                          <CartesianGrid vertical={false} stroke="#e4e9f1" />
-                          <XAxis
-                            dataKey="month"
-                            reversed={language === "ar"}
-                            tickFormatter={(value) =>
-                              formatUiMonth(value, language)
-                            }
-                            fontSize={12}
-                          />
-                          <YAxis
-                            allowDecimals={false}
-                            width={40}
-                            tickFormatter={(value) =>
-                              formatUiNumber(value, language)
-                            }
-                          />
-                          <Tooltip
-                            labelFormatter={(value) =>
-                              formatUiMonth(value, language)
-                            }
-                            formatter={(value) =>
-                              formatUiNumber(value, language)
-                            }
-                          />
-                          <Bar
-                            dataKey="total"
-                            name={trUi("المستخدمون")}
-                            radius={[6, 6, 0, 0]}
-                          >
-                            {growth.map((m, i) => (
-                              <Cell
-                                key={m.month}
-                                fill={
-                                  i === growth.length - 1
-                                    ? "#2058E8"
-                                    : "#A6BFFF"
-                                }
-                              />
-                            ))}
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  ) : (
-                    <Empty />
-                  )}
-                </div>
-                <section className="cp-quick">
-                  <h2>{trUi("مهام سريعة")}</h2>
-                  {[
-                    [
-                      "/admin/instructors",
-                      "طلبات المدرّبين",
-                      UserRoundCheck,
-                      stats.pending_instructors == null
-                        ? ""
-                        : formatUiNumber(stats.pending_instructors, language) +
-                          " " +
-                          (language === "en" && stats.pending_instructors !== 1
-                            ? "applications under review"
-                            : trUi("طلب قيد المراجعة")),
-                    ],
-                    [
-                      "/admin/courses",
-                      "مراجعة الدورات",
-                      BookOpenCheck,
-                      "عرض الدورات",
-                    ],
-                    [
-                      "/admin/reviews",
-                      "مراجعة التقييمات",
-                      Flag,
-                      "مراجعة المحتوى",
-                    ],
-                  ].map(([to, label, Icon, sub]) => (
-                    <Link key={to} to={to} className="cp-panel cp-quick-link">
-                      <div className="cp-icon-tile">
-                        <Icon size={22} />
-                      </div>
-                      <div>
-                        <b>{trUi(label)}</b>
-                        <small>{trUi(sub)}</small>
-                      </div>
-                      <ChevronLeft size={18} />
-                    </Link>
-                  ))}
-                </section>
-              </div>
-            </>
-          );
-        }}
-      </QueryContent>
-    </>
-  );
->>>>>>> Stashed changes
 }
