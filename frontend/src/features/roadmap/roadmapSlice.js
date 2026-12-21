@@ -2,11 +2,11 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { api } from '../../services/api'
 
 const url = '/marketplace/roadmap'
-const request = method => async (_, { signal, rejectWithValue }) => {
+const request = method => async (locale, { signal, rejectWithValue }) => {
   try {
     const response = method === 'get'
       ? await api.get(url, { signal, timeout: 10000 })
-      : await api.post(url, {}, { signal, timeout: 200000 })
+      : await api.post(url, { locale }, { signal, timeout: 200000 })
     const data = response.data.data
     if (!Array.isArray(data?.context?.skills) || (data.roadmap !== null && !Array.isArray(data.roadmap?.steps))) throw new Error('Invalid roadmap')
     return data

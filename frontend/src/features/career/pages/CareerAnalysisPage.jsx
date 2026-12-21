@@ -40,7 +40,7 @@ function AnalysisForm({ profile }) {
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (busy || !consent || !hasCv || !validTarget) return
+    if (busy || !consent || !validTarget) return
 
     try {
       request.current = mode === 'career'
@@ -71,9 +71,9 @@ function AnalysisForm({ profile }) {
         <div className="cpai-card cpai-stack">
           <h3>{trUi("كيف يعمل التحليل؟")}</h3>
           <ol className="cpai-steps">
-            <li>{trUi("ارفع ملف PDF يحتوي على مهاراتك.")}</li>
+            <li>{trUi("السيرة الذاتية اختيارية.")}</li>
             <li>{trUi("اختر مساراً مهنياً أو أدخل وصف وظيفة.")}</li>
-            <li>{trUi("اعرف المهارات المتطابقة والناقصة لتحدد ما ستتعلمه.")}</li>
+            <li>{trUi("اطّلع على متطلبات الهدف والمهارات المناسبة للتعلم.")}</li>
           </ol>
         </div>
       </aside>
@@ -81,8 +81,8 @@ function AnalysisForm({ profile }) {
       <form className="cpai-card cpai-stack" onSubmit={handleSubmit}>
         <h2><Sparkles size={23} />{trUi(" تحليل الفجوة المهارية")}</h2>
         <div className="cpai-choice" role="group" aria-label={trUi("نوع التحليل")}>
-          <button type="button" aria-pressed={mode === 'career'} disabled={busy} onClick={() => changeMode('career')}>Career Path</button>
-          <button type="button" aria-pressed={mode === 'job'} disabled={busy} onClick={() => changeMode('job')}>Job Description</button>
+          <button type="button" aria-pressed={mode === 'career'} disabled={busy} onClick={() => changeMode('career')}>{trUi("مسار مهني")}</button>
+          <button type="button" aria-pressed={mode === 'job'} disabled={busy} onClick={() => changeMode('job')}>{trUi("وصف الوظيفة")}</button>
         </div>
         {mode === 'career' ? (
           <CareerPicker value={careerId} onChange={(value) => { setCareerId(value); setConsent(false) }} disabled={busy} />
@@ -93,11 +93,11 @@ function AnalysisForm({ profile }) {
             <span className="cpai-muted">{jobDescription.length}{trUi(" / 15000 حرف (30 على الأقل)")}</span>
           </div>
         )}
-        {!hasCv && <p className="cpai-notice">{trUi("ارفع سيرتك الذاتية قبل بدء التحليل.")}</p>}
-        <ConsentField checked={consent} onChange={setConsent} disabled={busy}>{trUi("أوافق على إرسال ملف سيرتي الذاتية المحفوظ، وبيانات المسار أو وصف الوظيفة المحدد، إلى Google Gemini لتحليل المهارات. لا تضف معلومات شخصية غير ضرورية.")}</ConsentField>
-        {analyzing && <Loading>{trUi("جاري تحليل المهارات باستخدام Gemini. قد يستغرق ذلك بعض الوقت...")}</Loading>}
+        {!hasCv && <p className="cpai-notice">{trUi("تحليل عام لمتطلبات الهدف")}</p>}
+        <ConsentField checked={consent} onChange={setConsent} disabled={busy}>{trUi("أوافق على تحليل الهدف واستخدام سيرتي الذاتية المحفوظة إن توفرت. قد تُرسل بيانات التحليل إلى Google Gemini. لا تضف معلومات شخصية غير ضرورية.")}</ConsentField>
+        {analyzing && <Loading>{trUi("جاري إعداد التحليل…")}</Loading>}
         <ErrorNotice message={error} />
-        <button className="cpai-button cpai-primary-wide" type="submit" disabled={busy || !hasCv || !validTarget || !consent}>
+        <button className="cpai-button cpai-primary-wide" type="submit" disabled={busy || !validTarget || !consent}>
           {analyzing ? trUi("جاري التحليل...") : trUi("ابدأ التحليل")}
         </button>
       </form>
@@ -109,7 +109,7 @@ export default function CareerAnalysisPage() {
   const { t: trUi } = useUiLocale()
 
   return (
-    <AiPage title={trUi("تحليل الفجوة المهارية")} description={trUi("قارن مهاراتك الحالية مع متطلبات الوظيفة، وحدد ما تحتاج لتعلمه.")} action={<Link className="cpai-button cpai-secondary" to="/career-analysis/history"><History size={18} />{trUi(" سجل التحليلات")}</Link>}>
+    <AiPage title={trUi("تحليل الفجوة المهارية")} description={trUi("اطّلع على متطلبات الهدف والمهارات المناسبة للتعلم.")} action={<Link className="cpai-button cpai-secondary" to="/career-analysis/history"><History size={18} />{trUi(" سجل التحليلات")}</Link>}>
       <StudentGate>{(profile) => <AnalysisForm key={profile.id} profile={profile} />}</StudentGate>
     </AiPage>
   )

@@ -24,10 +24,10 @@ class CourseRecommendationTest extends TestCase
     {
         parent::setUp();
         config([
-    'services.gemini.key' => 'fake-testing-key',
-    'services.gemini.model' => 'fake-test-model',
-    'services.gemini.models' => ['fake-test-model'],
-]);
+            'services.gemini.key' => 'fake-testing-key',
+            'services.gemini.model' => 'fake-test-model',
+            'services.gemini.models' => ['fake-test-model'],
+        ]);
         Http::preventStrayRequests();
     }
 
@@ -55,6 +55,35 @@ class CourseRecommendationTest extends TestCase
         Http::fake(['*' => Http::response(['candidates' => [[
             'finishReason' => 'STOP', 'content' => ['parts' => [['text' => json_encode(['recommendations' => $rows])]]],
         ]]])]);
+    }
+
+    public function test_ranking_keeps_the_best_candidates_across_query_batches(): void
+    {
+        [, $path, $skill] = $this->setupGoal();
+        $second = Skill::factory()->create(['name' => 'HTML']);
+        $path->skills()->attach($second, ['required_level' => 'beginner']);
+
+        $first = $this->course($skill);
+        $early = Course::factory()->published()->free()->count(250)->create([
+            'level' => 'beginner',
+            'instructor_id' => $first->instructor_id,
+            'category_id' => $first->category_id,
+        ]);
+        foreach ($early as $course) {
+            $course->skills()->attach($skill);
+        }
+
+        $best = $this->course($skill);
+        $best->skills()->attach($second);
+        $paid = $this->course($skill, ['price' => 20]);
+
+        $this->fakeGemini([
+            ['course_id' => $best->id, 'reason' => 'Practice React and HTML.'],
+            ['course_id' => $paid->id, 'reason' => 'Practice React.'],
+        ]);
+        $this->postJson(self::URL)->assertOk()
+            ->assertJsonPath('data.free.0.course.id', $best->id)
+            ->assertJsonPath('data.paid.0.course.id', $paid->id);
     }
 
     public function test_guest_and_ineligible_accounts_are_rejected(): void
@@ -226,10 +255,25 @@ class CourseRecommendationTest extends TestCase
         Http::assertSent(function ($request) use ($reactCourse, $cssCourse, $gitCourse, $htmlCourse) {
             $prompt = $request['contents'][0]['parts'][0]['text'];
             $data = json_decode(explode("Data:\n", $prompt, 2)[1], true);
+
             return array_column($data['candidates'], 'id') === [$reactCourse->id, $cssCourse->id, $gitCourse->id]
                 && ! str_contains($prompt, 'private CV text')
                 && ! in_array($htmlCourse->id, array_column($data['candidates'], 'id'));
         });
     }
 
+    public function test_arabic_recommendation_preserves_canonical_skills(): void
+    {
+        [$student, , $skill] = $this->setupGoal();
+        $course = $this->course($skill);
+        $this->postJson(self::URL, ['locale' => 'fr'])->assertJsonValidationErrors('locale');
+        Http::assertNothingSent();
+
+        $this->fakeGemini([['course_id' => $course->id, 'reason' => 'تدرّب على React.']]);
+        $this->postJson(self::URL, ['locale' => 'ar'])->assertOk()
+            ->assertJsonPath('data.locale', 'ar')
+            ->assertJsonPath('data.free.0.matching_skills', ['React']);
+        Http::assertSent(fn ($request) => str_contains($request['contents'][0]['parts'][0]['text'], 'short Arabic reasons'));
+        $this->assertSame('ar', $student->aiSessions()->sole()->input['locale']);
+    }
 }

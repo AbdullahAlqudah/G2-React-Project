@@ -110,7 +110,8 @@ class CvAnalysisService
 
         $result = $this->gemini->generateJson(
             $prompt,
-            $attachments
+            $attachments,
+            workflow: 'cv'
         );
 
         $requiredArrays = [

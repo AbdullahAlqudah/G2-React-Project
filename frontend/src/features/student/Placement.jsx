@@ -141,13 +141,23 @@ function ConfirmSubmit({ onClose, onConfirm, unanswered }) {
   const ref = useRef(null)
   useEffect(() => {
     const dialog = ref.current
+    const opener = document.activeElement
     dialog.showModal()
-    return () => dialog.close()
+    dialog.querySelector("[data-dialog-cancel]").focus()
+    return () => {
+      dialog.close()
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
   }, [])
-  return <dialog ref={ref} className="sl-submit-dialog" aria-labelledby="placement-confirm" onCancel={(event) => { event.preventDefault(); onClose() }}>
+  return <dialog ref={ref} className="sl-submit-dialog" aria-labelledby="placement-confirm" onKeyDown={(event) => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      onClose()
+    }
+  }} onCancel={(event) => { event.preventDefault(); onClose() }}>
     <h2 id="placement-confirm">{trUi("تسليم الاختبار؟")}</h2>
     <p>{unanswered > 0 ? trUi("يوجد لديك ") + unanswered + trUi(" سؤال دون إجابة. لن تتمكن من تعديل هذه المحاولة بعد التسليم.") : trUi("لن تتمكن من تعديل الإجابات بعد التسليم.")}</p>
-    <div className="sl-player-actions"><button className="sl-primary" onClick={onConfirm}>{trUi("تأكيد التسليم")}</button><button onClick={onClose}>{trUi("متابعة الحل")}</button></div>
+    <div className="sl-player-actions"><button className="sl-primary" onClick={onConfirm}>{trUi("تأكيد التسليم")}</button><button type="button" data-dialog-cancel onClick={onClose}>{trUi("متابعة الحل")}</button></div>
   </dialog>
 }
 

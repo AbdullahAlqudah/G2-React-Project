@@ -2,10 +2,10 @@
 
 namespace App\Services\AI;
 
-use App\Models\User;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Skill;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 
@@ -50,22 +50,21 @@ class AdminInsightsService
                 ->where('created_at', '>=', now()->subDays(30))
                 ->count(),
 
-            'students_with_recent_learning_activity' =>
-                DB::table('lesson_progress')
-                    ->join(
-                        'enrollments',
-                        'lesson_progress.enrollment_id',
-                        '=',
-                        'enrollments.id'
-                    )
-                    ->where(
-                        'lesson_progress.updated_at',
-                        '>=',
-                        now()->subDays(30)
-                    )
-                    ->where('enrollments.status', 'active')
-                    ->distinct()
-                    ->count('enrollments.user_id'),
+            'students_with_recent_learning_activity' => DB::table('lesson_progress')
+                ->join(
+                    'enrollments',
+                    'lesson_progress.enrollment_id',
+                    '=',
+                    'enrollments.id'
+                )
+                ->where(
+                    'lesson_progress.updated_at',
+                    '>=',
+                    now()->subDays(30)
+                )
+                ->where('enrollments.status', 'active')
+                ->distinct()
+                ->count('enrollments.user_id'),
         ];
     }
 
@@ -122,16 +121,14 @@ class AdminInsightsService
                 ->where('status', 'published')
                 ->select(['id', 'title', 'price'])
                 ->withCount([
-                    'enrollments as enrollments_count' =>
-                        fn ($query) => $query
-                            ->whereIn('status', [
-                                'active',
-                                'completed',
-                            ]),
+                    'enrollments as enrollments_count' => fn ($query) => $query
+                        ->whereIn('status', [
+                            'active',
+                            'completed',
+                        ]),
 
-                    'enrollments as completed_enrollments_count' =>
-                        fn ($query) => $query
-                            ->where('status', 'completed'),
+                    'enrollments as completed_enrollments_count' => fn ($query) => $query
+                        ->where('status', 'completed'),
                 ])
                 ->orderByDesc('enrollments_count')
                 ->limit(10)
@@ -291,9 +288,9 @@ PROMPT;
         $schema = $this->responseSchema();
 
         $report = $this->gemini->generateJson(
-    $prompt,
-    schema: $schema
-);
+            $prompt,
+            schema: $schema, workflow: 'admin_insights'
+        );
 
         return Validator::make($report, [
             'summary' => ['required', 'string', 'max:4000'],

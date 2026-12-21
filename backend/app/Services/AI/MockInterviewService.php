@@ -126,7 +126,7 @@ class MockInterviewService
         $prompt .= "\n\nConfiguration:\n"
             .json_encode($settings, JSON_THROW_ON_ERROR);
 
-        $response = $this->gemini->generateJson($prompt);
+        $response = $this->gemini->generateJson($prompt, workflow: 'interview_questions');
 
         $questions = $response['questions'] ?? [];
 
@@ -382,7 +382,7 @@ class MockInterviewService
                 'answers' => $session->result['answers'],
             ], JSON_THROW_ON_ERROR);
 
-        $evaluation = $this->gemini->generateJson($prompt);
+        $evaluation = $this->gemini->generateJson($prompt, workflow: 'interview_feedback');
 
         $items = $evaluation['question_evaluations'] ?? [];
 

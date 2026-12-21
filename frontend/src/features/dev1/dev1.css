@@ -220,6 +220,7 @@
 .cp-auth-art img {
     width: 100%;
     max-width: 563px;
+    height: auto;
     object-fit: contain;
     margin-bottom: 28px
 }

@@ -69,7 +69,7 @@ class QuizGenerationController extends Controller
             ."SOURCE:\n{$source}";
 
         try {
-            $generated = $gemini->generateStructuredJson($prompt, $this->schema());
+            $generated = $gemini->generateStructuredJson($prompt, $this->schema(), workflow: 'quiz');
             $questions = $generated['questions'] ?? null;
             if (! is_array($questions) || ! array_is_list($questions) || count($questions) !== (int) $data['count']) {
                 throw new RuntimeException('Unexpected question count.');

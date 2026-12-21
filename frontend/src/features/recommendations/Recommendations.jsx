@@ -153,7 +153,7 @@ function Results({ result }) {
                   <CourseCard course={item.course} />
                   <div className="rec-reason">
                     <strong>{t("Why this course?")}</strong>
-                    <p>{item.reason}</p>
+                    <p dir="auto" lang={result.locale ?? undefined}>{item.reason}</p>
                     <small>
                       {t("Matching skills:")} {item.matching_skills.join(", ")}
                     </small>
@@ -169,7 +169,7 @@ function Results({ result }) {
 }
 
 export default function Recommendations() {
-  const { t } = useMarketplaceLocale();
+  const { t, language } = useMarketplaceLocale();
   const dispatch = useDispatch();
   const { context, result, status, error } = useSelector(
     (state) => state.recommendations,
@@ -240,7 +240,7 @@ export default function Recommendations() {
                       type="button"
                       className="cp-button"
                       disabled={busy || !context.skills.length}
-                      onClick={() => dispatch(generateRecommendations())}
+                      onClick={() => dispatch(generateRecommendations(language))}
                     >
                       <Sparkles size={18} />{" "}
                       {status === "generating"

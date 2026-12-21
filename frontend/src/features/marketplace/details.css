@@ -26,6 +26,9 @@
 .details-curriculum li > span:nth-child(2) { flex: 1; min-width: 0; }
 .details-duration { color: var(--muted); white-space: nowrap; font-size: 12px; }
 .details-preview { color: light-dark(var(--purple), var(--theme-accent)); font-size: 12px; font-weight: 600; }
+.details-curriculum button.details-preview { background: transparent; border: 0; padding: 4px; cursor: pointer; text-decoration: underline; }
+.details-preview-panel { flex-wrap: wrap; }
+.details-preview-panel p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .details-no-lessons { padding: 12px 18px; }
 .details-person { display: flex; align-items: flex-start; gap: 16px; }
 .details-person img, .details-avatar { width: 66px; height: 66px; flex: 0 0 66px; border-radius: 50%; object-fit: cover; background: light-dark(#edf4ff, var(--theme-soft)); color: light-dark(var(--purple), var(--theme-accent)); display: grid; place-items: center; }

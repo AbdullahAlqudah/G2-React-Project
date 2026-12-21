@@ -54,9 +54,14 @@ export const authService = {
   },
 
   async getCurrentUser() {
-    const response = await api.get('/user')
+    const response = await api.get('/user', { timeout: 8000 })
 
-    return response.data.data
+    const user = response.data?.data
+    if (!user?.id || !['student', 'instructor', 'admin'].includes(user.role) ||
+        typeof user.email_verified !== 'boolean' || !user.status) {
+      throw { message: 'Unable to confirm the current session.' }
+    }
+    return user
   },
 
   async forgotPassword(email) {

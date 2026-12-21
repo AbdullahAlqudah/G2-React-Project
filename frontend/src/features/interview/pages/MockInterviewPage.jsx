@@ -62,13 +62,13 @@ function Setup({ profile }) {
           <div className="cpai-field">
             <label htmlFor="interview-level">{trUi("المستوى")}</label>
             <select id="interview-level" value={level} onChange={(event) => setLevel(event.target.value)} disabled={loading}>
-              <option value="junior">Junior</option><option value="mid">Mid-level</option><option value="senior">Senior</option>
+              <option value="junior">{trUi("Junior")}</option><option value="mid">{trUi("Mid-level")}</option><option value="senior">{trUi("Senior")}</option>
             </select>
           </div>
           <div className="cpai-field">
             <label htmlFor="interview-type">{trUi("نوع المقابلة")}</label>
             <select id="interview-type" value={type} onChange={(event) => setType(event.target.value)} disabled={loading}>
-              <option value="technical">Technical</option><option value="hr">HR</option><option value="mixed">Mixed</option>
+              <option value="technical">{trUi("Technical")}</option><option value="hr">{trUi("HR")}</option><option value="mixed">{trUi("Mixed")}</option>
             </select>
           </div>
         </div>

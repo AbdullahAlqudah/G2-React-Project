@@ -31,7 +31,7 @@ function AuthFrame({ title, subtitle, children, centered = false, centerIcon: Ic
   if (centered) return <div className="cp-center-card"><Icon className="cp-big-icon"/><h1>{trUi(title)}</h1><p className="cp-subtitle">{trUi(subtitle)}</p>{children}</div>
   return <div className="cp-auth-grid">
     <section className="cp-auth-form"><h1>{trUi(title)}</h1><p className="cp-subtitle">{trUi(subtitle)}</p>{children}</section>
-    <aside className="cp-auth-art"><img src={careerMap} alt={trUi("خريطة المسار المهني")} /><h2>{trUi("كل مهارة تقرّبك من هدفك")}</h2><p>{trUi("احفظ تقدّمك وتابع من حيث توقّفت.")}</p></aside>
+    <aside className="cp-auth-art"><img src={careerMap} width="563" height="413" fetchPriority="high" alt={trUi("خريطة المسار المهني")} /><h2>{trUi("كل مهارة تقرّبك من هدفك")}</h2><p>{trUi("احفظ تقدّمك وتابع من حيث توقّفت.")}</p></aside>
   </div>
 }
 

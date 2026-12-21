@@ -83,3 +83,7 @@ npm run build
 Tests fake payment/AI provider calls. Verify real sandbox and Gemini flows separately.
 After all developers' branches are integrated, re-run tests and check shared auth,
 routes, layout, and progress contracts. Review merge conflicts with their owners.
+
+### Generated text language
+
+Recommendation and roadmap generation accept an optional locale of ar or en. Requests that omit it retain the English default. The selected locale controls generated guidance only. Catalog names, technical skills, and IDs keep their original values. New roadmaps expose the saved locale. Older roadmaps can return null and their descriptions remain readable as saved.

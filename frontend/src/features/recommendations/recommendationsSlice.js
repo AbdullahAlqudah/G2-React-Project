@@ -28,9 +28,9 @@ export const saveCareerGoal = createAsyncThunk('recommendations/goal', async (id
     return data
   } catch (error) { return rejectWithValue(errorPayload(error)) }
 })
-export const generateRecommendations = createAsyncThunk('recommendations/generate', async (_, { signal, rejectWithValue }) => {
+export const generateRecommendations = createAsyncThunk('recommendations/generate', async (locale, { signal, rejectWithValue }) => {
   try {
-    const { data: { data } } = await api.post(url, {}, { signal, timeout: 90000 })
+    const { data: { data } } = await api.post(url, { locale }, { signal, timeout: 90000 })
     if (!Array.isArray(data?.free) || !Array.isArray(data?.paid) || !Array.isArray(data?.context?.skills)) throw new Error('Invalid results')
     return data
   } catch (error) { return rejectWithValue(errorPayload(error)) }

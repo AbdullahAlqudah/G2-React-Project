@@ -119,10 +119,10 @@ export default function CourseListing() {
               <div className="cp-notice"><p>{t("No courses found.")}</p><button onClick={reset}>{t("Clear filters")}</button></div>
             ))}
             {status === 'success' && data.meta.last_page > 1 && (
-              <nav className="catalog-pagination" aria-label="Pagination">
-                <button disabled={data.meta.current_page <= 1} onClick={() => goToPage(data.meta.current_page - 1)}><ChevronLeft size={18} /> {t("Previous")}</button>
+              <nav className="catalog-pagination" aria-label={t("Pagination")}>
+                <button disabled={data.meta.current_page <= 1} onClick={() => goToPage(data.meta.current_page - 1)}><ChevronLeft size={18} className="cp-directional-icon" aria-hidden="true" /> {t("Previous")}</button>
                 <span>{t("Page")} {data.meta.current_page} {t("of")} {data.meta.last_page}</span>
-                <button disabled={data.meta.current_page >= data.meta.last_page} onClick={() => goToPage(data.meta.current_page + 1)}>{t("Next")} <ChevronRight size={18} /></button>
+                <button disabled={data.meta.current_page >= data.meta.last_page} onClick={() => goToPage(data.meta.current_page + 1)}>{t("Next")} <ChevronRight size={18} className="cp-directional-icon" aria-hidden="true" /></button>
               </nav>
             )}
           </section>

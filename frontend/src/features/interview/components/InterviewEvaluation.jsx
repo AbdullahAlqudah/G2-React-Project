@@ -31,7 +31,7 @@ export default function InterviewEvaluation({ session }) {
             <div className="cpai-stack">
             {question && <p className="cpai-question" dir="auto">{question.question}</p>}
             {answer && <div><h4>{trUi("إجابتك")}</h4><p className="cpai-answer-text" dir="auto">{answer.answer}</p></div>}
-            <div><h4>AI Feedback</h4><p dir="auto">{item.feedback}</p></div>
+            <div><h4>{trUi("AI Feedback")}</h4><p dir="auto">{item.feedback}</p></div>
             <div className="cpai-improvement"><h4>{trUi("إجابة مقترحة")}</h4><p dir="auto">{item.improved_answer}</p></div>
           </div>
           </details>

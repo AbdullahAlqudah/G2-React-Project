@@ -5,6 +5,7 @@ const initialState = {
   user: null,
   isAuthenticated: false,
   initialized: false,
+  discoveryFailed: false,
   loading: false,
   error: null,
 }
@@ -21,7 +22,7 @@ export const initializeAuth = createAsyncThunk(
   {
     condition: (_, { getState }) => {
       const { auth } = getState()
-      return !auth.initialized && !auth.loading
+      return (!auth.initialized || auth.discoveryFailed) && !auth.loading
     },
   }
 )
@@ -70,6 +71,7 @@ const authSlice = createSlice({
     clearSession(state) {
       state.user = null
       state.isAuthenticated = false
+      state.discoveryFailed = false
       state.initialized = true
       state.loading = false
       state.error = null
@@ -88,6 +90,7 @@ const authSlice = createSlice({
       .addCase(initializeAuth.fulfilled, (state, action) => {
         state.user = action.payload
         state.isAuthenticated = true
+        state.discoveryFailed = false
         state.initialized = true
         state.loading = false
       })
@@ -97,11 +100,10 @@ const authSlice = createSlice({
         state.isAuthenticated = false
         state.initialized = true
         state.loading = false
-
-        state.error =
-          action.payload?.status === 401
-            ? null
-            : action.payload
+        const denied = action.payload?.status === 401 ||
+          (action.payload?.status === 403 && action.payload.message === 'Your account is blocked.')
+        state.discoveryFailed = !denied
+        state.error = null
       })
 
       // Login
@@ -113,6 +115,7 @@ const authSlice = createSlice({
       .addCase(login.fulfilled, (state, action) => {
         state.user = action.payload
         state.isAuthenticated = true
+        state.discoveryFailed = false
         state.initialized = true
         state.loading = false
       })
@@ -131,6 +134,7 @@ const authSlice = createSlice({
       .addCase(logout.fulfilled, (state) => {
         state.user = null
         state.isAuthenticated = false
+        state.discoveryFailed = false
         state.initialized = true
         state.loading = false
         state.error = null

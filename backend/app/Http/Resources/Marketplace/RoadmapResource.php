@@ -21,6 +21,7 @@ class RoadmapResource extends JsonResource
             'career_path_id' => $this->career_path_id,
             'title' => $this->title,
             'status' => $progress['status'],
+            'locale' => $this->aiSession?->input['locale'] ?? null,
             'assessment' => $this->aiSession?->input['assessment'] ?? 'not_assessed',
             'created_at' => $this->created_at?->toISOString(),
             'steps' => $steps->map(fn ($step, $index) => [

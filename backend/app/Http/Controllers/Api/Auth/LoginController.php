@@ -18,29 +18,23 @@ class LoginController extends Controller
     {
         $data = $request->validated();
 
-        $pendingVerification = User::where('email', $data['email'])
-            ->whereNull('email_verified_at')
-            ->whereExists(function ($query) {
-                $query->selectRaw('1')
-                    ->from('email_otps')
-                    ->whereColumn('email_otps.user_id', 'users.id');
-            })
-            ->exists();
-
-        if ($pendingVerification) {
-            throw ValidationException::withMessages([
-                'email' => ['Please verify your email address before signing in.'],
-            ]);
-        }
-
         $credentials = [
             'email' => $data['email'],
             'password' => $data['password'],
             'status' => UserStatus::Active->value,
         ];
 
-        if (!Auth::guard('web')->attempt(
+        if (! Auth::guard('web')->attemptWhen(
             $credentials,
+            function (User $user): bool {
+                if (! $user->hasVerifiedEmail() && DB::table('email_otps')->where('user_id', $user->id)->exists()) {
+                    throw ValidationException::withMessages([
+                        'email' => ['Please verify your email address before signing in.'],
+                    ]);
+                }
+
+                return true;
+            },
             $request->boolean('remember')
         )) {
             throw ValidationException::withMessages([

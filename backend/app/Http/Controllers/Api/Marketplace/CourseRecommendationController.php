@@ -37,9 +37,8 @@ class CourseRecommendationController extends Controller
     public function generate(Request $request, CourseRecommendationService $service)
     {
         Gate::authorize('useMarketplace', AiSession::class);
-        // This action has no client-provided assessment or course inputs.
-        abort_if($request->all() !== [], 422, 'Recommendation inputs are derived from your account.');
+        abort_if($request->except('locale') !== [], 422, 'Recommendation inputs are derived from your account.');
 
-        return response()->json(['data' => $service->generate($request->user())]);
+        return response()->json(['data' => $service->generate($request->user(), $request->validate(['locale' => ['sometimes', 'string', 'in:ar,en']])['locale'] ?? 'en')]);
     }
 }
