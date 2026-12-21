@@ -25,7 +25,7 @@ function Hero() {
           <Link to="/career-paths">{t("View career paths")} <ArrowRight size={17} /></Link>
         </div>
       </div>
-      <img src={illustration} alt="" width="520" height="380" />
+      <img src={illustration} alt="" width="520" height="380" fetchPriority="high" decoding="async" />
     </section>
   )
 }
@@ -133,7 +133,8 @@ function LearningTools() {
 
 export default function LandingPage() {
   const { t } = useMarketplaceLocale()
-  const { status, data } = useSelector((state) => state.landing)
+  const status = useSelector(state => state.landing.status)
+  const data = useSelector(state => state.landing.data)
   const dispatch = useDispatch()
   useEffect(() => {
     if (status === 'idle') dispatch(fetchLanding())

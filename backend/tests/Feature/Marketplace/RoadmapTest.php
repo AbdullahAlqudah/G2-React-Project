@@ -25,10 +25,10 @@ class RoadmapTest extends TestCase
     {
         parent::setUp();
         config([
-    'services.gemini.key' => 'fake-key',
-    'services.gemini.model' => 'fake-model',
-    'services.gemini.models' => ['fake-model'],
-]);
+            'services.gemini.key' => 'fake-key',
+            'services.gemini.model' => 'fake-model',
+            'services.gemini.models' => ['fake-model'],
+        ]);
         Http::preventStrayRequests();
     }
 
@@ -54,7 +54,7 @@ class RoadmapTest extends TestCase
 
     private function step(Skill $skill, array $courses = [], array $before = []): array
     {
-        return ['skill_id' => $skill->id, 'description' => 'Practice ' . $skill->name . ' fundamentals.', 'estimated_days' => 5, 'prerequisite_skill_ids' => $before, 'course_ids' => $courses];
+        return ['skill_id' => $skill->id, 'description' => 'Practice '.$skill->name.' fundamentals.', 'estimated_days' => 5, 'prerequisite_skill_ids' => $before, 'course_ids' => $courses];
     }
 
     private function response(array $steps)
@@ -100,7 +100,7 @@ class RoadmapTest extends TestCase
         Http::assertSent(function ($request) use ($student, $free, $paid, $draft, $advanced, $revoked) {
             $prompt = $request['contents'][0]['parts'][0]['text'];
             $data = json_decode(explode("Data:\n", $prompt, 2)[1], true);
-            $ids = array_merge(...array_map(fn($skill) => array_column($skill['courses'], 'id'), $data['skills']));
+            $ids = array_merge(...array_map(fn ($skill) => array_column($skill['courses'], 'id'), $data['skills']));
 
             return $ids === [$free->id, $paid->id] && ! array_intersect($ids, [$draft->id, $advanced->id, $revoked->id])
                 && ! str_contains($prompt, $student->email) && ! str_contains($prompt, $student->name);
@@ -224,5 +224,21 @@ class RoadmapTest extends TestCase
             ->assertJsonPath('data.0.percentage', 50);
         $active->update(['status' => 'revoked']);
         $this->getJson(self::URL)->assertOk()->assertJsonPath('data.roadmap.steps.0.status', 'in_progress');
+    }
+
+    public function test_arabic_roadmap_persists_locale(): void
+    {
+        [, , $html, $react] = $this->goal();
+        $this->postJson(self::URL, ['locale' => 'fr'])->assertJsonValidationErrors('locale');
+        Http::assertNothingSent();
+        $steps = [$this->step($html), $this->step($react)];
+        $steps[0]['description'] = 'تدرّب على HTML.';
+        $steps[1]['description'] = 'أنشئ تطبيقًا باستخدام React.';
+        Http::fake(['*' => $this->response($steps)]);
+        $this->postJson(self::URL, ['locale' => 'ar'])->assertCreated()
+            ->assertJsonPath('data.roadmap.locale', 'ar')
+            ->assertJsonPath('data.roadmap.steps.0.skill_id', $html->id);
+        $this->getJson(self::URL)->assertJsonPath('data.roadmap.locale', 'ar')
+            ->assertJsonPath('data.roadmap.steps.1.description', $steps[1]['description']);
     }
 }

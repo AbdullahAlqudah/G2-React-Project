@@ -371,4 +371,38 @@ class GeminiServiceTest extends TestCase
 
         Http::assertSentCount(2);
     }
+
+    public function test_workflow_limits_fallback_calls_and_output_tokens(): void
+    {
+        Http::fake([
+            '*' => Http::sequence()
+                ->push(['error' => 'Unavailable'], 503)
+                ->push($this->geminiResponse('not json'))
+                ->push($this->geminiResponse('{}')),
+        ]);
+
+        try {
+            $this->service->generateJson('Study prompt', workflow: 'study');
+            $this->fail('Expected the workflow budget to run out.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('All Gemini models failed', $exception->getMessage());
+        }
+
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request) => $request['generationConfig']['maxOutputTokens'] === 4096);
+    }
+
+    public function test_rate_limit_with_retry_after_does_not_send_another_request(): void
+    {
+        Http::fake(['*' => Http::response([], 429, ['Retry-After' => '60'])]);
+
+        try {
+            $this->service->generateJson('Quiz prompt', workflow: 'quiz');
+            $this->fail('Expected rate limit to stop generation.');
+        } catch (RuntimeException $exception) {
+            $this->assertStringContainsString('429', $exception->getMessage());
+        }
+
+        Http::assertSentCount(1);
+    }
 }

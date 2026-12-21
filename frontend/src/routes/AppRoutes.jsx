@@ -1,86 +1,71 @@
 import { useMarketplaceLocale as useUiLocale } from '../features/marketplace/theme/languageContext'
 
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router-dom'
-import { useSelector } from 'react-redux'
-import { selectAuthInitialized, selectCurrentUser } from '../features/auth/authSlice'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
+import { initializeAuth, selectAuthLoading, selectCurrentUser } from '../features/auth/authSlice'
 
+import {
+  AccountUnavailablePage,
+  ForgotPasswordPage,
+  InstructorStatusPage,
+  LoginChoicePage,
+  LoginPage,
+  PublicAccountLayout,
+  RegisterPage,
+  ResetPasswordPage,
+  VerifyEmailPage,
+} from '../features/auth/pages/AuthPages'
+import CourseListing from '../features/marketplace/CourseListing'
+import LandingPage from '../features/marketplace/LandingPage'
 import AppShell from '../layouts/AppShell'
 import ProtectedRoute from './ProtectedRoute'
 
-// DEV1 - Authentication
-import {
-  PublicAccountLayout,
-  LoginChoicePage,
-  LoginPage,
-  RegisterPage,
-  ForgotPasswordPage,
-  ResetPasswordPage,
-  VerifyEmailPage,
-  InstructorStatusPage,
-  AccountUnavailablePage,
-} from '../features/auth/pages/AuthPages'
-
-import {
-  ProfilePage,
-  PasswordPage,
-  CvPage,
-  CvDeletedPage,
-} from '../features/auth/pages/ProfilePages'
-
-import AccountContinue from '../features/auth/pages/AccountContinue'
-
-// DEV1 - Admin
-import AdminLayout from '../features/admin/components/AdminLayout'
-
-import {
-  UsersPage,
-  UserEditorPage,
-} from '../features/admin/pages/UsersPages'
-
-import {
-  CatalogEditor,
-  CatalogList,
-} from '../features/admin/pages/CatalogPages'
-
-import {
-  InstructorsPage,
-  InstructorDetail,
-  CoursesPage,
-  CourseDetail,
-  TransactionsPage,
-  TransactionDetail,
-  ReviewsPage,
-  ReviewDetail,
-} from '../features/admin/pages/ModerationPages'
-
 import { LinkButton, Loading } from '../features/dev1/ui'
-
-// DEV2 - Marketplace
+import RouteErrorBoundary from './RouteErrorBoundary'
 import '../features/marketplace/theme/theme.css'
 
-import LandingPage from '../features/marketplace/LandingPage'
-import CourseListing from '../features/marketplace/CourseListing'
-import CourseDetails from '../features/marketplace/CourseDetails'
-import InstructorProfile from '../features/marketplace/InstructorProfile'
-import Wishlist from '../features/marketplace/Wishlist'
-import Cart from '../features/cart/Cart'
-import CheckoutResult from '../features/payment/CheckoutResult'
-import PurchaseHistory from '../features/payment/PurchaseHistory'
-import Recommendations from '../features/recommendations/Recommendations'
-import Roadmap from '../features/roadmap/Roadmap'
+const lazyExport = (load, name) => lazy(() => load().then(module => ({ default: module[name] })))
 
-// DEV4 - Career & Interview
-import CareerPathsPage from '../features/career/pages/CareerPathsPage'
-import CareerPathDetailsPage from '../features/career/pages/CareerPathDetailsPage'
-import CareerAnalysisPage from '../features/career/pages/CareerAnalysisPage'
-import AnalysisHistoryPage from '../features/career/pages/AnalysisHistoryPage'
-import AnalysisDetailsPage from '../features/career/pages/AnalysisDetailsPage'
-import MockInterviewPage from '../features/interview/pages/MockInterviewPage'
-import InterviewSessionPage from '../features/interview/pages/InterviewSessionPage'
-import InterviewHistoryPage from '../features/interview/pages/InterviewHistoryPage'
+const loadProfilePages = () => import("../features/auth/pages/ProfilePages")
+const ProfilePage = lazyExport(loadProfilePages, 'ProfilePage')
+const PasswordPage = lazyExport(loadProfilePages, 'PasswordPage')
+const CvPage = lazyExport(loadProfilePages, 'CvPage')
+const CvDeletedPage = lazyExport(loadProfilePages, 'CvDeletedPage')
+const AccountContinue = lazy(() => import("../features/auth/pages/AccountContinue"))
+const AdminLayout = lazy(() => import("../features/admin/components/AdminLayout"))
+const loadUsersPages = () => import("../features/admin/pages/UsersPages")
+const UsersPage = lazyExport(loadUsersPages, 'UsersPage')
+const UserEditorPage = lazyExport(loadUsersPages, 'UserEditorPage')
+const loadCatalogPages = () => import("../features/admin/pages/CatalogPages")
+const CatalogEditor = lazyExport(loadCatalogPages, 'CatalogEditor')
+const CatalogList = lazyExport(loadCatalogPages, 'CatalogList')
+const loadModerationPages = () => import("../features/admin/pages/ModerationPages")
+const InstructorsPage = lazyExport(loadModerationPages, 'InstructorsPage')
+const InstructorDetail = lazyExport(loadModerationPages, 'InstructorDetail')
+const CoursesPage = lazyExport(loadModerationPages, 'CoursesPage')
+const CourseDetail = lazyExport(loadModerationPages, 'CourseDetail')
+const TransactionsPage = lazyExport(loadModerationPages, 'TransactionsPage')
+const TransactionDetail = lazyExport(loadModerationPages, 'TransactionDetail')
+const ReviewsPage = lazyExport(loadModerationPages, 'ReviewsPage')
+const ReviewDetail = lazyExport(loadModerationPages, 'ReviewDetail')
+const CourseDetails = lazy(() => import("../features/marketplace/CourseDetails"))
+const InstructorProfile = lazy(() => import("../features/marketplace/InstructorProfile"))
+const Wishlist = lazy(() => import("../features/marketplace/Wishlist"))
+const Cart = lazy(() => import("../features/cart/Cart"))
+const CheckoutResult = lazy(() => import("../features/payment/CheckoutResult"))
+const PurchaseHistory = lazy(() => import("../features/payment/PurchaseHistory"))
+const Recommendations = lazy(() => import("../features/recommendations/Recommendations"))
+const Roadmap = lazy(() => import("../features/roadmap/Roadmap"))
+const CareerPathsPage = lazy(() => import("../features/career/pages/CareerPathsPage"))
+const CareerPathDetailsPage = lazy(() => import("../features/career/pages/CareerPathDetailsPage"))
+const CareerAnalysisPage = lazy(() => import("../features/career/pages/CareerAnalysisPage"))
+const AnalysisHistoryPage = lazy(() => import("../features/career/pages/AnalysisHistoryPage"))
+const AnalysisDetailsPage = lazy(() => import("../features/career/pages/AnalysisDetailsPage"))
+const MockInterviewPage = lazy(() => import("../features/interview/pages/MockInterviewPage"))
+const InterviewSessionPage = lazy(() => import("../features/interview/pages/InterviewSessionPage"))
+const InterviewHistoryPage = lazy(() => import("../features/interview/pages/InterviewHistoryPage"))
 
-// Lazy Loading
 const DashboardPage = lazy(() =>
   import('../features/admin/pages/DashboardPage').then(m => ({
     default: m.DashboardPage,
@@ -114,12 +99,23 @@ function NotFoundPage() {
 }
 
 export default function AppRoutes() {
-  const initialized = useSelector(selectAuthInitialized)
-  const user = useSelector(selectCurrentUser)
-  if (!initialized) return <div className="cp1"><Loading /></div>
+  const dispatch = useDispatch()
+  const { t } = useUiLocale()
+  const discoveryFailed = useSelector(state => state.auth.discoveryFailed)
+  const loading = useSelector(selectAuthLoading)
+  const userId = useSelector(state => selectCurrentUser(state)?.id)
+  const { pathname } = useLocation()
   return (
-    <Suspense fallback={<div className="cp1"><Loading /></div>}>
-      <Routes key={user?.id ?? "guest"}>
+    <>
+      {discoveryFailed && <div className="cp1"><section className="cp-center-card" role="status">
+        <p>{t("تعذر التحقق من جلسة الحساب.")}</p>
+        <button type="button" className="cpai-button" disabled={loading} onClick={() => dispatch(initializeAuth())}>
+          {t("إعادة المحاولة")}
+        </button>
+      </section></div>}
+      <RouteErrorBoundary pathname={pathname} message={t("تعذّر عرض هذه الصفحة.")} reloadLabel={t("إعادة تحميل الصفحة")}>
+        <Suspense fallback={<div className="cp1"><Loading /></div>}>
+          <Routes key={userId ?? "guest"}>
 
         {/* DEV2 - Marketplace */}
 
@@ -261,7 +257,9 @@ export default function AppRoutes() {
   />
 </Route>
 <Route path="*" element={<NotFoundPage />} />
-      </Routes>
-    </Suspense>
+          </Routes>
+        </Suspense>
+      </RouteErrorBoundary>
+    </>
   )
 }

@@ -66,7 +66,7 @@ class JobDescriptionAnalysisService
                 JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR
             );
 
-        $result = $this->gemini->generateJson($prompt);
+        $result = $this->gemini->generateJson($prompt, workflow: 'job');
 
         $requiredArrays = [
             'required_skills',
@@ -78,7 +78,7 @@ class JobDescriptionAnalysisService
 
         foreach ($requiredArrays as $field) {
             if (! isset($result[$field])
-                || ! is_array($result[$field])) {
+                || ! is_array($result[$field]) || ! array_is_list($result[$field])) {
                 throw new RuntimeException(
                     "Invalid job analysis field: {$field}"
                 );
@@ -112,7 +112,7 @@ class JobDescriptionAnalysisService
 
         return [
             'model' => $this->gemini->getUsedModel(),
-            'analysis' => $result,
+            'analysis' => array_intersect_key($result, array_flip([...$requiredArrays, ...$requiredStrings])),
         ];
     }
 }

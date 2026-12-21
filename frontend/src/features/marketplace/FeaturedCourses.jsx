@@ -23,7 +23,7 @@ const subjects = [
 export function CourseCover({ course }) {
   const [failed, setFailed] = useState(false)
   if (course.thumbnail_url && !failed) {
-    return <img className="cp-cover" src={course.thumbnail_url} alt="" onError={() => setFailed(true)} />
+    return <img className="cp-cover" src={course.thumbnail_url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} />
   }
   const [, Icon, tone] = subjects.find(([pattern]) => pattern.test(course.title)) || [null, CodeXml, 'sky']
   return (

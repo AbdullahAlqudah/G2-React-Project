@@ -11,7 +11,6 @@ use App\Models\CareerPath;
 use App\Services\AI\CareerAnalysisService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 class CareerAnalysisController extends Controller
@@ -24,10 +23,6 @@ class CareerAnalysisController extends Controller
         AnalyzeCvRequest $request
     ): JsonResponse {
         $user = $request->user();
-
-        if (! $this->hasCv($user)) {
-            return $this->missingCvResponse();
-        }
 
         $careerPath = CareerPath::findOrFail(
             $request->validated('career_path_id')
@@ -54,10 +49,6 @@ class CareerAnalysisController extends Controller
         AnalyzeJobDescriptionRequest $request
     ): JsonResponse {
         $user = $request->user();
-
-        if (! $this->hasCv($user)) {
-            return $this->missingCvResponse();
-        }
 
         try {
             $session = $this->service->analyzeJobDescription(
@@ -86,10 +77,10 @@ class CareerAnalysisController extends Controller
         $sessions = $request->user()
             ->aiSessions()
             ->where('type', AiSessionType::SkillGap->value)
-             ->whereIn('input->target_type', [
-    'career_path',
-    'job_description',
-])
+            ->whereIn('input->target_type', [
+                'career_path',
+                'job_description',
+            ])
             ->latest('id')
             ->paginate(10);
 
@@ -112,29 +103,15 @@ class CareerAnalysisController extends Controller
             ->aiSessions()
             ->where('type', AiSessionType::SkillGap->value)
             ->whereIn('input->target_type', [
-    'career_path',
-    'job_description',
-])
+                'career_path',
+                'job_description',
+            ])
             ->findOrFail($id);
 
         return response()->json([
             'success' => true,
             'data' => $session,
         ]);
-    }
-
-    private function hasCv($user): bool
-    {
-        return $user->cv_path
-            && Storage::disk('local')->exists($user->cv_path);
-    }
-
-    private function missingCvResponse(): JsonResponse
-    {
-        return response()->json([
-            'success' => false,
-            'message' => 'Please upload your CV first.',
-        ], 422);
     }
 
     private function analysisFailedResponse(): JsonResponse

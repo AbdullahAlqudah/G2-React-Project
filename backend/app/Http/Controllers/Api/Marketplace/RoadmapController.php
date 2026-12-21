@@ -28,8 +28,8 @@ class RoadmapController extends Controller
     public function generate(Request $request, RoadmapService $service, StudentSkillGapService $gap)
     {
         Gate::authorize('create', Roadmap::class);
-        abort_if($request->all() !== [], 422, 'Roadmap inputs are derived from your account.');
-        $roadmap = $service->generate($request->user());
+        abort_if($request->except('locale') !== [], 422, 'Roadmap inputs are derived from your account.');
+        $roadmap = $service->generate($request->user(), $request->validate(['locale' => ['sometimes', 'string', 'in:ar,en']])['locale'] ?? 'en');
 
         return response()->json(['data' => [
             'context' => $gap->context($request->user()->fresh()),

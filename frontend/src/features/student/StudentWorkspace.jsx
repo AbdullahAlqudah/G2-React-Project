@@ -6,9 +6,6 @@ import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/langua
 import { useState } from 'react'
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
 import { BookOpen, ChartNoAxesColumnIncreasing, GraduationCap, LayoutDashboard, Play, Search, ClipboardList, Home, UserRound, LogOut, Route as RouteIcon, Sparkles, Mic, Compass, Map, Receipt } from 'lucide-react'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/noto-sans-arabic'
-import '@fontsource-variable/noto-kufi-arabic'
 import {
   useStudentCoursesQuery,
   useStudentDashboardQuery,

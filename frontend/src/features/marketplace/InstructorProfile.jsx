@@ -44,10 +44,10 @@ function ProfileBody({ profile, setPage }) {
         </div> : <div className="cp-notice">{profile.courses_count ? t('No courses on this page.') : t('No published courses yet.')}
           {meta.current_page > 1 && <button onClick={() => setPage(1)}>{t("First page")}</button>}
         </div>}
-        {meta.last_page > 1 && meta.current_page <= meta.last_page && <nav className="catalog-pagination" aria-label="Course pagination">
-          <button disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}><ChevronLeft size={18} /> {t("Previous")}</button>
+        {meta.last_page > 1 && meta.current_page <= meta.last_page && <nav className="catalog-pagination" aria-label={t("Course pagination")}>
+          <button disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}><ChevronLeft size={18} className="cp-directional-icon" aria-hidden="true" /> {t("Previous")}</button>
           <span>{t("Page")} {meta.current_page} {t("of")} {meta.last_page}</span>
-          <button disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t("Next")} <ChevronRight size={18} /></button>
+          <button disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t("Next")} <ChevronRight size={18} className="cp-directional-icon" aria-hidden="true" /></button>
         </nav>}
       </section>
       <section className="instructor-section" aria-labelledby="instructor-reviews-title">

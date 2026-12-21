@@ -167,6 +167,7 @@ class CareerAnalysisTest extends TestCase
             ->assertCreated()
             ->assertJsonPath('success', true)
             ->assertJsonPath('data.status', 'completed')
+            ->assertJsonPath('data.result.analysis_mode', 'personalized')
             ->assertJsonPath('data.type', 'skill_gap')
             ->assertJsonPath(
                 'data.result.skill_gap.matched_count',
@@ -221,6 +222,7 @@ class CareerAnalysisTest extends TestCase
         $response
             ->assertCreated()
             ->assertJsonPath('data.status', 'completed')
+            ->assertJsonPath('data.result.analysis_mode', 'personalized')
             ->assertJsonPath(
                 'data.result.job_analysis.job_title',
                 'Junior Backend Developer'
@@ -400,43 +402,69 @@ class CareerAnalysisTest extends TestCase
             ->assertJsonValidationErrors('job_description');
     }
 
-    public function test_student_without_cv_cannot_request_analysis(): void
+    public function test_career_path_without_cv_uses_only_catalog_requirements(): void
     {
-        $this->student->update([
-            'cv_path' => null,
-        ]);
-
         Sanctum::actingAs($this->student);
+        $this->student->update(['cv_path' => null]);
+        $this->gemini->shouldNotReceive('generateJson');
 
-        $this->gemini
-            ->shouldNotReceive('generateJson');
-
-        $this->postJson("$this->url/career-path", [
+        $response = $this->postJson("$this->url/career-path", [
             'career_path_id' => $this->careerPath->id,
             'consent' => true,
-        ])->assertUnprocessable();
+        ])->assertCreated()
+            ->assertJsonPath('data.result.analysis_mode', 'general')
+            ->assertJsonPath('data.result.target.title', 'Backend Developer')
+            ->assertJsonPath('data.result.target.required_skills', ['Docker', 'Laravel', 'PHP', 'Redis'])
+            ->assertJsonMissingPath('data.result.skill_gap')
+            ->assertJsonMissingPath('data.result.cv_analysis');
+
+        $this->getJson($this->url.'/'.$response->json('data.id'))
+            ->assertOk()->assertJsonPath('data.result', $response->json('data.result'));
+    }
+
+    public function test_job_without_cv_extracts_only_target_requirements(): void
+    {
+        Sanctum::actingAs($this->student);
+        $this->student->update(['cv_path' => null]);
+        $this->gemini->shouldReceive('generateJson')->once()
+            ->with(Mockery::type('string'), [], [], 'job')
+            ->andReturn([...$this->jobAnalysis(), 'match_score' => 99]);
+        $this->gemini->shouldReceive('getUsedModel')->once()->andReturn('test-model');
 
         $this->postJson("$this->url/job-description", [
             'job_description' => $this->jobDescription,
             'consent' => true,
-        ])->assertUnprocessable();
+        ])->assertCreated()
+            ->assertJsonPath('data.result.analysis_mode', 'general')
+            ->assertJsonPath('data.result.job_analysis', $this->jobAnalysis())
+            ->assertJsonMissingPath('data.result.skill_gap')
+            ->assertJsonMissingPath('data.result.cv_analysis');
     }
 
-    public function test_missing_cv_file_is_rejected(): void
+    public function test_missing_private_file_returns_general_analysis(): void
     {
         Sanctum::actingAs($this->student);
-
-        Storage::disk('local')->delete(
-            'cvs/test-cv.pdf'
-        );
-
-        $this->gemini
-            ->shouldNotReceive('generateJson');
+        Storage::disk('local')->delete('cvs/test-cv.pdf');
+        $this->gemini->shouldNotReceive('generateJson');
 
         $this->postJson("$this->url/career-path", [
             'career_path_id' => $this->careerPath->id,
             'consent' => true,
-        ])->assertUnprocessable();
+        ])->assertCreated()->assertJsonPath('data.result.analysis_mode', 'general');
+    }
+
+    public function test_cv_with_no_technical_evidence_produces_no_match_score(): void
+    {
+        Sanctum::actingAs($this->student);
+        $this->gemini->shouldReceive('generateJson')->once()
+            ->andReturn([...$this->cvAnalysis(), 'technical_skills' => []]);
+        $this->gemini->shouldReceive('getUsedModel')->once()->andReturn('test-model');
+
+        $this->postJson("$this->url/career-path", [
+            'career_path_id' => $this->careerPath->id,
+            'consent' => true,
+        ])->assertCreated()->assertJsonPath('data.result.analysis_mode', 'general')
+            ->assertJsonMissingPath('data.result.skill_gap');
     }
 
     public function test_guest_cannot_access_analysis(): void

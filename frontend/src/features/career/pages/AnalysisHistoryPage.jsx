@@ -31,7 +31,8 @@ function HistoryContent() {
         return (
           <article className="cpai-card cpai-history-row" key={session.id}>
             <div>
-              <h3 dir="auto">{gap?.target_title || (session.input?.target_type === 'job_description' ? 'Job Description' : 'Career Path')} #{session.id}</h3>
+              <h3 dir="auto">{session.result?.target?.title || session.result?.job_analysis?.job_title || gap?.target_title || (session.input?.target_type === 'job_description' ? trUi("وصف الوظيفة") : trUi("مسار مهني"))} #{session.id}</h3>
+              {session.status === 'completed' && <p>{trUi(session.result?.analysis_mode === 'general' ? "تحليل عام لمتطلبات الهدف" : "تحليل مخصص بناءً على السيرة الذاتية")}</p>}
               <p>{dateLabel(session.created_at, language)}</p>
             </div>
             <div className="cpai-actions">

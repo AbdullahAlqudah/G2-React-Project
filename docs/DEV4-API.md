@@ -103,8 +103,7 @@ The selected career path is stored in users.career_path_id.
 
 All endpoints require an authenticated student.
 
-The student must have an uploaded PDF CV before
-requesting a new analysis.
+Both endpoints accept requests without a CV. Consent is required in both modes.
 
 CV Requirements:
 
@@ -114,7 +113,7 @@ CV Requirements:
 - Valid PDF header
 - User consent before AI processing
 
-### 4.1 Analyze CV Against Career Path
+### 4.1 Analyze a Career Path
 
 POST /api/student/career-analysis/career-path
 
@@ -136,14 +135,9 @@ Validation:
 
 Process:
 
-1. Retrieve the student's uploaded CV.
-2. Extract CV information using Gemini.
-3. Retrieve required career path skills.
-4. Normalize skill names.
-5. Calculate the skill gap.
-6. Save the analysis in ai_sessions.
+Without an available CV, the service snapshots the selected catalog path and its required skills without calling Gemini. With a CV, it extracts technical skill evidence and compares it with the target. Both modes save a session.
 
-### 4.2 Analyze CV Against Job Description
+### 4.2 Analyze a Job Description
 
 POST /api/student/career-analysis/job-description
 
@@ -163,7 +157,7 @@ Validation:
 - job_description: required, string, 30-15000 characters
 - consent: required, accepted
 
-Required and preferred skills are analyzed separately.
+The service extracts stated job requirements with Gemini in either mode. Required and preferred skills remain separate. The raw job description is not saved in the session.
 
 ### 4.3 Get Analysis History
 
@@ -256,6 +250,10 @@ Rules:
 - CV claims do not represent verified skill mastery.
 
 ### Stored Analysis Result
+
+Completed results include `analysis_mode`. In `general` mode a path returns `target.title`, `target.summary` and `target.required_skills`. A job returns the validated `job_analysis` and `models.job_analysis`. The interface uses these requirements to suggest learning activities. General results omit `cv_analysis`, `skill_gap` and all personal scores. A missing private file or no extractable technical skills also yields general guidance. Invalid files and provider failures retain the existing error handling.
+
+In `personalized` mode the following fields describe CV evidence and its overlap with the target. Older completed results containing `skill_gap` have the same meaning without the mode field.
 
 Career path analysis:
 

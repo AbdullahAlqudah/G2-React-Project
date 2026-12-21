@@ -13,9 +13,6 @@ import {
 
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { BookOpen, ClipboardList, Files, LayoutDashboard, ListVideo, LogOut, Star, UserRound, Users, Wallet } from 'lucide-react'
-import '@fontsource-variable/inter'
-import '@fontsource-variable/noto-sans-arabic'
-import '@fontsource-variable/noto-kufi-arabic'
 import { LoadingButton, Problem } from './ui'
 import { CourseContentIndex, CourseEditor, CourseList } from './Courses'
 import { QuestionBank, QuizEditor, QuizList } from './Quizzes'

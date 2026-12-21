@@ -8,6 +8,7 @@ use App\Models\AiSession;
 use App\Models\CareerPath;
 use App\Models\User;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 class CareerAnalysisService
@@ -34,23 +35,26 @@ class CareerAnalysisService
         ]);
 
         try {
-            $cv = $this->cvAnalysis->analyze($user);
-
-            $gap = $this->skillGap->compareWithCareerPath(
-                $cv['analysis']['technical_skills'],
-                $careerPath
-            );
-
-            $session->update([
-                'status' => AiSessionStatus::Completed,
-                'result' => [
-                    'cv_analysis' => $cv['analysis'],
-                    'skill_gap' => $gap,
-                    'models' => [
-                        'cv_analysis' => $cv['model'],
+            $cv = $this->cvEvidence($user);
+            if ($cv === null) {
+                $result = [
+                    'analysis_mode' => 'general',
+                    'target' => [
+                        'title' => $careerPath->title,
+                        'summary' => $careerPath->description,
+                        'required_skills' => $careerPath->skills()->orderBy('name')->pluck('name')->all(),
                     ],
-                ],
-            ]);
+                ];
+            } else {
+                $result = [
+                    'analysis_mode' => 'personalized',
+                    'cv_analysis' => $cv['analysis'],
+                    'skill_gap' => $this->skillGap->compareWithCareerPath($cv['analysis']['technical_skills'], $careerPath),
+                    'models' => ['cv_analysis' => $cv['model']],
+                ];
+            }
+
+            $session->update(['status' => AiSessionStatus::Completed, 'result' => $result]);
 
             return $session->refresh();
 
@@ -76,30 +80,23 @@ class CareerAnalysisService
         ]);
 
         try {
-            $cv = $this->cvAnalysis->analyze($user);
+            $cv = $this->cvEvidence($user);
+            $job = $this->jobAnalysis->analyze($jobDescription);
+            $result = [
+                'analysis_mode' => $cv === null ? 'general' : 'personalized',
+                'job_analysis' => $job['analysis'],
+                'models' => ['job_analysis' => $job['model']],
+            ];
 
-            $job = $this->jobAnalysis->analyze(
-                $jobDescription
-            );
-
-            $gap = $this->skillGap
-                ->compareWithJobDescription(
-                    $cv['analysis']['technical_skills'],
-                    $job['analysis']
+            if ($cv !== null) {
+                $result['cv_analysis'] = $cv['analysis'];
+                $result['skill_gap'] = $this->skillGap->compareWithJobDescription(
+                    $cv['analysis']['technical_skills'], $job['analysis']
                 );
+                $result['models']['cv_analysis'] = $cv['model'];
+            }
 
-            $session->update([
-                'status' => AiSessionStatus::Completed,
-                'result' => [
-                    'cv_analysis' => $cv['analysis'],
-                    'job_analysis' => $job['analysis'],
-                    'skill_gap' => $gap,
-                    'models' => [
-                        'cv_analysis' => $cv['model'],
-                        'job_analysis' => $job['model'],
-                    ],
-                ],
-            ]);
+            $session->update(['status' => AiSessionStatus::Completed, 'result' => $result]);
 
             return $session->refresh();
 
@@ -108,6 +105,18 @@ class CareerAnalysisService
 
             throw $e;
         }
+    }
+
+    private function cvEvidence(User $user): ?array
+    {
+        if (! $user->cv_path || ! Storage::disk('local')->exists($user->cv_path)) {
+            return null;
+        }
+
+        $cv = $this->cvAnalysis->analyze($user);
+
+        return array_filter($cv['analysis']['technical_skills'], fn (string $skill) => trim($skill) !== '')
+            ? $cv : null;
     }
 
     private function markFailed(AiSession $session): void

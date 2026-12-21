@@ -1,5 +1,5 @@
 import { useMarketplaceLocale as useUiLocale } from '../marketplace/theme/languageContext'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Eye, EyeOff, AlertCircle, LoaderCircle, ChevronLeft, ChevronRight } from 'lucide-react'
 import brandMark from '../../assets/dev1/brand-mark.png'
@@ -21,9 +21,12 @@ export function Field({ label, name, value, onChange, type = 'text', icon: Icon,
   const { t: trUi } = useUiLocale()
 
   const [show, setShow] = useState(false)
-  const inputProps = { name, value: value ?? '', onChange, 'aria-invalid': !!error, ...props }
-  return <label className="cp-field">
-    <span>{trUi(label)}</span>
+  const fieldId = useId()
+  const id = props.id ?? fieldId
+  const errorId = fieldId + '-error'
+  const inputProps = { name, value: value ?? '', onChange, 'aria-invalid': !!error, ...props, id, 'aria-describedby': [props['aria-describedby'], error && errorId].filter(Boolean).join(' ') || undefined }
+  return <div className="cp-field">
+    <label htmlFor={id}>{trUi(label)}</label>
     <div className="cp-input-wrap">
       {options ? <select {...inputProps}>{options.map(o => <option key={o.value} value={o.value}>{trUi(o.label)}</option>)}</select>
         : type === 'textarea' ? <textarea {...inputProps} />
@@ -31,8 +34,8 @@ export function Field({ label, name, value, onChange, type = 'text', icon: Icon,
       {type === 'password' ? <button type="button" className="cp-input-icon" aria-label={show ? trUi("إخفاء كلمة المرور") : trUi("إظهار كلمة المرور")} onClick={() => setShow(!show)}>{show ? <EyeOff /> : <Eye />}</button>
         : Icon && <span className="cp-input-icon" aria-hidden="true"><Icon /></span>}
     </div>
-    {error && <small className="cp-error-text">{Array.isArray(error) ? error.join('، ') : error}</small>}
-  </label>
+    {error && <small id={errorId} className="cp-error-text">{Array.isArray(error) ? error.map(trUi).join(' · ') : trUi(error)}</small>}
+  </div>
 }
 
 export function Notice({ error, success, children }) {
@@ -80,6 +83,6 @@ export function Pagination({ meta, onPage }) {
   const { t: trUi } = useUiLocale()
 
   if (!meta || meta.last_page <= 1) return null
-  return <div className="cp-pagination"><Button variant="secondary" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}><ChevronRight size={17}/>{trUi("السابق")}</Button>
-    <span>{meta.current_page} / {meta.last_page}</span><Button variant="secondary" disabled={meta.current_page >= meta.last_page} onClick={() => onPage(meta.current_page + 1)}>{trUi("التالي")}<ChevronLeft size={17}/></Button></div>
+  return <nav className="cp-pagination" aria-label={trUi("Pagination")}><Button variant="secondary" disabled={meta.current_page <= 1} onClick={() => onPage(meta.current_page - 1)}><ChevronLeft size={17} className="cp-directional-icon" aria-hidden="true"/>{trUi("السابق")}</Button>
+    <span>{meta.current_page} / {meta.last_page}</span><Button variant="secondary" disabled={meta.current_page >= meta.last_page} onClick={() => onPage(meta.current_page + 1)}>{trUi("التالي")}<ChevronRight size={17} className="cp-directional-icon" aria-hidden="true"/></Button></nav>
 }

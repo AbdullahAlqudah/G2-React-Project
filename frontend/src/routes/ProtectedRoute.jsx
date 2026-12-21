@@ -12,7 +12,9 @@ export default function ProtectedRoute({ roles, verified = true, approved = fals
   const loading = useSelector(selectAuthLoading)
   const user = useSelector(selectCurrentUser)
   const location = useLocation()
+  const discoveryFailed = useSelector(state => state.auth.discoveryFailed)
 
+  if (discoveryFailed) return null
   if (!initialized || (loading && !user)) return <div className="cp1"><Loading /></div>
   if (!user) {
     const portal = roles?.length === 1 && ['admin','student','instructor'].includes(roles[0]) ? '/login/'+roles[0] : '/login'

@@ -22,11 +22,23 @@ function SiteHeader() {
   const user = useSelector(selectCurrentUser)
   const [open, setOpen] = useState(false)
   const [tools, setTools] = useState(false)
+  const menuTrigger = useRef(null)
+  const toolsTrigger = useRef(null)
   const close = () => { setOpen(false); setTools(false) }
-  return <header className="site-header" onKeyDown={e => { if (e.key === 'Escape') close() }}>
+  function closeOnEscape(event) {
+    if (event.key !== "Escape") return
+    if (tools) {
+      setTools(false)
+      toolsTrigger.current?.focus()
+    } else if (open) {
+      setOpen(false)
+      menuTrigger.current?.focus()
+    }
+  }
+  return <header className="site-header" onKeyDown={closeOnEscape}>
     <div className="site-bar">
       <SiteBrand />
-      <button className="site-menu-button" type="button" aria-expanded={open} aria-controls="site-menu"
+      <button ref={menuTrigger} className="site-menu-button" type="button" aria-expanded={open} aria-controls="site-menu"
         aria-label={t(open ? 'Close navigation' : 'Open navigation')} onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       <div id="site-menu" className={'site-menu' + (open ? ' site-menu-open' : '')}>
         <nav className="site-nav" aria-label={t('Main navigation')}>
@@ -34,7 +46,7 @@ function SiteHeader() {
           <NavLink to="/career-paths" onClick={close}>{t('Career paths')}</NavLink>
           <Link to="/#instructors" onClick={close}>{t('Instructors')}</Link>
           <div className="site-dropdown">
-            <button type="button" aria-expanded={tools} aria-controls="site-ai-links" onClick={() => setTools(!tools)}>{t('AI tools')} <ChevronDown size={15} /></button>
+            <button ref={toolsTrigger} type="button" aria-expanded={tools} aria-controls="site-ai-links" onClick={() => setTools(!tools)}>{t('AI tools')} <ChevronDown size={15} /></button>
             {tools && <div className="site-dropdown-panel" id="site-ai-links">
               <NavLink to="/recommendations" onClick={close}>{t('Recommendations')}</NavLink>
               <NavLink to="/roadmap" onClick={close}>{t('Learning roadmap')}</NavLink>

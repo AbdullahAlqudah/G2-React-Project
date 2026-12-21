@@ -21,7 +21,7 @@ function Timeline({ roadmap }) {
       <article className="rm-step">
         <div className="rm-step-head"><h3>{step.skill_name}</h3><span className="rm-status">{({ pending: t('Pending'), in_progress: t('In progress'), completed: t('Completed') })[step.status] || step.status}</span></div>
         <div className="rm-meta"><span>{t("Target:")} {t(step.required_level)}</span><span><Clock size={15} /> {step.estimated_days} {t("days")}</span></div>
-        <p>{step.description}</p>
+        <p dir="auto" lang={roadmap.locale ?? undefined}>{step.description}</p>
         {step.prerequisite_skill_ids.length > 0 && <p className="rm-prereqs">{t("Learn first:")} {step.prerequisite_skill_ids.map(id => names[id]).join(', ')}</p>}
         <h4>{t("Suggested learning resources")}</h4>
         {step.courses.length ? <ul className="rm-courses">{step.courses.map(({ id, course }) => <li key={id}>{course ? <Link to={'/courses/' + course.id}><div><strong>{course.title}</strong><small>{t(course.level)} · {Number(course.price) === 0 ? t('Free') : '$' + course.price}</small></div><ArrowUpRight size={19} /></Link> : <span>{t("Course no longer available")}</span>}</li>)}</ul> : <p className="rm-prereqs">{t("No course assigned. Follow the suggested independent practice.")}</p>}
@@ -31,7 +31,7 @@ function Timeline({ roadmap }) {
 }
 
 export default function Roadmap() {
-  const { t } = useMarketplaceLocale()
+  const { t, language } = useMarketplaceLocale()
   const dispatch = useDispatch()
   const { status, data, error } = useSelector(state => state.roadmap)
   const [ready, setReady] = useState(false)
@@ -44,7 +44,7 @@ export default function Roadmap() {
     return () => { active = false; request.abort() }
   }, [dispatch])
   const busy = status === 'generating'
-  const generate = () => { setConfirm(false); dispatch(generateRoadmap()) }
+  const generate = () => { setConfirm(false); dispatch(generateRoadmap(language)) }
   const outstanding = data?.context.skills.filter(skill => skill.status !== 'met').length || 0
   return <div className="market-landing rm-page">
     <title>{t("Personalized Roadmap | CareerPath AI")}</title>

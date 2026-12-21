@@ -1,5 +1,5 @@
 import { useMarketplaceLocale } from './theme/languageContext'
-import { useEffect } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, ChevronDown, Clock, Layers, LockKeyhole, Star, UserRound } from 'lucide-react'
@@ -8,6 +8,7 @@ import { fetchCourseDetails } from './courseDetailsSlice'
 import { WishlistAction } from './Wishlist'
 import EnrollmentAction from '../enrollment/EnrollmentAction'
 import StudentReview from '../reviews/StudentReview'
+import { api } from '../../services/api'
 import './details.css'
 
 const duration = (seconds, language) => {
@@ -21,6 +22,29 @@ const duration = (seconds, language) => {
 
 function Curriculum({ course }) {
   const { t, language } = useMarketplaceLocale()
+  const [previewId, setPreviewId] = useState(null)
+  const [preview, setPreview] = useState(null)
+  const [retry, setRetry] = useState(0)
+
+  useEffect(() => {
+    if (previewId === null) return
+    const controller = new AbortController()
+    api.get('/courses/' + course.id + '/preview/lessons/' + previewId, {
+      signal: controller.signal,
+      timeout: 10000,
+    }).then(({ data }) => {
+      if (!controller.signal.aborted) setPreview({ content: data.data.content })
+    }).catch(() => {
+      if (!controller.signal.aborted) setPreview({ failed: true })
+    })
+    return () => controller.abort()
+  }, [course.id, previewId, retry])
+
+  function togglePreview(id) {
+    setPreview(null)
+    setPreviewId(current => current === id ? null : id)
+  }
+
   return (
     <section className="details-section" aria-labelledby="curriculum-heading">
       <h2 id="curriculum-heading">{t("Course curriculum")}</h2>
@@ -32,10 +56,18 @@ function Curriculum({ course }) {
             <summary><span><strong>{section.title}</strong><small>{section.lessons.length} {t("lessons")}</small></span><ChevronDown size={20} /></summary>
             {section.lessons.length ? (
               <ul>{section.lessons.map(lesson => (
-                <li key={lesson.id}><BookOpen size={16} /><span>{lesson.title}</span>
-                  {lesson.is_preview ? <span className="details-preview">{t("Preview")}</span> : <LockKeyhole size={15} aria-label={t("Locked")} />}
+                <Fragment key={lesson.id}><li><BookOpen size={16} /><span>{lesson.title}</span>
+                  {lesson.is_preview ? <button type="button" className="details-preview" aria-expanded={previewId === lesson.id} onClick={() => togglePreview(lesson.id)}>{t("Preview")}</button> : <LockKeyhole size={15} aria-label={t("Locked")} />}
                   <span className="details-duration">{duration(lesson.duration_seconds, language)}</span>
                 </li>
+                {previewId === lesson.id && <li className="details-preview-panel">
+                  {preview?.failed ? <>
+                    <span role="alert">{t("Unable to load the lesson preview.")}</span>
+                    <button type="button" onClick={() => { setPreview(null); setRetry(value => value + 1) }}>{t("Try again")}</button>
+                  </> : preview ? <p dir="auto">{preview.content || t("No preview text is available.")}</p>
+                    : <span role="status">{t("Loading preview…")}</span>}
+                </li>}
+                </Fragment>
               ))}</ul>
             ) : <p className="details-no-lessons">{t("No lessons yet.")}</p>}
           </details>
